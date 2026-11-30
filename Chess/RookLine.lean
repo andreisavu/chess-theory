@@ -32,6 +32,7 @@ theorem Board.rook_attacks_on_line (board : Board) (color : Color) (line : RookL
     board.attacksFrom a b = true := by
   have clear : board.hasUnobstructedLine a b = true := by
     have direction : (a.directionTo b).isSome = true := by
+      clear empty rook board color
       obtain ⟨af, ar⟩ := a
       obtain ⟨bf, br⟩ := b
       cases line <;> simp only [RookLine.coord] at aligned <;> subst_vars <;> decide +revert
