@@ -58,4 +58,37 @@ example {m : Move} {q : Position} (played : backRank.play m = .ok q) :
       ["b5", "b6", "b7", "c5", "c7"]
   | .error _ => false
 
+/-- info: 'Chess.KRK.rook_barrier_of_clear_approaches' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.rook_barrier_of_clear_approaches
+
+-- After Kc4 the white king occupies the rook's file behind c5.
+private def afterKc4 : Position where
+  turn := .black
+  board s := if s = square "d6" then some ⟨.black, .king⟩
+    else if s = square "c5" then some ⟨.white, .rook⟩
+    else if s = square "c4" then some ⟨.white, .king⟩ else none
+
+example {m : Move} {q : Position} (played : afterKc4.play m = .ok q) :
+    q.board (square "c5") = some ⟨.white, .rook⟩ ∧ (square "c5").file < m.to.file := by
+  have clear (target : Square)
+      (step : (Piece.mk .black .king).attacksOnEmptyBoard (square "d6") target = true)
+      (onFile : target.file = (square "c5").file) :
+      ((square "c5").between target).all (fun s => (afterKc4.board s).isNone) = true := by
+    cases target
+    decide +revert
+  obtain ⟨_, kept, side⟩ := KRK.rook_barrier_of_clear_approaches .file
+    (square "d6") (square "c5") rfl (p := afterKc4) (by
+      intro s pc atSquare black
+      dsimp only [afterKc4] at atSquare
+      repeat' split at atSquare
+      all_goals cases atSquare
+      all_goals simp_all) (by intro wing; cases wing <;> rfl) rfl (by decide)
+    (fun target step onFile s hs => by
+      simpa using List.all_eq_true.mp (clear target step onFile) s hs)
+    (by decide) played
+  exact ⟨kept, side.resolve_left (fun h => (by decide : ¬(square "d6").file < (square "c5").file) h.1) |>.2⟩
+
+#guard (afterKc4.legalMoves.map (fun entry => entry.1.to.algebraic)) == ["e6", "d7", "e7"]
+
 end Chess.Tests
