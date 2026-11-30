@@ -17,7 +17,7 @@ namespace Chess.Tests
 #guard match FEN.parse "8/8/8/R2pP2k/8/8/8/4K3 w - d6 0 2" with
   | .ok pos =>
     let revealed := pos.discoveredAttacks ⟨square "e5", square "d6", none⟩
-    (revealed.toOption.any (·.contains (square "a5", square "h5"))) &&
+    (revealed.toOption.any (·.contains ⟨square "a5", square "h5"⟩)) &&
       !(pos.discoveredAttacks ⟨square "e5", square "d7", none⟩).isOk
   | .error _ => false
 
