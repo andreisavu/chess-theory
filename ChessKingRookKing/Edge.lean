@@ -1,4 +1,5 @@
 import Chess.Strategy
+import Chess.LoneKingMove
 import Chess.RookLine
 import ChessKingRookKing.Placement
 

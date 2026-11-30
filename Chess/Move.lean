@@ -250,27 +250,15 @@ theorem Position.loneKing_step {pos next : Position} {m : Move} {king : Square}
   obtain ⟨origin, promo, step, board, safe, turn, rightsKept⟩ := loneKing_core_step onlyKing rights (by assumption)
   exact ⟨origin, promo, step, board, safe, turn, rightsKept⟩
 
-/-- A lone king cannot move if every ordinary king step would leave its side in
-check and both castling rights are absent. The hypothetical placement removes the old
-king and overwrites the destination, accounting for discovered rays and captures. -/
-theorem Position.loneKing_hasLegalMove_false (pos : Position) (king : Square)
-    (onlyKing : ∀ s pc, pos.board s = some pc → pc.color = pos.turn →
-      s = king ∧ pc.kind = .king)
-    (rights : ∀ wing, pos.castling.has pos.turn wing = false)
-    (covered : ∀ t, (Piece.mk pos.turn .king).attacksOnEmptyBoard king t = true →
-      ({pos with board := (pos.board.place king none).place t (some ⟨pos.turn, .king⟩)}
-        : Position).inCheck pos.turn = true) : pos.hasLegalMove = false := by
-  unfold hasLegalMove
-  split
-  · rfl
-  · apply List.any_eq_false.mpr
-    intro m _
-    cases h : playCore pos m with
-    | error msg => simp [accepted, checkedSuccessor, h]
-    | ok next =>
-      obtain ⟨_, _, step, board, safe, _⟩ := loneKing_core_step onlyKing rights h
-      have check := covered m.to step
-      simp only [Position.inCheck, board] at safe check
-      exact absurd check (by simp [safe])
+theorem Position.exists_play_of_hasLegalMove {pos : Position} (available : pos.hasLegalMove = true) :
+    ∃ m next, pos.play m = .ok next := by
+  unfold Position.hasLegalMove at available
+  split at available
+  · contradiction
+  · obtain ⟨m, _, acceptedMove⟩ := List.any_eq_true.mp available
+    unfold accepted at acceptedMove
+    cases result : checkedSuccessor pos m with
+    | error msg => simp [result] at acceptedMove
+    | ok next => exact ⟨m, next, by simp [Position.play, ‹pos.validate = .ok ()›, result]⟩
 
 end Chess
