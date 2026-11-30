@@ -13,6 +13,13 @@ private theorem distance_bound (a b : Square) : manhattanDistance a b ≤ 14 := 
   unfold manhattanDistance fileGap rankGap
   omega
 
+/-- Dividing the rank by fifteen recovers the room exactly. -/
+theorem Placement.progressRank_div {p : Position} {w r k : Square} (place : Placement p.board w r k) :
+    progressRank p / 15 = room r k := by
+  simp only [progressRank, place.pieceSquares]
+  have bound := distance_bound w (criticalSquare r k)
+  omega
+
 private theorem smaller_room {p next : Position} {w r k w' r' k' : Square}
     (before : Placement p.board w r k) (afterMove : Placement next.board w' r' k')
     (smaller : room r' k' < room r k) : progressRank next < progressRank p := by
@@ -20,7 +27,8 @@ private theorem smaller_room {p next : Position} {w r k w' r' k' : Square}
   have bound := distance_bound w' (criticalSquare r' k')
   omega
 
-private theorem room_lt_aligned {r k t : Square} (aligned : r.file = k.file ∨ r.rank = k.rank)
+/-- Leaving an aligned position replaces its score of fifteen by the score of a strict rectangle. -/
+theorem room_lt_of_aligned_to_offLines {r k t : Square} (aligned : r.file = k.file ∨ r.rank = k.rank)
     (file : t.file ≠ r.file) (rank : t.rank ≠ r.rank) : room r t < room r k := by
   simp only [room,aligned,ite_true,ne_comm.mp file,ne_comm.mp rank,or_self,ite_false]
   change (if t.file < r.file then r.file.val else 7 - r.file.val) +
@@ -46,7 +54,7 @@ theorem selectApproach_rank_lt {p q : Position} {w r k rule m} (place : Placemen
   have kept := ((selectKingManeuver_survival place turn rights found).2.2 reply next accepted).2
   by_cases aligned : r.file = k.file ∨ r.rank = k.rank
   · obtain ⟨file,rank⟩ := selectKingManeuver_offLines_after_reply place turn rights found reply next accepted
-    exact smaller_room place kept (room_lt_aligned aligned file rank)
+    exact smaller_room place kept (room_lt_of_aligned_to_offLines aligned file rank)
   obtain ⟨_,inside,closer⟩ := selectKingManeuver_approachProgress_of_offLines place turn rights found
     approach (fun eq => aligned (.inl eq.symm)) (fun eq => aligned (.inr eq.symm)) reply next accepted
   simpa [progressRank,place.pieceSquares,kept.pieceSquares,room_eq_of_sameRoom inside] using closer

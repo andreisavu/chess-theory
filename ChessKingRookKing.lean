@@ -29,3 +29,5 @@ import ChessKingRookKing.KingManeuverReply
 import ChessKingRookKing.SafeEscape
 import ChessKingRookKing.ExposureReply
 import ChessKingRookKing.ProgressRank
+import ChessKingRookKing.WaitingRank
+import ChessKingRookKing.TwoRoundProgress
