@@ -51,3 +51,4 @@ import ChessKingRookKing.EscapeHomeGeometry
 import ChessKingRookKing.HomeSelection
 import ChessKingRookKing.EscapeRecovery
 import ChessKingRookKing.HomeRounds
+import ChessKingRookKing.BasicSmallRoom
