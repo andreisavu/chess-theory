@@ -20,3 +20,4 @@ import ChessKingRookKing.ReplyClocks
 import ChessKingRookKing.WhiteClocks
 import ChessKingRookKing.MateClocks
 import ChessKingRookKing.RookCapture
+import ChessKingRookKing.StrategyClocks
