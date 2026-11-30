@@ -100,14 +100,14 @@ theorem Position.play_quiet_white_rook (p : Position) (a b : Square)
   simp [Position.play, show p.validate = .ok () from valid, checkedSuccessor, moved,
     show q.validate = .ok () from nextValid]
 
-/-- A quiet king step with empty castling rights, for either side. -/
-theorem Position.play_quiet_king (p : Position) (a b : Square)
+/-- An ordinary king step, including captures, with empty castling rights, for either side. -/
+theorem Position.play_king_step (p : Position) (a b : Square)
     (rights : p.castling = {}) (source : p.board a = some ⟨p.turn, .king⟩)
-    (empty : p.board b = none) (step : (Piece.mk p.turn .king).attacksOnEmptyBoard a b = true)
+    (target : (p.board b).any (fun pc => pc.color == p.turn || pc.kind == .king) = false) (step : (Piece.mk p.turn .king).attacksOnEmptyBoard a b = true)
     (valid : p.LocallyConsistent) :
     let q : Position := { p with
       board := (p.board.place a none).place b (some ⟨p.turn, .king⟩)
-      turn := p.turn.opponent, enPassant := none, halfmove := p.halfmove + 1
+      turn := p.turn.opponent, enPassant := none, halfmove := if (p.board b).isSome then 0 else p.halfmove + 1
       fullmove := p.fullmove + (if p.turn == .black then 1 else 0) }
     q.LocallyConsistent → p.play ⟨a, b, none⟩ = .ok q := by
   intro q nextValid
@@ -118,13 +118,25 @@ theorem Position.play_quiet_king (p : Position) (a b : Square)
   have kept : Position.castlingAfter p ⟨a, b, none⟩ ⟨p.turn, .king⟩ = p.castling := by
     cases side : p.turn <;> simp [Position.castlingAfter, rights, List.foldl_cons, CastlingRights.clear]
   have moved : playCore p ⟨a, b, none⟩ = .ok q := by
-    simp [playCore, source, empty, step, narrow, kept, PieceKind.isSlider,
+    simp [playCore, source, target, step, narrow, kept, PieceKind.isSlider,
       bind, Except.bind, pure, Except.pure]
     change (if q.inCheck p.turn then _ else _) = _
     rw [safe]
     simp [q]
   simp [Position.play, show p.validate = .ok () from valid, checkedSuccessor, moved,
     show q.validate = .ok () from nextValid]
+
+/-- A quiet king step with empty castling rights, for either side. -/
+theorem Position.play_quiet_king (p : Position) (a b : Square)
+    (rights : p.castling = {}) (source : p.board a = some ⟨p.turn, .king⟩)
+    (empty : p.board b = none) (step : (Piece.mk p.turn .king).attacksOnEmptyBoard a b = true)
+    (valid : p.LocallyConsistent) :
+    let q : Position := { p with
+      board := (p.board.place a none).place b (some ⟨p.turn, .king⟩)
+      turn := p.turn.opponent, enPassant := none, halfmove := p.halfmove + 1
+      fullmove := p.fullmove + (if p.turn == .black then 1 else 0) }
+    q.LocallyConsistent → p.play ⟨a, b, none⟩ = .ok q := by
+  simpa [empty] using p.play_king_step a b rights source (by simp [empty]) step valid
 
 /-- A successful White rook move relocates that rook, passes the turn, and
 preserves empty castling rights. The destination may initially be occupied. -/
