@@ -6,6 +6,7 @@ import ChessTheory.Attack
 import ChessTheory.Validation
 import ChessTheory.Move
 import ChessTheory.Outcome
+import ChessTheory.Strategy
 import ChessTheory.History
 import ChessTheory.GameState
 import ChessTheory.Forced
