@@ -1,0 +1,26 @@
+import Lake
+
+open Lake DSL
+
+package chessTheory where
+  version := v!"0.1.0"
+  leanOptions := #[
+    ⟨`warningAsError, true⟩,
+    ⟨`linter.all, true⟩
+  ]
+
+@[default_target]
+lean_lib ChessTheory where
+  globs := #[.one `ChessTheory, .submodules `ChessTheory]
+
+@[default_target]
+lean_lib ChessTheoryTests
+
+/-- Check file size and import boundaries without compiling the library. -/
+@[lint_driver]
+script checkStructure do
+  let child ← IO.Process.spawn {
+    cmd := "python3"
+    args := #["scripts/check_structure.py"]
+  }
+  child.wait

@@ -58,6 +58,18 @@ every module under `ChessTheory/` and the regression examples. CI also runs sand
 For a focused build, run `lake build +ChessTheory.Geometry`. Use the full
 `lake build` before submitting.
 
+## Module structure
+
+Run `lake lint` (requires Python 3.9+) locally or see the CI
+structure step. Project Lean files are capped at 300 physical lines, including
+comments and blank lines. Modules under `ChessTheory/` can directly import up to
+eight project modules, all from that directory. The root `ChessTheory.lean`
+re-exports the public API, and `ChessTheoryTests.lean` imports that API.
+
+The checker uses Lean's own import parser. Lake still checks compilation and
+import cycles. When a cap is reached, split by responsibility and keep related
+definitions and lemmas together.
+
 ## Proof feedback
 
 Use the pinned toolchain's [Lean Beam CLI](https://github.com/leanprover/lean-beam)

@@ -19,6 +19,8 @@ jobs:
         with:
           path: ~/.elan/toolchains
           key: lean-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}
+      - name: Check module structure
+        run: lake lint
       - name: Check library and examples
         run: lake build
       - name: Install Bubblewrap
