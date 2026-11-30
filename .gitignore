@@ -1,2 +1,3 @@
-# cache and other artifacts produced by Lean's Lake build tool
+# Cache and build artifacts produced by Lean and Lake
 .lake/
+.DS_Store

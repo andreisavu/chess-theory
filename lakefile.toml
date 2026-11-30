@@ -1,0 +1,9 @@
+name = "chessTheory"
+version = "0.1.0"
+defaultTargets = ["ChessTheory", "ChessTheoryTests"]
+
+[[lean_lib]]
+name = "ChessTheory"
+
+[[lean_lib]]
+name = "ChessTheoryTests"
