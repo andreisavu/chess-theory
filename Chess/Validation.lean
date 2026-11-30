@@ -30,10 +30,10 @@ private def Position.validateSetup (pos : Position) : Except String Unit := do
       throw s!"expected one {repr color} king"
     if (pieces.filter (·.kind == .pawn)).length > 8 || pieces.length > 16 then
       throw s!"too many pieces or pawns for {repr color}"
-    for wing in [true, false] do
+    for wing in [CastlingSide.kingSide, .queenSide] do
       if pos.castling.has color wing &&
           (pos.board ⟨4, color.homeRank⟩ != some ⟨color, .king⟩ ||
-           pos.board ⟨if wing then 7 else 0, color.homeRank⟩ != some ⟨color, .rook⟩) then
+           pos.board ⟨if wing == .kingSide then 7 else 0, color.homeRank⟩ != some ⟨color, .rook⟩) then
         throw "castling right requires a king and rook on their home squares"
   if Square.all.any (fun s =>
       (s.rank == 0 || s.rank == 7) && (pos.board s).any (·.kind == .pawn)) then

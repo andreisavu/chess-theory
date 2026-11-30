@@ -148,7 +148,7 @@ theorem inwardSlide_reducesRoom_afterEveryReply {p : Position} {wk src bk dst : 
       by_cases old : s = src
       · simp [q, candidateAfterQuietWhiteRookSlide, Board.place, old, moved]
       · simp [q, candidateAfterQuietWhiteRookSlide, Board.place, sd, old, place.empty s sw old sb]
-  have noRights (wing : Bool) : q.castling.has .black wing = false := by
+  have noRights (wing : CastlingSide) : q.castling.has .black wing = false := by
     cases wing <;> simp [q, candidateAfterQuietWhiteRookSlide, rights, CastlingRights.has]
   have noCapture := no_rook_capture post rfl noRights rookSafe
   intro m next reply

@@ -3,6 +3,14 @@ import Chess.Square
 /-! Position state for orthodox chess. -/
 namespace Chess
 
+/-- The wing a king castles toward. -/
+inductive CastlingSide where
+  /-- King side. -/
+  | kingSide
+  /-- Queen side. -/
+  | queenSide
+  deriving Repr, DecidableEq
+
 /-- The four castling permissions. True means the right is still held. -/
 structure CastlingRights where
   /-- White may castle kingside. -/
@@ -16,20 +24,20 @@ structure CastlingRights where
   deriving Repr, DecidableEq
 
 /-- Query a castling permission by color and wing. -/
-def CastlingRights.has (r : CastlingRights) (c : Color) (kingside : Bool) : Bool :=
-  match c, kingside with
-  | .white, true => r.wk
-  | .white, false => r.wq
-  | .black, true => r.bk
-  | .black, false => r.bq
+def CastlingRights.has (r : CastlingRights) (c : Color) (wing : CastlingSide) : Bool :=
+  match c, wing with
+  | .white, .kingSide => r.wk
+  | .white, .queenSide => r.wq
+  | .black, .kingSide => r.bk
+  | .black, .queenSide => r.bq
 
 /-- Clear a castling permission. -/
-def CastlingRights.clear (r : CastlingRights) (c : Color) (kingside : Bool) : CastlingRights :=
-  match c, kingside with
-  | .white, true => { r with wk := false }
-  | .white, false => { r with wq := false }
-  | .black, true => { r with bk := false }
-  | .black, false => { r with bq := false }
+def CastlingRights.clear (r : CastlingRights) (c : Color) (wing : CastlingSide) : CastlingRights :=
+  match c, wing with
+  | .white, .kingSide => { r with wk := false }
+  | .white, .queenSide => { r with wq := false }
+  | .black, .kingSide => { r with bk := false }
+  | .black, .queenSide => { r with bq := false }
 
 /-- Board and the metadata needed to apply the next move. -/
 structure Position where
