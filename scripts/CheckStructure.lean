@@ -31,9 +31,13 @@ private def checkFile (root : System.FilePath) (source : String) : IO Bool := do
     IO.eprintln s!"{source}: {imports.length} direct project imports (limit {maxImports}); narrow the module's responsibility."
     passed := false
   for dep in imports do
-    let allowed := if source == tests then dep == umbrella else dep.startsWith "ChessTheory/"
+    let allowed :=
+      if source == tests then dep.startsWith "ChessTheoryTests/"
+      else if source.startsWith "ChessTheoryTests/" then dep == umbrella
+      else dep.startsWith "ChessTheory/"
     if !allowed then
-      let fix := if source == tests then "test the library through import ChessTheory"
+      let fix := if source == tests then "import test modules under ChessTheoryTests/ only"
+        else if source.startsWith "ChessTheoryTests/" then "test the library through import ChessTheory"
         else if source == umbrella then "re-export modules under ChessTheory/ only"
         else "import the specific library modules you use"
       IO.eprintln s!"{source}: forbidden import of {dep}; {fix}."
@@ -43,7 +47,9 @@ private def checkFile (root : System.FilePath) (source : String) : IO Bool := do
 /-- Run the structure checks from the project root. -/
 def main : IO UInt32 := do
   let root ← IO.currentDir
-  let modules ← System.FilePath.walkDir "ChessTheory"
+  let library ← System.FilePath.walkDir "ChessTheory"
+  let testModules ← System.FilePath.walkDir "ChessTheoryTests"
+  let modules := library ++ testModules
   let mut passed := true
   for file in [umbrella, tests] ++ (modules.toList.filterMap fun path =>
       if path.extension == some "lean" then some path.toString else none) do

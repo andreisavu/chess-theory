@@ -16,7 +16,7 @@ lake build
 ```
 
 Elan reads `lean-toolchain` and downloads the pinned Lean version automatically.
-No Mathlib or other external Lean packages are required. Open `ChessTheoryTests.lean`
+No Mathlib or other external Lean packages are required. Open a module under `ChessTheoryTests/`
 in VS Code to inspect examples and proof states.
 
 ## What is here
@@ -26,7 +26,7 @@ in VS Code to inspect examples and proof states.
 - `ChessTheory/Geometry.lean`: bishop diagonal geometry and a proof that a bishop
   stays on the same square color.
 - `ChessTheory.lean`: public library imports.
-- `ChessTheoryTests.lean`: checked examples, built by the default `lake build`.
+- `ChessTheoryTests/`: checked examples grouped by topic, with `ChessTheoryTests.lean` as the entry point.
 
 Coordinates are zero-based: a1 is `(0, 0)` and h8 is `(7, 7)`. Square color is
 represented by coordinate-sum parity. A board is a function from squares to
@@ -59,14 +59,21 @@ open ChessTheory
 
 PGN reads tag pairs, including a custom `SetUp` and `FEN`. It skips comments,
 annotations and variations. It checks SAN capture, disambiguation, promotion, and
-check/mate notation. It retains the recorded result and checks header/movetext
-agreement. Repetition, draw adjudication, variation replay, database loading,
+check/mate notation and checks that the header result agrees with the movetext.
+`Replay.outcome` returns `none` while moves remain. After the last ply, it
+distinguishes an unfinished record (`*`) from a recorded win or draw.
+
+`Position.status` classifies the board independently as playable, checkmate, or
+stalemate. A contradictory result fails validation. A win or draw on a playable
+board has an unknown reason.
+
+Repetition, draw adjudication, variation replay, database loading,
 and a proof of historical reachability are outside the current model.
 
 ## Contributing an exploration
 
 Add a focused module under `ChessTheory/`, import it in `ChessTheory.lean`, and
-include small examples in `ChessTheoryTests.lean`. Explain what your definitions
+include small examples in the relevant module under `ChessTheoryTests/`. Explain what your definitions
 cover and which assumptions a theorem needs. Run `lake build` before submitting.
 The same strict settings apply locally and in CI. Lake enables Lean's optional
 linters and treats compiler and linter warnings as errors. The default build checks
@@ -82,7 +89,8 @@ Run `lake lint` locally or see the CI
 structure step. Project Lean files are capped at 300 physical lines, including
 comments and blank lines. Modules under `ChessTheory/` can directly import up to
 eight project modules, all from that directory. The root `ChessTheory.lean`
-re-exports the public API, and `ChessTheoryTests.lean` imports that API.
+re-exports the public API. Test modules import that API, and
+`ChessTheoryTests.lean` imports the test modules.
 
 The checker uses Lean's own import parser. Lake still checks compilation and
 import cycles. When a cap is reached, split by responsibility and keep related

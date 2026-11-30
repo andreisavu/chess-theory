@@ -1,5 +1,6 @@
 import ChessTheory.FEN
 import ChessTheory.SAN
+import ChessTheory.Outcome
 
 /-! Loading and stepping the main line of an orthodox PGN game. -/
 namespace ChessTheory.PGN
@@ -88,8 +89,12 @@ private def parseTag (word : String) : Except String (String × String) := do
     | [] => throw "unterminated PGN tag value"
   throw "unterminated PGN tag value"
 
-private def isResult (s : String) : Bool :=
-  ["1-0", "0-1", "1/2-1/2", "*"].contains s
+private def parseResult : String → Option (Option GameResult)
+  | "1-0" => some (some (.win .white))
+  | "0-1" => some (some (.win .black))
+  | "1/2-1/2" => some (some .draw)
+  | "*" => some none
+  | _ => none
 
 /-- A cursor over one PGN main line. Validation of SAN occurs when stepping. -/
 structure Replay where
@@ -128,19 +133,30 @@ def load (input : String) : Except String Replay := do
     else if word.startsWith "$" then
       if moves.isEmpty || chars.length < 2 || !(chars.drop 1).all Char.isDigit then
         throw "invalid PGN numeric annotation"
-    else if isResult word then result := some word
+    else if (parseResult word).isSome then result := some word
     else moves := word :: moves
   let some termination := result | throw "missing PGN result marker"
   if (header "Result").any (· != termination) then throw "PGN Result tag disagrees with movetext"
   return { position, remaining := moves.reverse, result := termination, tags }
 
+/-- Resolve the game outcome once the cursor has reached the end of the main line.
+Returns none while there are still moves to validate. -/
+def Replay.outcome (replay : Replay) : Except String (Option GameOutcome) := do
+  if !replay.remaining.isEmpty then return none
+  let some result := parseResult replay.result | throw "invalid PGN result marker"
+  return some (← replay.position.status.resolve result)
+
 /-- Validate and apply the next SAN token, or return none at the end. -/
 def Replay.step (replay : Replay) : Except String (Option (Move × Replay)) := do
-  let token :: rest := replay.remaining | return none
+  let token :: rest := replay.remaining | do
+    let _ ← replay.outcome
+    return none
   match SAN.play replay.position token with
   | .error msg => throw s!"ply {replay.ply + 1}: {msg}"
   | .ok (move, position) =>
-    return some (move, { replay with position, remaining := rest, ply := replay.ply + 1 })
+    let next := { replay with position, remaining := rest, ply := replay.ply + 1 }
+    let _ ← next.outcome
+    return some (move, next)
 
 /-- Validate all remaining main-line moves and return the final cursor. -/
 def Replay.finish (replay : Replay) : Except String Replay := do
@@ -148,6 +164,7 @@ def Replay.finish (replay : Replay) : Except String Replay := do
   for _ in replay.remaining do
     let some (_, next) ← cursor.step | throw "unexpected end of replay"
     cursor := next
+  let _ ← cursor.outcome
   return cursor
 
 end ChessTheory.PGN
