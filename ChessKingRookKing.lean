@@ -3,3 +3,7 @@ import ChessKingRookKing.Room
 import ChessKingRookKing.Placement
 import ChessKingRookKing.Squeeze
 import ChessKingRookKing.Edge
+import ChessKingRookKing.KingReply
+import ChessKingRookKing.PlacementValidation
+import ChessKingRookKing.ApproachGeometry
+import ChessKingRookKing.Approach

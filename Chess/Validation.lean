@@ -83,4 +83,33 @@ theorem Position.LocallyConsistent.withClocks {p : Position} (valid : p.LocallyC
     Nat.not_lt_of_ge elapsed, ↓reduceIte, noEP] at valid ⊢
   exact valid
 
+/-- Successful validation supplies both move-clock bounds. -/
+theorem Position.LocallyConsistent.clockBounds {p : Position} (h : p.LocallyConsistent) :
+    0 < p.fullmove ∧ p.halfmove ≤ 2 * (p.fullmove - 1) + (if p.turn == .black then 1 else 0) := by
+  by_cases zero : p.fullmove = 0
+  · simp [Position.LocallyConsistent, Position.validate, Position.validateSetup, zero, bind, Except.bind] at h
+  by_cases late : p.halfmove > 2 * (p.fullmove - 1) + (if p.turn == .black then 1 else 0)
+  · simp only [Position.LocallyConsistent, Position.validate, Position.validateSetup, zero,
+      beq_iff_eq, ↓reduceIte] at h
+    simp only [beq_iff_eq] at late
+    simp [late, bind, Except.bind] at h
+  exact ⟨by omega, Nat.le_of_not_gt late⟩
+
+/-- Validate a pawnless position with empty special rights from its material inventory. -/
+theorem Position.locallyConsistent_of_pawnless {p : Position}
+    (rights : p.castling = {}) (ep : p.enPassant = none) (positive : 0 < p.fullmove)
+    (elapsed : p.halfmove ≤ 2 * (p.fullmove - 1) + (if p.turn == .black then 1 else 0))
+    (material : ∀ c, let pcs := Square.all.filterMap fun s => (p.board s).filter (·.color == c)
+      (pcs.filter (·.kind == .king)).length = 1 ∧ (pcs.filter (·.kind == .pawn)).length = 0 ∧
+        pcs.length ≤ 16)
+    (pawnless : ∀ s, (p.board s).any (·.kind == .pawn) = false)
+    (safe : p.inCheck p.turn.opponent = false) : p.LocallyConsistent := by
+  simp only [beq_iff_eq] at elapsed
+  obtain ⟨wk, wp, wt⟩ := material .white
+  obtain ⟨bk, bp, bt⟩ := material .black
+  simp [Position.LocallyConsistent, Position.validate, Position.validateSetup, checkEnPassant,
+    safe, rights, CastlingRights.has, ep, Nat.ne_of_gt positive, Nat.not_lt_of_ge elapsed,
+    wk, wp, bk, bp, Nat.not_lt_of_ge wt, Nat.not_lt_of_ge bt, pawnless,
+    bind, Except.bind, pure, Except.pure]
+
 end Chess

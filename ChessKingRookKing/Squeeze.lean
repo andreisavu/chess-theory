@@ -1,6 +1,6 @@
 import ChessKingRookKing.Barrier
 import ChessKingRookKing.Room
-import ChessKingRookKing.Placement
+import ChessKingRookKing.KingReply
 import Chess.Outcome
 
 /-! A sufficient one-round progress rule for a quiet, non-stalemating KRK squeeze. -/
@@ -11,30 +11,6 @@ A caller can test a Black escape here before using `inwardSlide_reducesRoom_afte
 def candidateAfterQuietWhiteRookSlide (p : Position) (src dst : Square) : Position :=
   { p with board := (p.board.place src none).place dst (some ⟨.white, .rook⟩)
            turn := .black, enPassant := none, halfmove := p.halfmove + 1 }
-
-private theorem no_rook_capture {q : Position} {wk rook bk : Square}
-    (place : Placement q.board wk rook bk) (turn : q.turn = .black)
-    (rights : ∀ wing, q.castling.has .black wing = false)
-    (rookSafe : (Piece.mk .black .king).attacksOnEmptyBoard bk rook = false ∨
-      (Piece.mk .white .king).attacksOnEmptyBoard wk rook = true) :
-    (q.play ⟨bk, rook, none⟩).isOk = false := by
-  cases capture : q.play ⟨bk, rook, none⟩ with
-  | error msg => rfl
-  | ok next =>
-    obtain ⟨_, _, step, board, safe, _, _⟩ := Position.loneKing_step
-      (king := bk) (fun _ _ h side => place.onlyBlack h (side.trans turn))
-      (turn ▸ rights) capture
-    rw [turn] at step board safe
-    rcases rookSafe with far | defended
-    · simp [far] at step
-    have kings : wk ≠ bk := by intro h; simpa [h, place.blackKing] using place.whiteKing
-    have separate : wk ≠ rook := by intro h; simpa [h, place.whiteRook] using place.whiteKing
-    have atWhite : next.board wk = some ⟨.white, .king⟩ := by
-      simp [board, Board.place, kings, separate, place.whiteKing]
-    have atBlack : next.board rook = some ⟨.black, .king⟩ := by simp [board]
-    have check := Position.inCheck_of_attacksFrom atBlack atWhite (by
-      simp [Board.attacksFrom, atWhite, PieceKind.isSlider, defended])
-    simp [safe] at check
 
 /-- Board and room facts available to the strategy after Black's reply. -/
 structure SqueezeReply (next : Position) (wk src dst bk target : Square) : Prop where
@@ -113,7 +89,7 @@ theorem inwardSlide_reducesRoom_afterEveryReply {p : Position} {wk src bk dst : 
       · simp [q, candidateAfterQuietWhiteRookSlide, Board.place, sd, old, place.empty s sw old sb]
   have noRights (wing : CastlingSide) : q.castling.has .black wing = false := by
     cases wing <;> simp [q, candidateAfterQuietWhiteRookSlide, rights, CastlingRights.has]
-  have noCapture := no_rook_capture post rfl noRights rookSafe
+  have noCapture := post.no_rook_capture rfl noRights rookSafe
   intro m next reply
   have barrier (line : RookLine) (kingOff : line.coord bk ≠ line.coord dst)
       (whiteOff : line.coord wk ≠ line.coord dst) := KRK.rook_barrier line bk dst

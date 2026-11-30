@@ -128,6 +128,32 @@ theorem Position.play_quiet_white_rook (p : Position) (a b : Square)
   simp [Position.play, show p.validate = .ok () from valid, checkedSuccessor, moved,
     show q.validate = .ok () from nextValid]
 
+/-- A quiet king step with empty castling rights, for either side. -/
+theorem Position.play_quiet_king (p : Position) (a b : Square)
+    (rights : p.castling = {}) (source : p.board a = some ⟨p.turn, .king⟩)
+    (empty : p.board b = none) (step : (Piece.mk p.turn .king).attacksOnEmptyBoard a b = true)
+    (valid : p.LocallyConsistent) :
+    let q : Position := { p with
+      board := (p.board.place a none).place b (some ⟨p.turn, .king⟩)
+      turn := p.turn.opponent, enPassant := none, halfmove := p.halfmove + 1
+      fullmove := p.fullmove + (if p.turn == .black then 1 else 0) }
+    q.LocallyConsistent → p.play ⟨a, b, none⟩ = .ok q := by
+  intro q nextValid
+  have safe : q.inCheck p.turn = false := by simpa [q] using nextValid.previousMover_not_inCheck
+  have narrow : (fileGap a b == 2) = false := by
+    simp [Piece.attacksOnEmptyBoard] at step
+    simp only [beq_eq_false_iff_ne]; omega
+  have kept : updateRights p ⟨a, b, none⟩ ⟨p.turn, .king⟩ = p.castling := by
+    cases side : p.turn <;> simp [updateRights, rights, List.foldl_cons, CastlingRights.clear]
+  have moved : playCore p ⟨a, b, none⟩ = .ok q := by
+    simp [playCore, source, empty, step, narrow, kept, PieceKind.isSlider,
+      bind, Except.bind, pure, Except.pure]
+    change (if q.inCheck p.turn then _ else _) = _
+    rw [safe]
+    simp [q]
+  simp [Position.play, show p.validate = .ok () from valid, checkedSuccessor, moved,
+    show q.validate = .ok () from nextValid]
+
 private def accepted (pos : Position) (m : Move) : Option (Move × Position) :=
   match checkedSuccessor pos m with
   | .ok next => some (m, next)
