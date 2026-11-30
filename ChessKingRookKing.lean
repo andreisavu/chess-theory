@@ -46,3 +46,4 @@ import ChessKingRookKing.SmallRoomMate
 import ChessKingRookKing.SmallSqueezeMate
 import ChessKingRookKing.BasicRun
 import ChessKingRookKing.BasicKingRank
+import ChessKingRookKing.BasicExposure
