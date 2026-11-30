@@ -31,4 +31,17 @@ namespace Chess.Tests
   (p.play m).toOption.any fun q => q.status == .stalemate &&
     !KRK.squeezeCondition (square "f6") m.source (square "h8") m q
 
+/-- info: 'Chess.KRK.squeezeFirst_roundProgress' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.squeezeFirst_roundProgress
+
+-- Rc5 is protected by Kc4, which blocks only the backward ray. Each reply
+-- keeps the black king in the 5 by 3 rectangle, down from 7 by 3.
+#guard (FEN.parse "8/8/3k4/R7/2K5/8/8/8 w - - 0 1").toOption.any fun p =>
+  (KRK.selectSqueeze? p).any fun (m,q) =>
+    m.to == square "c5" && q.status == .playable &&
+    q.legalMoves.map (fun (n,_) => n.to.algebraic) == ["e6", "d7", "e7"] &&
+    q.legalMoves.all fun (n,next) => KRK.room m.to n.to == 8 &&
+      next.board m.to == some ⟨.white,.rook⟩ && next.board n.to == some ⟨.black,.king⟩
+
 end Chess.Tests

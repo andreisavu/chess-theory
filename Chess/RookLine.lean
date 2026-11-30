@@ -30,6 +30,25 @@ theorem RookLine.segment_interior (line : RookLine) (a b : Square)
   have h := List.all_eq_true.mp (segment_on_line line a b aligned) s hs
   simpa [and_assoc] using h
 
+/-- The coordinate varying along a rook line. -/
+def RookLine.along : RookLine → Square → Fin 8
+  | .rank => Square.file
+  | .file => Square.rank
+
+/-- An interior square lies strictly between the endpoints along the ray. -/
+theorem RookLine.segment_between (line : RookLine) (a b s : Square)
+    (aligned : line.coord a = line.coord b) (inside : s ∈ a.between b) :
+    (line.along a < line.along s ∧ line.along s < line.along b) ∨
+      (line.along b < line.along s ∧ line.along s < line.along a) := by
+  have bounds : (a.between b).all (fun t =>
+      (line.along a < line.along t && line.along t < line.along b) ||
+      (line.along b < line.along t && line.along t < line.along a)) = true := by
+    clear inside s
+    obtain ⟨af, ar⟩ := a
+    obtain ⟨bf, br⟩ := b
+    cases line <;> simp only [RookLine.coord] at aligned <;> subst_vars <;> decide +revert
+  simpa using List.all_eq_true.mp bounds s inside
+
 /-- A rook attacks a distinct square on its line when the strict interior of that segment is empty. -/
 theorem Board.rook_attacks_on_segment (board : Board) (color : Color) (line : RookLine)
     (a b : Square) (different : a ≠ b) (aligned : line.coord a = line.coord b)

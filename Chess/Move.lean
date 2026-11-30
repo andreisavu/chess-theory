@@ -1,37 +1,9 @@
+import Chess.Castling
 import Chess.Validation
 import Chess.LoneKingTransition
 
 /-! Orthodox legal transitions and their enumeration. -/
 namespace Chess
-
-private def rookSquare (c : Color) (wing : CastlingSide) : Square :=
-  ⟨if wing == .kingSide then 7 else 0, c.homeRank⟩
-
-private def castle (pos : Position) (m : Move) : Except String Board := do
-  let c := pos.turn
-  let wing : CastlingSide := if m.to.file == 6 then .kingSide else .queenSide
-  let home : Square := ⟨4, c.homeRank⟩
-  let cross : Square := ⟨if wing == .kingSide then 5 else 3, c.homeRank⟩
-  let rook := rookSquare c wing
-  let king : Piece := ⟨c, .king⟩
-  if m.source != home || m.to.rank != c.homeRank || (wing == .queenSide && m.to.file != 2) ||
-      !pos.castling.has c wing || pos.board rook != some ⟨c, .rook⟩ ||
-      !pos.board.hasUnobstructedLine home rook then
-    throw "castling unavailable or obstructed"
-  let vacated := pos.board.place home none
-  if pos.inCheck c || (vacated.place cross (some king)).attacked c.opponent cross then
-    throw "cannot castle out of or through check"
-  return ((vacated.place rook none).place cross (some ⟨c, .rook⟩)).place m.to (some king)
-
-private def updateRights (pos : Position) (m : Move) (p : Piece) : CastlingRights :=
-  let rights := if p.kind == .king then
-    (pos.castling.clear p.color .kingSide).clear p.color .queenSide else pos.castling
-  ([Color.white, .black]).foldl (fun rights color =>
-    [CastlingSide.kingSide, .queenSide].foldl (fun rights wing =>
-      let s := rookSquare color wing
-      if (m.source == s && p == ⟨color, .rook⟩) ||
-          (m.to == s && pos.board s == some ⟨color, .rook⟩) then
-        rights.clear color wing else rights) rights) rights
 
 private def playCore (pos : Position) (m : Move) : Except String Position := do
   let some p := pos.board m.source | throw "no piece on the origin square"
@@ -49,7 +21,7 @@ private def playCore (pos : Position) (m : Move) : Except String Position := do
   let mut board := pos.board.place m.source none
   let castling := p.kind == .king && fileGap m.source m.to == 2
   if castling then
-    board ← castle pos m
+    board ← pos.castleBoard m
   else
     if p.kind == .pawn then
       if p.attacksOnEmptyBoard m.source m.to then
@@ -74,7 +46,7 @@ private def playCore (pos : Position) (m : Move) : Except String Position := do
   let next := { pos with
     board := board
     turn := p.color.opponent
-    castling := updateRights pos m p
+    castling := Position.castlingAfter pos m p
     enPassant := enPassant
     halfmove := if p.kind == .pawn || captured then 0 else pos.halfmove + 1
     fullmove := pos.fullmove + (if p.color == .black then 1 else 0) }
@@ -117,8 +89,8 @@ theorem Position.play_quiet_white_rook (p : Position) (a b : Square)
     q.LocallyConsistent → p.play ⟨a, b, none⟩ = .ok q := by
   intro q nextValid
   have safe : q.inCheck .white = false := nextValid.previousMover_not_inCheck
-  have kept : updateRights p ⟨a, b, none⟩ ⟨.white, .rook⟩ = p.castling := by
-    simp [updateRights, rights, List.foldl_cons, CastlingRights.clear]
+  have kept : Position.castlingAfter p ⟨a, b, none⟩ ⟨.white, .rook⟩ = p.castling := by
+    simp [Position.castlingAfter, rights, List.foldl_cons, CastlingRights.clear]
   have moved : playCore p ⟨a, b, none⟩ = .ok q := by
     simp [playCore, source, turn, empty, pattern, clear, PieceKind.isSlider, kept,
       bind, Except.bind, pure, Except.pure]
@@ -143,8 +115,8 @@ theorem Position.play_quiet_king (p : Position) (a b : Square)
   have narrow : (fileGap a b == 2) = false := by
     simp [Piece.attacksOnEmptyBoard] at step
     simp only [beq_eq_false_iff_ne]; omega
-  have kept : updateRights p ⟨a, b, none⟩ ⟨p.turn, .king⟩ = p.castling := by
-    cases side : p.turn <;> simp [updateRights, rights, List.foldl_cons, CastlingRights.clear]
+  have kept : Position.castlingAfter p ⟨a, b, none⟩ ⟨p.turn, .king⟩ = p.castling := by
+    cases side : p.turn <;> simp [Position.castlingAfter, rights, List.foldl_cons, CastlingRights.clear]
   have moved : playCore p ⟨a, b, none⟩ = .ok q := by
     simp [playCore, source, empty, step, narrow, kept, PieceKind.isSlider,
       bind, Except.bind, pure, Except.pure]
@@ -153,6 +125,27 @@ theorem Position.play_quiet_king (p : Position) (a b : Square)
     simp [q]
   simp [Position.play, show p.validate = .ok () from valid, checkedSuccessor, moved,
     show q.validate = .ok () from nextValid]
+
+/-- A successful White rook move relocates that rook, passes the turn, and
+preserves empty castling rights. The destination may initially be occupied. -/
+theorem Position.whiteRook_transition {p q : Position} {m : Move}
+    (played : p.play m = .ok q) (turn : p.turn = .white) (rights : p.castling = {})
+    (source : p.board m.source = some ⟨.white, .rook⟩) :
+    q.board = (p.board.place m.source none).place m.to (some ⟨.white, .rook⟩) ∧
+    q.turn = .black ∧ q.castling = {} := by
+  unfold Position.play checkedSuccessor at played
+  split at played <;> try contradiction
+  split at played <;> try contradiction
+  rename_i result core
+  split at played <;> try contradiction
+  cases played
+  have kept : p.castlingAfter m ⟨.white, .rook⟩ = {} := by
+    simp [Position.castlingAfter, rights, List.foldl_cons, CastlingRights.clear]
+  cases promo : m.promotion <;>
+    simp [playCore, source, turn, promo, PieceKind.isSlider, kept,
+      bind, Except.bind, pure, Except.pure] at core
+  all_goals repeat' split at core
+  all_goals first | contradiction | cases core; exact ⟨rfl,rfl,rfl⟩
 
 private def accepted (pos : Position) (m : Move) : Option (Move × Position) :=
   match checkedSuccessor pos m with
@@ -233,8 +226,8 @@ private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Squa
       have piece : pc = ⟨pos.turn, .king⟩ := by cases pc; simp_all
       subst pc
       subst king
-      have noCastle : castle pos m = .error "castling unavailable or obstructed" := by
-        simp [castle, rights]
+      have noCastle : pos.castleBoard m = .error "castling unavailable or obstructed" := by
+        simp [Position.castleBoard, rights]
         rfl
       cases target : (pos.board m.to).any (fun q => q.color == pos.turn || q.kind == .king)
       · cases promotion : m.promotion with
@@ -256,7 +249,7 @@ private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Squa
               · rw [← Except.ok.inj played]
                 refine ⟨rfl, safe, rfl, ?_, rfl⟩
                 intro empty
-                cases pos.turn <;> simp [updateRights, empty, List.foldl_cons, CastlingRights.clear]
+                cases pos.turn <;> simp [Position.castlingAfter, empty, List.foldl_cons, CastlingRights.clear]
               · contradiction
       · simp [playCore, source, target] at played; contradiction
     · simp [playCore, source, side] at played; contradiction

@@ -15,6 +15,19 @@ def room (rook king : Square) : Nat :=
   if rook.file = king.file ∨ rook.rank = king.rank then 15
   else span rook.file king.file + span rook.rank king.rank
 
+/-- A strict room decrease cannot end with the rook aligned with the king:
+alignment has the sentinel score, above every open rectangle. -/
+theorem off_lines_of_room_lt {src dst king : Square} (smaller : room dst king < room src king) :
+    king.file ≠ dst.file ∧ king.rank ≠ dst.rank := by
+  have bound : room src king ≤ 15 := by
+    unfold room span
+    repeat' first | omega | split
+  unfold room at smaller bound
+  split at smaller
+  · omega
+  · rename_i off
+    exact ⟨fun e => off (.inl e.symm), fun e => off (.inr e.symm)⟩
+
 /-- Both squares are strictly on the same side of a coordinate line. -/
 def SameSide (wall a b : Fin 8) : Prop :=
   (a < wall ∧ b < wall) ∨ (wall < a ∧ wall < b)

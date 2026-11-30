@@ -12,3 +12,4 @@ import ChessKingRookKing.RookSafety
 import ChessKingRookKing.ImmediateMate
 import ChessKingRookKing.ReadyToMate
 import ChessKingRookKing.SelectSqueeze
+import ChessKingRookKing.SqueezeReply
