@@ -11,7 +11,7 @@ private def forcedReply (clock : Nat) :=
     match position.forcedMove with
     | some (move, _) =>
       let game : GameState := ⟨position, []⟩
-      (game.checkForcedLine [move]).toOption ==
+      (game.checkUniqueBoardMoveLine [move]).toOption ==
         some (.automaticDraw .seventyFiveMoves)
     | none => false
   | .error _ => false
@@ -22,18 +22,18 @@ private def forcedReply (clock : Nat) :=
     | some (move, _) =>
       let game : GameState := ⟨position, []⟩
       (position.play move).isOk && !(game.play move).isOk &&
-        !(game.checkForcedLine [move]).isOk
+        !(game.checkUniqueBoardMoveLine [move]).isOk
     | none => false
   | .error _ => false
 
 #guard match forcedReply 0 with
   | .ok position =>
     let game : GameState := ⟨position, List.replicate 4 position.repetitionKey⟩
-    (game.checkForcedLine []).toOption == some (.automaticDraw .fivefoldRepetition)
+    (game.checkUniqueBoardMoveLine []).toOption == some (.automaticDraw .fivefoldRepetition)
   | .error _ => false
 
 end Chess.Tests
 
-/-- info: 'Chess.GameState.checkForcedLine_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Chess.GameState.checkUniqueBoardMoveLine_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Chess.GameState.checkForcedLine_sound
+#print axioms Chess.GameState.checkUniqueBoardMoveLine_sound

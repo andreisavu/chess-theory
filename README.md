@@ -110,10 +110,10 @@ database loading remain outside the model.
 board state with observed repetition history and blocks play after an
 established ending. PGN replay uses the same game rules.
 
-`GameState.checkForcedLine` checks a supplied list of moves. Each must be the
+`GameState.checkUniqueBoardMoveLine` checks a supplied list of moves. Each must be the
 sole legal board move in a live game, and the last state must be checkmate,
 stalemate, or an automatic draw. Lean proves that a successful check witnesses
-`GameForcedLine`. Optional draw claims remain available as separate player
+`GameState.UniqueBoardMoveLine`. Optional draw claims remain available as separate player
 actions. The checker does not search for moves or choose whether to claim.
 
 ## Contributing an exploration
