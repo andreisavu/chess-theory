@@ -114,21 +114,39 @@ theorem Position.play_preserves_valid {pos next : Position} {m : Move}
   split at h <;> try contradiction
   simp_all [Position.Valid]
 
+/-- A quiet White rook move with no castling rights. The successor keeps the fullmove
+number and increments the halfmove clock. -/
+theorem Position.play_quiet_white_rook (p : Position) (a b : Square)
+    (turn : p.turn = .white) (rights : p.castling = {})
+    (source : p.board a = some ⟨.white, .rook⟩) (empty : p.board b = none)
+    (pattern : (Piece.mk .white .rook).attacks a b = true)
+    (clear : p.board.lineClear a b = true) (valid : p.Valid) :
+    let q : Position := { p with
+      board := (p.board.place a none).place b (some ⟨.white, .rook⟩)
+      turn := .black, enPassant := none, halfmove := p.halfmove + 1 }
+    q.inCheck .white = false → q.Valid → p.play ⟨a, b, none⟩ = .ok q := by
+  intro q safe nextValid
+  have kept : updateRights p ⟨a, b, none⟩ ⟨.white, .rook⟩ = p.castling := by
+    simp [updateRights, rights, List.foldl_cons, CastlingRights.clear]
+  have moved : playCore p ⟨a, b, none⟩ = .ok q := by
+    simp [playCore, source, turn, empty, pattern, clear, PieceKind.isSlider, kept,
+      bind, Except.bind, pure, Except.pure]
+    change (if q.inCheck .white then _ else _) = _
+    rw [safe]
+    rfl
+  simp [Position.play, show p.validate = .ok () from valid, checkedSuccessor, moved,
+    show q.validate = .ok () from nextValid]
+
 private def candidates : List Move :=
   Square.all.flatMap fun source =>
     Square.all.flatMap fun to =>
       [none, some .queen, some .rook, some .bishop, some .knight, some .king, some .pawn].map
         fun promotion => ⟨source, to, promotion⟩
 
-private theorem square_mem (s : Square) : s ∈ Square.all := by
-  rcases s with ⟨f, r⟩
-  exact List.mem_flatMap.mpr ⟨r, List.mem_finRange r,
-    List.mem_map.mpr ⟨f, List.mem_finRange f, rfl⟩⟩
-
 private theorem candidate_mem (m : Move) : m ∈ candidates := by
   rcases m with ⟨source, to, promotion⟩
   apply List.mem_flatMap.mpr
-  refine ⟨source, square_mem source, List.mem_flatMap.mpr ⟨to, square_mem to, ?_⟩⟩
+  refine ⟨source, Square.mem_all source, List.mem_flatMap.mpr ⟨to, Square.mem_all to, ?_⟩⟩
   apply List.mem_map.mpr
   refine ⟨promotion, ?_, rfl⟩
   cases promotion with
@@ -169,5 +187,51 @@ theorem Position.mem_legalMoves_iff {pos next : Position} {m : Move} :
       · contradiction
     · intro h
       exact ⟨m, candidate_mem m, by simp [accepted, h]⟩
+
+/-- A lone king cannot move if every ordinary king step would leave its side in
+check and both castling rights are absent. The hypothetical placement removes the old
+king and overwrites the destination, accounting for discovered rays and captures. -/
+theorem Position.loneKing_hasLegalMove_false (pos : Position) (king : Square)
+    (onlyKing : ∀ s pc, pos.board s = some pc → pc.color = pos.turn →
+      s = king ∧ pc.kind = .king)
+    (rights : ∀ wing, pos.castling.has pos.turn wing = false)
+    (covered : ∀ t, (Piece.mk pos.turn .king).attacks king t = true →
+      ({pos with board := (pos.board.place king none).place t (some ⟨pos.turn, .king⟩)}
+        : Position).inCheck pos.turn = true) : pos.hasLegalMove = false := by
+  unfold hasLegalMove
+  split
+  · rfl
+  · apply List.any_eq_false.mpr
+    intro m _
+    suffices rejected : ∃ msg, playCore pos m = .error msg by
+      obtain ⟨msg, h⟩ := rejected
+      simp [accepted, checkedSuccessor, h]
+    cases source : pos.board m.source with
+    | none => exact ⟨_, by simp [playCore, source]; rfl⟩
+    | some pc =>
+      by_cases side : pc.color = pos.turn
+      · obtain ⟨origin, kind⟩ := onlyKing _ _ source side
+        have piece : pc = ⟨pos.turn, .king⟩ := by cases pc; simp_all
+        subst pc
+        subst king
+        have noCastle : castle pos m = .error "castling unavailable or obstructed" := by
+          simp [castle, rights]
+          rfl
+        cases target : (pos.board m.to).any (fun q => q.color == pos.turn || q.kind == .king)
+        · cases promotion : m.promotion with
+          | some k => exact ⟨_, by simp [playCore, source, target, promotion]; rfl⟩
+          | none =>
+            by_cases castling : fileGap m.source m.to = 2
+            · exact ⟨_, by simp [playCore, source, target, promotion, castling, noCastle]; rfl⟩
+            · cases step : (Piece.mk pos.turn .king).attacks m.source m.to
+              · exact ⟨_, by simp [playCore, source, target, promotion, castling, step]; rfl⟩
+              · have check := covered m.to step
+                unfold Position.inCheck at check
+                refine ⟨"move leaves the king in check", ?_⟩
+                simp [playCore, source, target, promotion, castling, step, PieceKind.isSlider,
+                  bind, Except.bind, pure, Except.pure, Position.inCheck, check]
+                rfl
+        · exact ⟨_, by simp [playCore, source, target]; rfl⟩
+      · exact ⟨_, by simp [playCore, source, side]; rfl⟩
 
 end ChessTheory

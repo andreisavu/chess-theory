@@ -35,4 +35,28 @@ def Position.validate (pos : Position) : Except String Unit := do
 /-- The local validity predicate used by the executable rules. -/
 def Position.Valid (pos : Position) : Prop := pos.validate = .ok ()
 
+instance (p : Position) : Decidable p.Valid :=
+  match h : p.validate with
+  | .ok () => isTrue h
+  | .error _ => isFalse (by simp [Position.Valid, h])
+
+/-- With no en passant target, changing the clocks preserves local validity whenever
+the new fullmove number is positive and the halfmove count fits the elapsed plies. -/
+theorem Position.Valid.withClocks {p : Position} (valid : p.Valid) (noEP : p.enPassant = none)
+    (half full : Nat) (positive : 0 < full)
+    (elapsed : half ≤ 2 * (full - 1) + (if p.turn == .black then 1 else 0)) :
+    ({p with halfmove := half, fullmove := full} : Position).Valid := by
+  by_cases zero : p.fullmove = 0
+  · simp [Position.Valid, Position.validate, zero] at valid
+    contradiction
+  by_cases late : p.halfmove > 2 * (p.fullmove - 1) + (if p.turn == .black then 1 else 0)
+  · simp only [Position.Valid, Position.validate, beq_iff_eq, zero, ↓reduceIte] at valid
+    simp only [beq_iff_eq] at late
+    simp only [late, ↓reduceIte] at valid
+    contradiction
+  simp only [beq_iff_eq] at late elapsed
+  simp only [Position.Valid, Position.validate, beq_iff_eq, zero, late, Nat.ne_of_gt positive,
+    Nat.not_lt_of_ge elapsed, ↓reduceIte, noEP] at valid ⊢
+  exact valid
+
 end ChessTheory

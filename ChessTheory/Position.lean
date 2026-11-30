@@ -50,6 +50,11 @@ structure Position where
 def Square.all : List Square :=
   (List.finRange 8).flatMap fun r => (List.finRange 8).map fun f => ⟨f, r⟩
 
+/-- Every bounded square occurs in board order. -/
+theorem Square.mem_all (s : Square) : s ∈ Square.all := by
+  cases s
+  simp [Square.all]
+
 /-- Algebraic square name. -/
 def Square.algebraic (s : Square) : String :=
   String.ofList [Char.ofNat ('a'.toNat + s.file.val), Char.ofNat ('1'.toNat + s.rank.val)]
