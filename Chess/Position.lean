@@ -14,30 +14,30 @@ inductive CastlingSide where
 /-- The four castling permissions. True means the right is still held. -/
 structure CastlingRights where
   /-- White may castle kingside. -/
-  wk : Bool := false
+  whiteKingSide : Bool := false
   /-- White may castle queenside. -/
-  wq : Bool := false
+  whiteQueenSide : Bool := false
   /-- Black may castle kingside. -/
-  bk : Bool := false
+  blackKingSide : Bool := false
   /-- Black may castle queenside. -/
-  bq : Bool := false
+  blackQueenSide : Bool := false
   deriving Repr, DecidableEq
 
 /-- Query a castling permission by color and wing. -/
 def CastlingRights.has (r : CastlingRights) (c : Color) (wing : CastlingSide) : Bool :=
   match c, wing with
-  | .white, .kingSide => r.wk
-  | .white, .queenSide => r.wq
-  | .black, .kingSide => r.bk
-  | .black, .queenSide => r.bq
+  | .white, .kingSide => r.whiteKingSide
+  | .white, .queenSide => r.whiteQueenSide
+  | .black, .kingSide => r.blackKingSide
+  | .black, .queenSide => r.blackQueenSide
 
 /-- Clear a castling permission. -/
 def CastlingRights.clear (r : CastlingRights) (c : Color) (wing : CastlingSide) : CastlingRights :=
   match c, wing with
-  | .white, .kingSide => { r with wk := false }
-  | .white, .queenSide => { r with wq := false }
-  | .black, .kingSide => { r with bk := false }
-  | .black, .queenSide => { r with bq := false }
+  | .white, .kingSide => { r with whiteKingSide := false }
+  | .white, .queenSide => { r with whiteQueenSide := false }
+  | .black, .kingSide => { r with blackKingSide := false }
+  | .black, .queenSide => { r with blackQueenSide := false }
 
 /-- Board and the metadata needed to apply the next move. -/
 structure Position where
