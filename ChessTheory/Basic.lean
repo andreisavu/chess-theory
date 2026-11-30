@@ -1,4 +1,4 @@
-import Std
+import Init
 
 /-! Basic chess objects. Coordinates start at zero: a1 is (0, 0). -/
 namespace ChessTheory
