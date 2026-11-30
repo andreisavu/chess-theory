@@ -8,9 +8,9 @@ namespace Chess.Tests
 #guard_msgs in
 #print axioms Chess.KRK.room_lt_of_inwardSlide
 
-/-- info: 'Chess.KRK.safe_squeeze' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Chess.KRK.inwardSlide_reducesRoom_afterEveryReply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Chess.KRK.safe_squeeze
+#print axioms Chess.KRK.inwardSlide_reducesRoom_afterEveryReply
 
 private def c3 : Square := ⟨2, 2⟩
 private def c5 : Square := ⟨2, 4⟩
@@ -37,12 +37,12 @@ private theorem squeezePlacement {wk rook bk : Square}
 -- Rc3-c5 cuts a 5 × 5 box to 5 × 3. Kf8 witnesses that Black can move.
 -- The conclusion holds even when Black chooses a different reply.
 example {m : Move} {next : Position}
-    (played : (KRK.afterSlide (squeezeStart d4 c3 f7) c3 c5).play m = .ok next) :
+    (played : (KRK.candidateAfterQuietWhiteRookSlide (squeezeStart d4 c3 f7) c3 c5).play m = .ok next) :
     next.turn = .white ∧ next.castling = {} ∧ next.LocallyConsistent ∧
       KRK.Placement next.board d4 c5 m.to ∧ KRK.room c5 m.to = 8 ∧ KRK.room c5 m.to < 10 := by
   have placed := squeezePlacement (wk := d4) (rook := c3) (bk := f7)
     (by decide) (by decide) (by decide)
-  have squeeze := KRK.safe_squeeze (dst := c5) placed rfl rfl (by decide) (by decide)
+  have squeeze := KRK.inwardSlide_reducesRoom_afterEveryReply (dst := c5) placed rfl rfl (by decide) (by decide)
     (by decide) (Or.inl (by decide)) ⟨f7, ⟨5, 7⟩, none⟩ (by decide)
   have reply := squeeze.2.2 m next played
   exact ⟨reply.whiteTurn, reply.noCastling, reply.consistent, reply.placement,
@@ -57,11 +57,11 @@ example {m : Move} {next : Position}
 -- Rf6-d6 squeezes to the left. Kc5 could reach d6, but Ke5 protects it.
 -- Kb4 is a legal flight. Every reply keeps all three pieces.
 example {m : Move} {next : Position}
-    (played : (KRK.afterSlide (squeezeStart ⟨4, 4⟩ ⟨5, 5⟩ c5) ⟨5, 5⟩ ⟨3, 5⟩).play m = .ok next) :
+    (played : (KRK.candidateAfterQuietWhiteRookSlide (squeezeStart ⟨4, 4⟩ ⟨5, 5⟩ c5) ⟨5, 5⟩ ⟨3, 5⟩).play m = .ok next) :
     next.board.attacksFrom ⟨4, 4⟩ ⟨3, 5⟩ = true ∧ KRK.room ⟨3, 5⟩ m.to = 8 := by
   have placed := squeezePlacement (wk := ⟨4, 4⟩) (rook := ⟨5, 5⟩) (bk := c5)
     (by decide) (by decide) (by decide)
-  have squeeze := KRK.safe_squeeze (dst := ⟨3, 5⟩) placed rfl rfl (by decide) (by decide)
+  have squeeze := KRK.inwardSlide_reducesRoom_afterEveryReply (dst := ⟨3, 5⟩) placed rfl rfl (by decide) (by decide)
     (by decide) (Or.inr (by decide)) ⟨c5, ⟨1, 3⟩, none⟩ (by decide)
   have reply := squeeze.2.2 m next played
   exact ⟨reply.placement.rook_defended (by decide), KRK.room_eq_of_sameRoom reply.sameRoom⟩
@@ -88,7 +88,7 @@ example {m : Move} {next : Position}
 -- and undefended. The king is one file and one rank away, leaving no inward slide.
 example :
     let p := squeezeStart ⟨1, 0⟩ c3 ⟨4, 6⟩
-    let q := KRK.afterSlide p c3 c5
+    let q := KRK.candidateAfterQuietWhiteRookSlide p c3 c5
     p.play ⟨c3, c5, none⟩ = .ok q ∧
       (q.play ⟨⟨4, 6⟩, ⟨3, 5⟩, none⟩).toOption.any (fun next =>
         next.board c5 == some ⟨.white, .rook⟩ && next.board.attacked .black c5 &&
@@ -96,7 +96,7 @@ example :
   intro p q
   have placed := squeezePlacement (wk := ⟨1, 0⟩) (rook := c3) (bk := ⟨4, 6⟩)
     (by decide) (by decide) (by decide)
-  have squeeze := KRK.safe_squeeze (dst := c5) placed rfl rfl (by decide) (by decide)
+  have squeeze := KRK.inwardSlide_reducesRoom_afterEveryReply (dst := c5) placed rfl rfl (by decide) (by decide)
     (by decide) (Or.inl (by decide)) ⟨⟨4, 6⟩, ⟨3, 5⟩, none⟩ (by decide)
   exact ⟨squeeze.1, by decide⟩
 

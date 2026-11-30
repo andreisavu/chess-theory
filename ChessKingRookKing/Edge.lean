@@ -87,7 +87,7 @@ def edgeStart (k r : Fin 8) (halfmove : Nat := 0) (fullmove : Nat := 1) : Positi
   { board := edgeBoard k ⟨⟨r, 0⟩, by simp⟩, halfmove, fullmove }
 
 /-- Lift the rook straight up its file onto the eighth rank. -/
-def edgeLift (rookFile : Fin 8) : Move := ⟨⟨rookFile, 0⟩, ⟨rookFile, 7⟩, none⟩
+def firstRankToEighthRankLift (rookFile : Fin 8) : Move := ⟨⟨rookFile, 0⟩, ⟨rookFile, 7⟩, none⟩
 
 private def liftedPosition (k r : Fin 8) : Position :=
   let p := edgeStart k r
@@ -106,9 +106,9 @@ private theorem lift_geometry (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r
 
 /-- The first-rank rook lift delivers board-level mate for every locally admissible
 pair of starting clocks. -/
-theorem edge_mate_in_one (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩)
+theorem eighthRankLift_mate_in_one (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩)
     {half full : Nat} (positive : 0 < full) (elapsed : half ≤ 2 * (full - 1)) :
-    ∃ q, (edgeStart k r half full).play (edgeLift r) = .ok q ∧
+    ∃ q, (edgeStart k r half full).play (firstRankToEighthRankLift r) = .ok q ∧
       q.status = .checkmate .white := by
   obtain ⟨startValid, finishValid, safe, source, empty, clear, net⟩ := lift_geometry k r far
   have start : (edgeStart k r half full).LocallyConsistent :=
@@ -123,11 +123,11 @@ theorem edge_mate_in_one (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7�
     (by simp [Piece.attacks, fileGap, rankGap]) clear start safe finish
 
 /-- The edge finish supplies a terminal branch for a strategy selecting this lift. -/
-theorem edge_forcesMate (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩)
+theorem eighthRankLift_forcesMate (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩)
     {half full : Nat} (positive : 0 < full) (elapsed : half ≤ 2 * (full - 1))
-    (choose : Position → Move) (chosen : choose (edgeStart k r half full) = edgeLift r) :
+    (choose : Position → Move) (chosen : choose (edgeStart k r half full) = firstRankToEighthRankLift r) :
     ForcesMate .white choose (edgeStart k r half full) := by
-  obtain ⟨q, played, mate⟩ := edge_mate_in_one k r far positive elapsed
+  obtain ⟨q, played, mate⟩ := eighthRankLift_mate_in_one k r far positive elapsed
   exact .attack rfl (chosen.symm ▸ played) (.mate mate)
 
 end Chess.KRK

@@ -45,8 +45,8 @@ private theorem Placement.onlyBlack {b wk rook bk} (place : Placement b wk rook 
   contradiction
 
 /-- Candidate position after a quiet White rook slide with no castling rights.
-A caller can test a Black escape here before using `safe_squeeze` to certify the slide. -/
-def afterSlide (p : Position) (src dst : Square) : Position :=
+A caller can test a Black escape here before using `inwardSlide_reducesRoom_afterEveryReply` to certify the slide. -/
+def candidateAfterQuietWhiteRookSlide (p : Position) (src dst : Square) : Position :=
   { p with board := (p.board.place src none).place dst (some ⟨.white, .rook⟩)
            turn := .black, enPassant := none, halfmove := p.halfmove + 1 }
 
@@ -96,15 +96,15 @@ reply both kings and the rook remain, and Black's room has strictly decreased.
 Black can end its reply attacking a previously distant rook. A subsequent squeeze
 therefore requires a fresh safety check. Applying the published Squeeze strategy
 also requires its separate conditions on rook exposure and separation of the kings. -/
-theorem safe_squeeze {p : Position} {wk src bk dst : Square}
+theorem inwardSlide_reducesRoom_afterEveryReply {p : Position} {wk src bk dst : Square}
     (place : Placement p.board wk src bk) (turn : p.turn = .white)
     (rights : p.castling = {}) (valid : p.LocallyConsistent)
     (slide : InwardSlide src dst bk)
     (unblocked : wk.file ≠ dst.file ∧ wk.rank ≠ dst.rank)
     (rookSafe : (Piece.mk .black .king).attacks bk dst = false ∨
       (Piece.mk .white .king).attacks wk dst = true)
-    (escape : Move) (flight : ((afterSlide p src dst).play escape).isOk = true) :
-    let q := afterSlide p src dst
+    (escape : Move) (flight : ((candidateAfterQuietWhiteRookSlide p src dst).play escape).isOk = true) :
+    let q := candidateAfterQuietWhiteRookSlide p src dst
     p.play ⟨src, dst, none⟩ = .ok q ∧ q.status = .playable ∧
       ∀ m next, q.play m = .ok next → SqueezeReply next wk src dst bk m.to := by
   intro q
@@ -142,14 +142,14 @@ theorem safe_squeeze {p : Position} {wk src bk dst : Square}
     have wd : wk ≠ dst := fun h => unblocked.1 (congrArg Square.file h)
     have bd : bk ≠ dst := fun h => off.1 (congrArg Square.file h.symm)
     refine ⟨?_, Board.place_same .., ?_, ?_⟩
-    · simp [q, afterSlide, Board.place, ws, wd, place.whiteKing]
-    · simp [q, afterSlide, Board.place, bs, bd, place.blackKing]
+    · simp [q, candidateAfterQuietWhiteRookSlide, Board.place, ws, wd, place.whiteKing]
+    · simp [q, candidateAfterQuietWhiteRookSlide, Board.place, bs, bd, place.blackKing]
     · intro s sw sd sb
       by_cases old : s = src
-      · simp [q, afterSlide, Board.place, old, moved]
-      · simp [q, afterSlide, Board.place, sd, old, place.empty s sw old sb]
+      · simp [q, candidateAfterQuietWhiteRookSlide, Board.place, old, moved]
+      · simp [q, candidateAfterQuietWhiteRookSlide, Board.place, sd, old, place.empty s sw old sb]
   have noRights (wing : Bool) : q.castling.has .black wing = false := by
-    cases wing <;> simp [q, afterSlide, rights, CastlingRights.has]
+    cases wing <;> simp [q, candidateAfterQuietWhiteRookSlide, rights, CastlingRights.has]
   have noCapture := no_rook_capture post rfl noRights rookSafe
   intro m next reply
   have barrier (line : RookLine) (kingOff : line.coord bk ≠ line.coord dst)

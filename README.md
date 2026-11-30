@@ -51,7 +51,7 @@ queries such as `Chess.Position.evasions`. Import the endgame library to use its
 ```lean
 import ChessKingRookKing
 
-#check Chess.KRK.safe_squeeze
+#check Chess.KRK.inwardSlide_reducesRoom_afterEveryReply
 ```
 
 Build one suite with its Lake target, for example `lake build ChessNotationTests`.

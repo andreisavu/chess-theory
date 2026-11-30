@@ -8,13 +8,13 @@ namespace Chess.Tests
 #guard_msgs in
 #print axioms Chess.KRK.edge_checkmate
 
-/-- info: 'Chess.KRK.edge_mate_in_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Chess.KRK.eighthRankLift_mate_in_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Chess.KRK.edge_mate_in_one
+#print axioms Chess.KRK.eighthRankLift_mate_in_one
 
-/-- info: 'Chess.KRK.edge_forcesMate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Chess.KRK.eighthRankLift_forcesMate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Chess.KRK.edge_forcesMate
+#print axioms Chess.KRK.eighthRankLift_forcesMate
 
 -- Every square accepted by the placement helper contains its promised rook.
 example (k : Fin 8) (rook : { s : Square // s ≠ ⟨k, 7⟩ ∧ s ≠ ⟨k, 5⟩ }) :
@@ -22,32 +22,32 @@ example (k : Fin 8) (rook : { s : Square // s ≠ ⟨k, 7⟩ ∧ s ≠ ⟨k, 5�
   simp [KRK.edgeBoard, rook.property.1, rook.property.2]
 
 -- The theorem includes the corner and the minimum safe two-file separation.
-example : ForcesMate .white (fun _ => KRK.edgeLift 2) (KRK.edgeStart 0 2) :=
-  KRK.edge_forcesMate 0 2 (by decide) (by decide) (by decide) _ rfl
+example : ForcesMate .white (fun _ => KRK.firstRankToEighthRankLift 2) (KRK.edgeStart 0 2) :=
+  KRK.eighthRankLift_forcesMate 0 2 (by decide) (by decide) (by decide) _ rfl
 
 -- On move 47 the same lift mates, even at the largest locally consistent halfmove count.
-example : ForcesMate .white (fun _ => KRK.edgeLift 7) (KRK.edgeStart 3 7 92 47) :=
-  KRK.edge_forcesMate 3 7 (by decide) (by decide) (by decide) _ rfl
+example : ForcesMate .white (fun _ => KRK.firstRankToEighthRankLift 7) (KRK.edgeStart 3 7 92 47) :=
+  KRK.eighthRankLift_forcesMate 3 7 (by decide) (by decide) (by decide) _ rfl
 
-#guard match (KRK.edgeStart 3 7 92 47).play (KRK.edgeLift 7) with
+#guard match (KRK.edgeStart 3 7 92 47).play (KRK.firstRankToEighthRankLift 7) with
   | .ok q => q.fullmove == 47 && q.halfmove == 93 && q.status == .checkmate .white
   | .error _ => false
 
 #guard !(KRK.edgeStart 3 7 93 47).validate.isOk
 
 -- A rook on the other side of an interior king also mates.
-#guard match (KRK.edgeStart 4 0).play (KRK.edgeLift 0) with
+#guard match (KRK.edgeStart 4 0).play (KRK.firstRankToEighthRankLift 0) with
   | .ok q => q.status == .checkmate .white
   | .error _ => false
 
 -- If the rook lands only one file away, Black can capture it.
-#guard match (KRK.edgeStart 6 7).play (KRK.edgeLift 7) with
+#guard match (KRK.edgeStart 6 7).play (KRK.firstRankToEighthRankLift 7) with
   | .ok q => q.status == .playable &&
       (q.play ⟨⟨6, 7⟩, ⟨7, 7⟩, none⟩).toOption.any (·.deadByMaterial)
   | .error _ => false
 
 -- Moving the white king one rank back leaves an inward flight square.
-#guard match FEN.parse "3k4/8/8/3K4/8/8/8/7R w - - 0 1" >>= (·.play (KRK.edgeLift 7)) with
+#guard match FEN.parse "3k4/8/8/3K4/8/8/8/7R w - - 0 1" >>= (·.play (KRK.firstRankToEighthRankLift 7)) with
   | .ok q => q.status == .playable && (q.play ⟨⟨3, 7⟩, ⟨3, 6⟩, none⟩).isOk
   | .error _ => false
 
