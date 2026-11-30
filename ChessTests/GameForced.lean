@@ -11,8 +11,8 @@ private def forcedReply (clock : Nat) :=
     match position.forcedMove with
     | some (move, _) =>
       let game : GameState := ⟨position, []⟩
-      (game.checkUniqueBoardMoveLine [move]).toOption ==
-        some (.automaticDraw .seventyFiveMoves)
+      (position.drawClaims game.prior).fiftyMoves &&
+        (game.checkUniqueBoardMoveLine [move]).toOption == some (.automaticDraw .seventyFiveMoves)
     | none => false
   | .error _ => false
 
