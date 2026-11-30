@@ -33,17 +33,35 @@ represented by coordinate-sum parity. A board is a function from squares to
 optional pieces; it need not represent a reachable or legal chess position.
 `BishopAligned` excludes staying still but does not check occupancy or king safety.
 
-## First directions
+## Positions and game replay
 
-1. Define the remaining piece geometries and prove symmetry and boundary properties.
-2. Add paths and blockers, then distinguish attacks from legal moves.
-3. Model positions, side to move, check, and king safety; include castling rights,
-   en passant state, and promotion when implementing full chess rules.
-4. Define terminal outcomes and history-dependent draw rules explicitly.
-5. Explore small endgames and strategic statements with precise hypotheses.
+- `PieceGeometry` defines empty-board attack patterns and a separate pawn advance.
+- `Position.initial` gives the orthodox starting placement, side to move, castling
+  rights, en passant target, and move clocks. `FEN.parse` reads all six fields
+  and checks basic consistency. FEN does not encode the prior game history.
+- `Board.attacked` accounts for blockers. `Position.play` validates a coordinate
+  move, checks king safety, and updates state, including castling, en passant,
+  and promotion. `SAN.play` resolves a SAN token against legal moves.
+- `PGN.load` loads one game's main line from a string. `Replay.step` validates
+  the next ply and returns its move and an updated cursor, or `none` at the end.
+  `Replay.finish` validates the remaining main line.
 
-These are research directions, not implemented features. Full-game claims must
-account for the relevant rules and history; geometric lemmas stand independently.
+```lean
+import ChessTheory
+
+open ChessTheory
+
+#eval do
+  let game ← PGN.load "1. e4 e5 2. Nf3 Nc6 *"
+  let some (move, next) ← game.step | throw "empty game"
+  return (move, next.position.enPassant.map Square.algebraic)
+```
+
+PGN reads tag pairs, including a custom `SetUp` and `FEN`. It skips comments,
+annotations and variations. It checks SAN capture, disambiguation, promotion, and
+check/mate notation. It retains the recorded result and checks header/movetext
+agreement. Repetition, draw adjudication, variation replay, database loading,
+and a proof of historical reachability are outside the current model.
 
 ## Contributing an exploration
 
@@ -60,7 +78,7 @@ For a focused build, run `lake build +ChessTheory.Geometry`. Use the full
 
 ## Module structure
 
-Run `lake lint` (requires Python 3.9+) locally or see the CI
+Run `lake lint` locally or see the CI
 structure step. Project Lean files are capped at 300 physical lines, including
 comments and blank lines. Modules under `ChessTheory/` can directly import up to
 eight project modules, all from that directory. The root `ChessTheory.lean`

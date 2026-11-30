@@ -20,7 +20,7 @@ lean_lib ChessTheoryTests
 @[lint_driver]
 script checkStructure do
   let child ← IO.Process.spawn {
-    cmd := "python3"
-    args := #["scripts/check_structure.py"]
+    cmd := "lean"
+    args := #["--run", "scripts/CheckStructure.lean"]
   }
   child.wait
