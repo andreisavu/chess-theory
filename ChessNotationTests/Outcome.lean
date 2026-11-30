@@ -9,10 +9,10 @@ private def pgnOutcome (text : String) : Except String (Option GameOutcome) := d
 
 #guard (PGN.load "1. e4 1-0" >>= PGN.Replay.outcome).toOption == some none
 #guard (pgnOutcome "1. e4 *").toOption == some (some .unfinished)
-#guard (pgnOutcome "1. e4 1-0").toOption == some (some (.finished (.win .white) .unknown))
-#guard (pgnOutcome "1. e4 1/2-1/2").toOption == some (some (.finished .draw .unknown))
+#guard (pgnOutcome "1. e4 1-0").toOption == some (some (.recordedWithUnknownReason (.win .white)))
+#guard (pgnOutcome "1. e4 1/2-1/2").toOption == some (some (.recordedWithUnknownReason .draw))
 #guard (pgnOutcome "1. f3 e5 2. g4 Qh4# 0-1").toOption ==
-  some (some (.finished (.win .black) .checkmate))
+  some (some (.adjudicated (.checkmate .black)))
 #guard !(pgnOutcome "1. f3 e5 2. g4 Qh4# 1-0").isOk
 #guard !(pgnOutcome "1. f3 e5 2. g4 Qh4# *").isOk
 
@@ -20,7 +20,7 @@ private def stalematePGN :=
   "[SetUp \"1\"]\n[FEN \"7k/5K2/6Q1/8/8/8/8/8 b - - 0 1\"]\n"
 
 #guard (pgnOutcome (stalematePGN ++ "1/2-1/2")).toOption ==
-  some (some (.finished .draw .stalemate))
+  some (some (.adjudicated .stalemate))
 #guard !(pgnOutcome (stalematePGN ++ "1-0")).isOk
 
 end Chess.Tests

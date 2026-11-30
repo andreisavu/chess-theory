@@ -40,24 +40,29 @@ inductive AutomaticDraw where
   | seventyFiveMoves
   deriving Repr, DecidableEq
 
-/-- Explanation supported by the available evidence. -/
-inductive EndReason where
-  /-- The final board is checkmate. -/
-  | checkmate
-  /-- The final board is stalemate. -/
+/-- An ending established by the board or observed history. -/
+inductive GameEnding where
+  /-- The given side delivered checkmate. -/
+  | checkmate (winner : Color)
+  /-- The side to move has no legal move and is outside check. -/
   | stalemate
-  /-- A result was recorded, but the board does not establish why. -/
-  | unknown
-  /-- The rules ended the game in an automatic draw. -/
+  /-- An automatic draw rule has taken effect. -/
   | automaticDraw (rule : AutomaticDraw)
   deriving Repr, DecidableEq
+
+/-- The game result implied by an established ending. -/
+def GameEnding.result : GameEnding → GameResult
+  | .checkmate winner => .win winner
+  | .stalemate | .automaticDraw _ => .draw
 
 /-- Outcome of a game once all supplied moves have been validated. -/
 inductive GameOutcome where
   /-- The record supplies no completed result. -/
   | unfinished
   /-- The record supplies a completed result with its supported explanation. -/
-  | finished (result : GameResult) (reason : EndReason)
+  | recordedWithUnknownReason (result : GameResult)
+  /-- An ending established by the rules. -/
+  | adjudicated (ending : GameEnding)
   deriving Repr, DecidableEq
 
 /-- Combine a recorded result with board evidence and reject contradictions. -/
@@ -66,12 +71,12 @@ def BoardStatus.resolve (status : BoardStatus) (recorded : Option GameResult) :
   match status, recorded with
   | .invalid, _ => .error "invalid final position"
   | .playable, none => .ok .unfinished
-  | .playable, some result => .ok (.finished result .unknown)
+  | .playable, some result => .ok (.recordedWithUnknownReason result)
   | .checkmate winner, some (.win recordedWinner) =>
-    if winner == recordedWinner then .ok (.finished (.win winner) .checkmate)
+    if winner == recordedWinner then .ok (.adjudicated (.checkmate winner))
     else .error "recorded winner contradicts checkmate"
   | .checkmate _, _ => .error "checkmate requires a recorded win for the mating side"
-  | .stalemate, some .draw => .ok (.finished .draw .stalemate)
+  | .stalemate, some .draw => .ok (.adjudicated .stalemate)
   | .stalemate, _ => .error "stalemate requires a recorded draw"
 
 end Chess

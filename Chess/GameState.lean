@@ -38,9 +38,9 @@ def GameStatus.resolve (status : GameStatus) (recorded : Option GameResult) :
   | .noRecognizedEnding =>
     match recorded with
     | none => .ok .unfinished
-    | some result => .ok (.finished result .unknown)
+    | some result => .ok (.recordedWithUnknownReason result)
   | .ended ending =>
-    if recorded == some ending.result then .ok (.finished ending.result ending.reason)
+    if recorded == some ending.result then .ok (.adjudicated ending)
     else .error s!"recorded result contradicts {repr ending}"
 
 /-- Claims a player could make before playing the specified legal move.

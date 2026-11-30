@@ -21,13 +21,13 @@ private def cycles (n : Nat) := String.join (List.replicate n cycle)
   | .error _ => false
 
 #guard (outcome (cycles 4 ++ "1/2-1/2")).toOption ==
-  some (some (.finished .draw (.automaticDraw .fivefoldRepetition)))
+  some (some (.adjudicated (.automaticDraw .fivefoldRepetition)))
 #guard !(finish (cycles 4 ++ "e4 1-0")).isOk
 
 private def bareKings := "7k/8/8/8/8/8/8/K7 w - - 0 1"
 #guard !(finish (setup bareKings "1. Kb1 1-0")).isOk
 #guard (outcome (setup bareKings "1/2-1/2")).toOption ==
-  some (some (.finished .draw (.automaticDraw .deadPosition)))
+  some (some (.adjudicated (.automaticDraw .deadPosition)))
 
 private def rookClock := "7k/8/8/8/8/8/8/KR6 w - - 149 76"
 #guard match PGN.load (setup rookClock "76. Rb2 Kh7 *") >>= PGN.Replay.step with
@@ -37,10 +37,10 @@ private def rookClock := "7k/8/8/8/8/8/8/KR6 w - - 149 76"
       | .ok _ => false)
   | _ => false
 #guard (outcome (setup rookClock "76. Rb2 1/2-1/2")).toOption ==
-  some (some (.finished .draw (.automaticDraw .seventyFiveMoves)))
+  some (some (.adjudicated (.automaticDraw .seventyFiveMoves)))
 
 #guard (outcome (setup "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 149 76"
-    "76... Qh4# 0-1")).toOption == some (some (.finished (.win .black) .checkmate))
+    "76... Qh4# 0-1")).toOption == some (some (.adjudicated (.checkmate .black)))
 
 #guard match FEN.parse "7k/5K2/8/6Q1/8/8/8/8 w - - 99 76" with
   | .ok pos => match SAN.play pos "Qg7#" with

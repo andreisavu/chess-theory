@@ -3,27 +3,6 @@ import Chess.Outcome
 /-! History-dependent draw conditions for orthodox chess. -/
 namespace Chess
 
-/-- An ending established by the board or observed history. -/
-inductive GameEnding where
-  /-- The given side delivered checkmate. -/
-  | checkmate (winner : Color)
-  /-- The side to move has no legal move and is outside check. -/
-  | stalemate
-  /-- An automatic draw rule has taken effect. -/
-  | automaticDraw (rule : AutomaticDraw)
-  deriving Repr, DecidableEq
-
-/-- The game result implied by an established ending. -/
-def GameEnding.result : GameEnding → GameResult
-  | .checkmate winner => .win winner
-  | .stalemate | .automaticDraw _ => .draw
-
-/-- The record's end reason implied by an established ending. -/
-def GameEnding.reason : GameEnding → EndReason
-  | .checkmate _ => .checkmate
-  | .stalemate => .stalemate
-  | .automaticDraw rule => .automaticDraw rule
-
 /-- The status of a game under rules decidable from the board and observed history. -/
 inductive GameStatus where
   /-- The position violates the local consistency contract. -/
