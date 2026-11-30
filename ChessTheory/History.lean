@@ -26,7 +26,7 @@ def GameEnding.reason : GameEnding → EndReason
 
 /-- The status of a game under rules decidable from the board and observed history. -/
 inductive GameStatus where
-  /-- The position violates the local validity contract. -/
+  /-- The position violates the local consistency contract. -/
   | invalid
   /-- The game can continue. -/
   | live

@@ -105,14 +105,14 @@ def Position.play (pos : Position) (m : Move) : Except String Position :=
   | .error msg => .error msg
   | .ok () => checkedSuccessor pos m
 
-/-- Every successful move returns a locally valid position. -/
-theorem Position.play_preserves_valid {pos next : Position} {m : Move}
-    (h : pos.play m = .ok next) : next.Valid := by
+/-- Every successful move returns a locally consistent position. -/
+theorem Position.play_preserves_localConsistency {pos next : Position} {m : Move}
+    (h : pos.play m = .ok next) : next.LocallyConsistent := by
   unfold Position.play checkedSuccessor at h
   split at h <;> try contradiction
   split at h <;> try contradiction
   split at h <;> try contradiction
-  simp_all [Position.Valid]
+  simp_all [Position.LocallyConsistent]
 
 /-- A quiet White rook move with no castling rights. The successor keeps the fullmove
 number and increments the halfmove clock. -/
@@ -120,11 +120,11 @@ theorem Position.play_quiet_white_rook (p : Position) (a b : Square)
     (turn : p.turn = .white) (rights : p.castling = {})
     (source : p.board a = some ⟨.white, .rook⟩) (empty : p.board b = none)
     (pattern : (Piece.mk .white .rook).attacks a b = true)
-    (clear : p.board.lineClear a b = true) (valid : p.Valid) :
+    (clear : p.board.lineClear a b = true) (valid : p.LocallyConsistent) :
     let q : Position := { p with
       board := (p.board.place a none).place b (some ⟨.white, .rook⟩)
       turn := .black, enPassant := none, halfmove := p.halfmove + 1 }
-    q.inCheck .white = false → q.Valid → p.play ⟨a, b, none⟩ = .ok q := by
+    q.inCheck .white = false → q.LocallyConsistent → p.play ⟨a, b, none⟩ = .ok q := by
   intro q safe nextValid
   have kept : updateRights p ⟨a, b, none⟩ ⟨.white, .rook⟩ = p.castling := by
     simp [updateRights, rights, List.foldl_cons, CastlingRights.clear]

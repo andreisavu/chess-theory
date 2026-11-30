@@ -33,7 +33,7 @@ def edgeNet (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩) : Board :=
 every reachable seventh-rank square. Two files of separation prevent a king capture. -/
 theorem edge_checkmate (p : Position) (k r : Fin 8)
     (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩)
-    (board : p.board = edgeNet k r far) (turn : p.turn = .black) (valid : p.Valid)
+    (board : p.board = edgeNet k r far) (turn : p.turn = .black) (valid : p.LocallyConsistent)
     (rights : ∀ wing, p.castling.has .black wing = false) : p.status = .checkmate .white := by
   have kr := separateFiles far
   have bk : p.board ⟨k, 7⟩ = some ⟨.black, .king⟩ := by simp [board, edgeNet, edgeBoard]
@@ -98,7 +98,7 @@ private def liftedPosition (k r : Fin 8) : Position :=
 private theorem lift_geometry (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩) :
     let p := edgeStart k r
     let q := liftedPosition k r
-    p.Valid ∧ q.Valid ∧ q.inCheck .white = false ∧
+    p.LocallyConsistent ∧ q.LocallyConsistent ∧ q.inCheck .white = false ∧
       p.board ⟨r, 0⟩ = some ⟨.white, .rook⟩ ∧ p.board ⟨r, 7⟩ = none ∧
       p.board.lineClear ⟨r, 0⟩ ⟨r, 7⟩ = true ∧
       ∀ f y : Fin 8, q.board ⟨f, y⟩ = edgeNet k r far ⟨f, y⟩ := by
@@ -111,11 +111,11 @@ theorem edge_mate_in_one (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7�
     ∃ q, (edgeStart k r half full).play (edgeLift r) = .ok q ∧
       q.status = .checkmate .white := by
   obtain ⟨startValid, finishValid, safe, source, empty, clear, net⟩ := lift_geometry k r far
-  have start : (edgeStart k r half full).Valid :=
-    Position.Valid.withClocks (p := edgeStart k r) startValid rfl half full positive elapsed
+  have start : (edgeStart k r half full).LocallyConsistent :=
+    Position.LocallyConsistent.withClocks (p := edgeStart k r) startValid rfl half full positive elapsed
   let q := { liftedPosition k r with halfmove := half + 1, fullmove := full }
-  have finish : q.Valid :=
-    Position.Valid.withClocks (p := liftedPosition k r) finishValid rfl _ _ positive
+  have finish : q.LocallyConsistent :=
+    Position.LocallyConsistent.withClocks (p := liftedPosition k r) finishValid rfl _ _ positive
       (Nat.add_le_add_right elapsed 1)
   refine ⟨q, ?_, edge_checkmate q k r far (funext fun ⟨f, y⟩ => net f y) rfl finish
     (by intro wing; cases wing <;> rfl)⟩

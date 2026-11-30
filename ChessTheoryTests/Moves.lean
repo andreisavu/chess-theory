@@ -45,9 +45,9 @@ private def kingless : Position :=
 
 end ChessTheory.Tests
 
-/-- info: 'ChessTheory.Position.play_preserves_valid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ChessTheory.Position.play_preserves_localConsistency' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms ChessTheory.Position.play_preserves_valid
+#print axioms ChessTheory.Position.play_preserves_localConsistency
 
 /-- info: 'ChessTheory.Position.mem_legalMoves_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

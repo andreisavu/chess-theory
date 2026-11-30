@@ -24,7 +24,7 @@ example (k : Fin 8) (rook : { s : Square // s ≠ ⟨k, 7⟩ ∧ s ≠ ⟨k, 5�
 example : ForcesMate .white (fun _ => KRK.edgeLift 2) (KRK.edgeStart 0 2) :=
   KRK.edge_forcesMate 0 2 (by decide) (by decide) (by decide) _ rfl
 
--- On move 47 the same lift mates, even at the largest locally valid halfmove count.
+-- On move 47 the same lift mates, even at the largest locally consistent halfmove count.
 example : ForcesMate .white (fun _ => KRK.edgeLift 7) (KRK.edgeStart 3 7 92 47) :=
   KRK.edge_forcesMate 3 7 (by decide) (by decide) (by decide) _ rfl
 

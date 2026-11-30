@@ -50,9 +50,12 @@ that each test file is imported by the test entry point.
 - `PieceGeometry` defines empty-board attack patterns and a separate pawn advance.
 - `Position.initial` gives the orthodox starting placement, side to move, castling
   rights, en passant target, and move clocks. `FEN.parse` reads all six fields
-  and checks basic consistency. FEN does not encode the prior game history. `Position.Valid` is the
-  local contract shared by FEN, move validation, and board status. Successful
-  moves preserve it, and `legalMoves` enumerates exactly the accepted moves.
+  and checks basic consistency, including king safety before an indicated en passant
+  double advance. FEN does not encode the prior game history.
+  `Position.LocallyConsistent` is the contract shared by FEN, move validation,
+  and board status: it checks selected local invariants and does not establish
+  reachability from the orthodox starting position. Successful moves preserve it,
+  and `legalMoves` enumerates exactly the accepted moves.
 - `Board.attacked` accounts for blockers. `Position.play` validates a coordinate
   move, checks king safety, and updates state, including castling, en passant,
   and promotion. `SAN.play` resolves a SAN token against legal moves.
