@@ -12,3 +12,4 @@ import ChessKingRookKingTests.ReplyClocks
 import ChessKingRookKingTests.WhiteClocks
 import ChessKingRookKingTests.MateClocks
 import ChessKingRookKingTests.StrategyClocks
+import ChessKingRookKingTests.EdgeEscapeCoverage

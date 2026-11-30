@@ -76,17 +76,8 @@ theorem inwardSlide_reducesRoom_afterEveryReply {p : Position} {wk src bk dst : 
   · simp [Position.status, show q.validate = .ok () from live.1, live.2]
     rfl
   have post : Placement q.board wk dst bk := by
-    have ws : wk ≠ src := by intro h; simpa [h, place.whiteRook] using place.whiteKing
-    have bs : bk ≠ src := by intro h; simpa [h, place.whiteRook] using place.blackKing
-    have wd : wk ≠ dst := fun h => unblocked.1 (congrArg Square.file h)
-    have bd : bk ≠ dst := fun h => off.1 (congrArg Square.file h.symm)
-    refine ⟨?_, Board.place_same .., ?_, ?_⟩
-    · simp [q, candidateAfterQuietWhiteRookSlide, Board.place, ws, wd, place.whiteKing]
-    · simp [q, candidateAfterQuietWhiteRookSlide, Board.place, bs, bd, place.blackKing]
-    · intro s sw sd sb
-      by_cases old : s = src
-      · simp [q, candidateAfterQuietWhiteRookSlide, Board.place, old, moved]
-      · simp [q, candidateAfterQuietWhiteRookSlide, Board.place, sd, old, place.empty s sw old sb]
+    exact place.rookStep (fun e => unblocked.1 (congrArg Square.file e.symm))
+      (fun e => off.1 (congrArg Square.file e))
   have noRights (wing : CastlingSide) : q.castling.has .black wing = false := by
     cases wing <;> simp [q, candidateAfterQuietWhiteRookSlide, rights, CastlingRights.has]
   have noCapture := post.no_rook_capture rfl noRights rookSafe

@@ -78,18 +78,10 @@ theorem Placement.after_whiteRook {p q : Position} {w src k : Square} {m : Move}
     (origin ▸ place.whiteRook)
   rw [origin] at board
   have post : Placement q.board w m.to k := by
-    have ws : w ≠ src := by rintro rfl; simpa [place.whiteKing] using place.whiteRook
-    have ks : k ≠ src := by rintro rfl; simpa [place.blackKing] using place.whiteRook
-    have wd : w ≠ m.to := by
-      intro e
-      exact Position.play_target_ne_king played (e ▸ place.whiteKing)
-    have kd : k ≠ m.to := fun e => Position.play_target_ne_king played (e ▸ place.blackKing)
     rw [board]
-    refine ⟨?_, Board.place_same .., ?_, ?_⟩
-    · simp [Board.place, ws, wd, place.whiteKing]
-    · simp [Board.place, ks, kd, place.blackKing]
-    · intro s sw sd sk
-      by_cases old : s = src <;> simp [Board.place, sd, old, place.empty, sw, sk]; grind
+    apply place.rookStep
+    · exact fun e => Position.play_target_ne_king played (e ▸ place.whiteKing)
+    · exact fun e => Position.play_target_ne_king played (e ▸ place.blackKing)
   exact ⟨post, black, noRights⟩
 
 end Chess.KRK

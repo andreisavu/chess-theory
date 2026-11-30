@@ -52,4 +52,15 @@ theorem Placement.whiteStep {b w r k d} (h : Placement b w r k) (dr : d ≠ r) (
   · intro s sd sr sk
     by_cases sw : s = w <;> simp [Board.place, sd, sw, h.empty, sr, sk]; grind
 
+/-- A rook relocation preserves both kings and leaves every other square empty. -/
+theorem Placement.rookStep {b w r k d} (h : Placement b w r k) (dw : d ≠ w) (dk : d ≠ k) :
+    Placement ((b.place r none).place d (some ⟨.white,.rook⟩)) w d k := by
+  have wr : w ≠ r := by rintro rfl; simpa [h.whiteKing] using h.whiteRook
+  have kr : k ≠ r := by rintro rfl; simpa [h.blackKing] using h.whiteRook
+  refine ⟨?_,Board.place_same ..,?_,?_⟩
+  · simp [Board.place,dw.symm,wr,h.whiteKing]
+  · simp [Board.place,dk.symm,kr,h.blackKing]
+  · intro s sw sd sk
+    by_cases old : s = r <;> simp [Board.place,sd,old,h.empty,sw,sk]; grind
+
 end Chess.KRK

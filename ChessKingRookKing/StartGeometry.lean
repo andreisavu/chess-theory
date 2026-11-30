@@ -50,6 +50,19 @@ theorem start_iff_admissible {p : Position} {w r k} (h : Placement p.board w r k
   simp [admissible, wr, wk, rk, Board.attacksFrom, h.whiteKing, PieceKind.isSlider, and_assoc,
     and_comm]
 
+/-- An admissible triple realizes its specified pieces at any clock values. -/
+theorem placement_startPosition {w r k} (ok : admissible w r k = true) (half full : Nat) :
+    Placement (startPosition w r k half full).board w r k := by
+  have distinct : w ≠ r ∧ w ≠ k ∧ r ≠ k := by
+    simp only [admissible, Bool.and_eq_true, bne_iff_ne] at ok
+    exact ⟨ok.1.1.1.1,ok.1.1.1.2,ok.1.1.2⟩
+  refine ⟨?_,?_,?_,?_⟩
+  · simp [startPosition]
+  · simp [startPosition, distinct.1.symm]
+  · simp [startPosition, distinct.2.1.symm, distinct.2.2.symm]
+  · intro s sw sr sk
+    simp [startPosition, sw, sr, sk]
+
 /-- Every admitted board has a coordinate representation, and every admissible
 triple with legal clocks realizes an admitted board. -/
 theorem start_iff_coordinates (p : Position) : Start p ↔ ∃ w r k, admissible w r k = true ∧
@@ -68,16 +81,7 @@ theorem start_iff_coordinates (p : Position) : Start p ↔ ∃ w r k, admissible
     cases p
     simp_all [startPosition]
   · rintro ⟨w,r,k,ok,pos,elapsed,eq⟩
-    have distinct : w ≠ r ∧ w ≠ k ∧ r ≠ k := by
-      simp only [admissible, Bool.and_eq_true, bne_iff_ne] at ok
-      exact ⟨ok.1.1.1.1,ok.1.1.1.2,ok.1.1.2⟩
-    have h : Placement (startPosition w r k p.halfmove p.fullmove).board w r k := by
-      refine ⟨?_,?_,?_,?_⟩
-      · simp [startPosition]
-      · simp [startPosition, distinct.1.symm]
-      · simp [startPosition, distinct.2.1.symm, distinct.2.2.symm]
-      · intro s sw sr sk
-        simp [startPosition, sw, sr, sk]
+    have h := placement_startPosition ok p.halfmove p.fullmove
     exact eq ▸ (start_iff_admissible h rfl rfl rfl).mpr ⟨ok,pos,elapsed⟩
 
 end Chess.KRK

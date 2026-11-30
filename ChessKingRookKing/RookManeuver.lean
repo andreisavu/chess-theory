@@ -17,7 +17,8 @@ private def homeLine (w src dst k : Fin 8) : Bool :=
   (src != dst && ((w < k && dst.val == w.val + 1) || (k < w && w.val == dst.val + 1))) ||
   (src == w && w == k && (dst.val == w.val + 1 || w.val == dst.val + 1))
 
-private def newEdge (src dst : Square) : Bool :=
+/-- The rook reaches an edge that it did not occupy before its move. -/
+def newEdge (src dst : Square) : Bool :=
   (src.file != dst.file && (dst.file == 0 || dst.file == 7)) ||
   (src.rank != dst.rank && (dst.rank == 0 || dst.rank == 7))
 
@@ -30,6 +31,18 @@ def rookRule? (w r k : Square) (m : Move) (q : Position) : Option RookRule := do
   if homeLine w.file r.file m.to.file k.file || homeLine w.rank r.rank m.to.rank k.rank then return .home
   guard (newEdge r m.to && ((attacked && guarded) || 2 < k.kingDistance m.to))
   return .safe
+
+/-- Moving to a new edge at distance greater than two qualifies for at least
+one rook rule. A home move to that edge retains its higher priority. -/
+theorem rookRule_isSome_of_farEdge {w r k d : Square} {q : Position}
+    (edge : newEdge r d = true) (far : 2 < k.kingDistance d) (live : q.status = .playable) :
+    (rookRule? w r k ⟨r,d,none⟩ q).isSome = true := by
+  have quiet : (Piece.mk .black .king).attacksOnEmptyBoard k d = false := by
+    simp [Piece.attacksOnEmptyBoard]
+    change 2 < max (fileGap k d) (rankGap k d) at far
+    omega
+  simp [rookRule?, quiet, live, edge, far, guard]
+  split <;> rfl
 
 /-- Home destinations minimize Manhattan distance to Black. All safe-edge
 destinations tie beyond the maximum board distance of fourteen. -/
