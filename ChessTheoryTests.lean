@@ -12,3 +12,4 @@ import ChessTheoryTests.Lines
 import ChessTheoryTests.Pins
 import ChessTheoryTests.MoveQueries
 import ChessTheoryTests.KingPawn
+import ChessTheoryTests.Tactics

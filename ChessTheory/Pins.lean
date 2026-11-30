@@ -17,10 +17,8 @@ structure AbsolutePin where
 
 /-- Absolute pins for a side. A pinned piece may still move along the pin line. -/
 def Board.absolutePins (board : Board) (color : Color) : List AbsolutePin :=
-  let directions : List Direction :=
-    [.north, .northeast, .east, .southeast, .south, .southwest, .west, .northwest]
   (Square.all.filter (fun s => board s == some ⟨color, .king⟩)).flatMap fun king =>
-    directions.filterMap fun direction => do
+    Direction.all.filterMap fun direction => do
       let pinned ← board.firstOccupied king direction
       let shield ← board pinned
       guard (shield.color == color && shield.kind != .king)

@@ -24,6 +24,10 @@ inductive Direction where
   | northwest
   deriving Repr, DecidableEq
 
+/-- All eight directions in clockwise order, starting north. -/
+def Direction.all : List Direction :=
+  [.north, .northeast, .east, .southeast, .south, .southwest, .west, .northwest]
+
 private def Direction.delta : Direction → Int × Int
   | .north => (0, 1)
   | .northeast => (1, 1)
