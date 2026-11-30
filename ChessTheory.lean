@@ -20,3 +20,4 @@ import ChessTheory.Pins
 import ChessTheory.MoveQueries
 import ChessTheory.KingPawn
 import ChessTheory.Tactics
+import ChessTheory.Material
