@@ -35,7 +35,7 @@ private def checkFile (root : System.FilePath) (source : String) (allowed : Stri
       passed := false
   for modulePath in expected do
     if !imports.contains modulePath then
-      IO.eprintln s!"{source}: missing import for {modulePath}; add it to the test entry point."
+      IO.eprintln s!"{source}: missing import for {modulePath}; add it to the entry point."
       passed := false
   return passed
 
@@ -48,8 +48,9 @@ private def checkLibrary (root : System.FilePath) (name : String)
     (dependencies : List String) : IO Bool := do
   let testName := name ++ "Tests"
   let libraries := name :: dependencies
-  let mut passed ← checkFile root (name ++ ".lean") (·.startsWith (name ++ "/"))
-  for file in ← leanFiles name do
+  let modules ← leanFiles name
+  let mut passed ← checkFile root (name ++ ".lean") (·.startsWith (name ++ "/")) modules
+  for file in modules do
     let allowed := fun dep => libraries.any fun lib => dep.startsWith (lib ++ "/")
     passed := (← checkFile root file allowed (limitImports := true)) && passed
   let tests ← leanFiles testName
