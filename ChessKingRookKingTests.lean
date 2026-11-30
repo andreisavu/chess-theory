@@ -23,3 +23,4 @@ import ChessKingRookKingTests.SmallSqueezeMate
 import ChessKingRookKingTests.BasicRun
 import ChessKingRookKingTests.BasicExposure
 import ChessKingRookKingTests.EscapeRecovery
+import ChessKingRookKingTests.HomeRounds
