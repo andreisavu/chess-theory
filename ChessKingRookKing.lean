@@ -15,3 +15,4 @@ import ChessKingRookKing.SelectSqueeze
 import ChessKingRookKing.SqueezeReply
 import ChessKingRookKing.KingManeuver
 import ChessKingRookKing.RookManeuver
+import ChessKingRookKing.StartGeometry
