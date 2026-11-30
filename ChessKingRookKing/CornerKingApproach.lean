@@ -3,8 +3,8 @@ import ChessKingRookKing.CornerRookFinish
 
 namespace Chess.KRK
 
-/-- The king steps needed between entering the fourteen corner placements
-and reaching a one- or two-move finish. The Boolean says Black is on h8. -/
+/-- King steps from the corner placements reached by a squeeze or king
+maneuver toward a one- or two-move finish. The Boolean says Black is on h8. -/
 inductive CornerApproach : Square → Bool → Square → Prop where
   /-- Ke4–f5 with Black on h7. -/
   | e4Kh7 : CornerApproach (square "e4") false (square "f5")
@@ -24,17 +24,36 @@ inductive CornerApproach : Square → Bool → Square → Prop where
   | f6Kh8 : CornerApproach (square "f6") true (square "f7")
   /-- Kg5–f6 with Black on h8. -/
   | g5Kh8 : CornerApproach (square "g5") true (square "f6")
+  /-- Kh4–g5 with Black on h7. -/
+  | h4Kh7 : CornerApproach (square "h4") false (square "g5")
+  /-- Kh5–g5 with Black on h7. -/
+  | h5Kh7 : CornerApproach (square "h5") false (square "g5")
+  /-- Kh5–g5 with Black on h8. -/
+  | h5Kh8 : CornerApproach (square "h5") true (square "g5")
 
 /-- The two endpoints of Black's shuttle in the standard orientation. -/
 def cornerKing (atCorner : Bool) : Square := if atCorner then square "h8" else square "h7"
 
-private theorem approach_certificate (a b c : Bool) {w d k} (step : CornerApproach w k d) :
+private abbrev ChecksStep (a b c : Bool) (w d : Square) (k : Bool) : Prop :=
     let f := orientSquare a b c
     let r := f (square "g6")
     let bk := f (cornerKing k)
     uniqueKingDestination (startPosition (f w) r bk 0 1) (f w) r bk (f d)
-      ⟨bk,f (cornerKing (!k)),none⟩ = true := by
+      ⟨bk,f (cornerKing (!k)),none⟩ = true
+
+private theorem corner_certificate (a b c : Bool) {w d} (step : CornerApproach w true d) :
+    ChecksStep a b c w d true := by
   cases step <;> cases a <;> cases b <;> cases c <;> decide +kernel
+
+private theorem edge_certificate (a b c : Bool) {w d} (step : CornerApproach w false d) :
+    ChecksStep a b c w d false := by
+  cases step <;> cases a <;> cases b <;> cases c <;> decide +kernel
+
+private theorem approach_certificate (a b c : Bool) {w d k} (step : CornerApproach w k d) :
+    ChecksStep a b c w d k := by
+  cases k
+  · exact edge_certificate a b c step
+  · exact corner_certificate a b c step
 
 /-- Each listed king step advances to the opposite end of the shuttle.
 Any higher-priority strategy branch already guarantees a finish within two. -/

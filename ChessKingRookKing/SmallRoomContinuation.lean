@@ -21,13 +21,11 @@ theorem extend_budget {side choose checkpoint n p} (extra : Nat)
   | mate turn played ending => exact .mate turn played ending
   | step turn played black live _ ih => exact .step turn played black live ih
 
-/-- In a small room, reuse a winning bound proved after every reply to the
-selected king move. Either earlier strategy branch delivers mate within two. -/
-theorem smallRoom_selected_continuation {p q : Position} {w r k rule m} {n : Nat} (start : Start p)
-    (place : Placement p.board w r k) (small : room r k ≤ 3)
-    (found : selectKingManeuver? p = some (rule,m,q))
-    (fallback : Position → Move)
-    (continuation : ∀ reply next, q.play reply = .ok next → RoundProgress .white (strategy fallback) (fun _ => False) (n+1) next) :
+/-- To establish a bound of at least two White moves, it suffices to
+handle positions where neither of the first two mating priorities applies. -/
+theorem matePriorities_or_continue {p : Position} (start : Start p) (fallback : Position → Move)
+    (n : Nat) (rest : immediateMate? p = none → prepareMate? p = none →
+      RoundProgress .white (strategy fallback) (fun _ => False) (n+2) p) :
     RoundProgress .white (strategy fallback) (fun _ => False) (n+2) p := by
   have earlier (available : (∃ move s, p.play move = .ok s ∧ s.status = .checkmate .white) ∨
       (∃ move s, p.play move = .ok s ∧ readyToMate s = true)) : RoundProgress .white (strategy fallback) (fun _ => False) (n+2) p := by
@@ -43,6 +41,18 @@ theorem smallRoom_selected_continuation {p q : Position} {w r k rule m} {n : Nat
     simp only [prepareMate?,start.whiteTurn,↓reduceIte] at prep
     exact earlier (.inr ⟨_,_,Position.mem_legalMoves_iff.mp (List.mem_of_find?_eq_some prep),
       List.find?_some (p := fun e : Move × Position => readyToMate e.2) prep⟩)
+  exact rest mate prep
+
+/-- In a small room, reuse a winning bound proved after every reply to the
+selected king move. Either earlier strategy branch delivers mate within two. -/
+theorem smallRoom_selected_continuation {p q : Position} {w r k rule m} {n : Nat} (start : Start p)
+    (place : Placement p.board w r k) (small : room r k ≤ 3)
+    (found : selectKingManeuver? p = some (rule,m,q))
+    (fallback : Position → Move)
+    (continuation : ∀ reply next, q.play reply = .ok next → RoundProgress .white (strategy fallback) (fun _ => False) (n+1) next) :
+    RoundProgress .white (strategy fallback) (fun _ => False) (n+2) p := by
+  apply matePriorities_or_continue start fallback n
+  intro mate prep
   have sq := selectSqueeze_none_of_smallRoom place start.whiteTurn start.noCastling small
   obtain ⟨played,live,_⟩ := selectKingManeuver_survival place start.whiteTurn start.noCastling found
   obtain ⟨black,_,_,_,_,_⟩ := place.after_whiteMove start.whiteTurn start.noCastling played
