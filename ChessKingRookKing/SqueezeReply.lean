@@ -49,23 +49,8 @@ theorem selectSqueeze_progress {p q : Position} {w src k : Square} {m : Move}
   simp only [squeezeCondition, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true',
     decide_eq_false_iff_not, decide_eq_true_eq] at cond
   obtain ⟨⟨⟨⟨origin, smaller⟩, divides⟩, safe⟩, live⟩ := cond
-  obtain ⟨board, black, noRights⟩ := Position.whiteRook_transition played turn rights
-    (origin ▸ place.whiteRook)
-  rw [origin] at board
+  obtain ⟨post, black, noRights⟩ := place.after_whiteRook turn rights origin played
   obtain ⟨file, rank⟩ := off_lines_of_room_lt smaller
-  have post : Placement q.board w m.to k := by
-    have ws : w ≠ src := by rintro rfl; simpa [place.whiteKing] using place.whiteRook
-    have ks : k ≠ src := by rintro rfl; simpa [place.blackKing] using place.whiteRook
-    have wd : w ≠ m.to := by
-      intro e
-      exact Position.play_target_ne_king played (e ▸ place.whiteKing)
-    have kd : k ≠ m.to := fun e => file (congrArg Square.file e)
-    rw [board]
-    refine ⟨?_, Board.place_same .., ?_, ?_⟩
-    · simp [Board.place, ws, wd, place.whiteKing]
-    · simp [Board.place, ks, kd, place.blackKing]
-    · intro s sw sd sk
-      by_cases old : s = src <;> simp [Board.place, sd, old, place.empty, sw, sk]; grind
   refine ⟨played, black, live, ?_⟩
   intro reply next accepted
   have inside := post.sameRoom_after_dividing_reply black noRights divides safe file rank accepted

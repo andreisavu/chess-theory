@@ -14,3 +14,4 @@ import ChessKingRookKing.ReadyToMate
 import ChessKingRookKing.SelectSqueeze
 import ChessKingRookKing.SqueezeReply
 import ChessKingRookKing.KingManeuver
+import ChessKingRookKing.RookManeuver

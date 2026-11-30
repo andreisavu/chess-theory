@@ -69,4 +69,27 @@ theorem Placement.start_after_nonExposed_reply {p next : Position} {w r k : Squa
     (rookSafe_of_not_exposed separate safe)
   exact h.start_after_safe_reply turn rights noCapture reply
 
+/-- A legal White rook move changes exactly the rook square and passes the turn. -/
+theorem Placement.after_whiteRook {p q : Position} {w src k : Square} {m : Move}
+    (place : Placement p.board w src k) (turn : p.turn = .white) (rights : p.castling = {})
+    (origin : m.source = src) (played : p.play m = .ok q) :
+    Placement q.board w m.to k ∧ q.turn = .black ∧ q.castling = {} := by
+  obtain ⟨board, black, noRights⟩ := Position.whiteRook_transition played turn rights
+    (origin ▸ place.whiteRook)
+  rw [origin] at board
+  have post : Placement q.board w m.to k := by
+    have ws : w ≠ src := by rintro rfl; simpa [place.whiteKing] using place.whiteRook
+    have ks : k ≠ src := by rintro rfl; simpa [place.blackKing] using place.whiteRook
+    have wd : w ≠ m.to := by
+      intro e
+      exact Position.play_target_ne_king played (e ▸ place.whiteKing)
+    have kd : k ≠ m.to := fun e => Position.play_target_ne_king played (e ▸ place.blackKing)
+    rw [board]
+    refine ⟨?_, Board.place_same .., ?_, ?_⟩
+    · simp [Board.place, ws, wd, place.whiteKing]
+    · simp [Board.place, ks, kd, place.blackKing]
+    · intro s sw sd sk
+      by_cases old : s = src <;> simp [Board.place, sd, old, place.empty, sw, sk]; grind
+  exact ⟨post, black, noRights⟩
+
 end Chess.KRK
