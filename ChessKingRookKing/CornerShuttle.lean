@@ -1,5 +1,4 @@
-import ChessKingRookKing.SmallRoomContinuation
-import ChessKingRookKing.RookTempo
+import ChessKingRookKing.CornerRookFinish
 
 namespace Chess.KRK
 
@@ -23,9 +22,6 @@ theorem cornerShuttle_mate_in_four {p : Position} (start : Start p)
   apply canonical_king_continuation s h (by decide) second_approach
     (t := square "h7") (by unfold SameRoom SameSide; decide) (by decide) fallback
   intro last reached kept
-  apply reached.mateInTwo_of_canonical_preparation kept (m := ⟨square "g6",square "a6",none⟩) _ fallback
-  apply rookTempo_prepares (placement_startPosition (by decide) 0 1) rfl rfl
-    (t := square "h8") (s := square "h6")
-  decide +kernel
+  exact cornerRook_mate_in_two false false false reached kept fallback
 
 end Chess.KRK
