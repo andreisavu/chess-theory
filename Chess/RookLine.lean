@@ -30,8 +30,12 @@ theorem Board.rook_attacks_on_line (board : Board) (color : Color) (line : RookL
     (rook : board a = some ⟨color, .rook⟩)
     (empty : ∀ s, line.coord s = line.coord a → s ≠ a → s ≠ b → board s = none) :
     board.attacksFrom a b = true := by
-  have clear : board.lineClear a b = true := by
-    simp only [Board.lineClear, Bool.not_eq_true']
+  have clear : board.hasUnobstructedLine a b = true := by
+    have direction : (a.directionTo b).isSome = true := by
+      obtain ⟨af, ar⟩ := a
+      obtain ⟨bf, br⟩ := b
+      cases line <;> simp only [RookLine.coord] at aligned <;> subst_vars <;> decide +revert
+    simp only [Board.hasUnobstructedLine, direction, Bool.true_and, Bool.not_eq_true']
     apply List.any_eq_false.mpr
     intro s hs
     have h := List.all_eq_true.mp (segment_on_line line a b aligned) s hs

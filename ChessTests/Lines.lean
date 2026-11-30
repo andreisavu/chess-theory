@@ -19,7 +19,10 @@ private def pieces : Board :=
 #guard pieces.firstOccupied (square "a1") .north == none
 #guard pieces.blockers (square "a1") (square "h8") == [square "c3", square "e5"]
 #guard pieces.blockers (square "h8") (square "a1") == [square "e5", square "c3"]
-#guard !pieces.lineClear (square "a1") (square "e5")
-#guard pieces.lineClear (square "a1") (square "c3")
+#guard !pieces.hasUnobstructedLine (square "a1") (square "e5")
+#guard pieces.hasUnobstructedLine (square "a1") (square "c3")
+
+#guard !Board.empty.hasUnobstructedLine (square "a1") (square "b3")
+#guard !Board.empty.hasUnobstructedLine (square "a1") (square "a1")
 
 end Chess.Tests

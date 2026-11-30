@@ -100,7 +100,7 @@ private theorem lift_geometry (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r
     let q := liftedPosition k r
     p.LocallyConsistent ∧ q.LocallyConsistent ∧ q.inCheck .white = false ∧
       p.board ⟨r, 0⟩ = some ⟨.white, .rook⟩ ∧ p.board ⟨r, 7⟩ = none ∧
-      p.board.lineClear ⟨r, 0⟩ ⟨r, 7⟩ = true ∧
+      p.board.hasUnobstructedLine ⟨r, 0⟩ ⟨r, 7⟩ = true ∧
       ∀ f y : Fin 8, q.board ⟨f, y⟩ = edgeNet k r far ⟨f, y⟩ := by
   decide +revert
 

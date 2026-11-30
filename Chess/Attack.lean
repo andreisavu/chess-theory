@@ -9,14 +9,14 @@ def PieceKind.isSlider (k : PieceKind) : Bool :=
   k == .rook || k == .bishop || k == .queen
 
 /-- Whether the strict interior of an aligned rank, file, or diagonal is empty. -/
-def Board.lineClear (board : Board) (a b : Square) : Bool :=
-  !(a.between b).any fun s => (board s).isSome
+def Board.hasUnobstructedLine (board : Board) (a b : Square) : Bool :=
+  (a.directionTo b).isSome && !(a.between b).any fun s => (board s).isSome
 
 /-- Whether the piece on the source attacks the target, regardless of king safety. -/
 def Board.attacksFrom (board : Board) (source target : Square) : Bool :=
   match board source with
   | none => false
-  | some p => p.attacksOnEmptyBoard source target && (!p.kind.isSlider || board.lineClear source target)
+  | some p => p.attacksOnEmptyBoard source target && (!p.kind.isSlider || board.hasUnobstructedLine source target)
 
 private def attacksBy (board : Board) (color : Color) (target source : Square) : Bool :=
   (board source).any (·.color == color) && board.attacksFrom source target

@@ -16,7 +16,7 @@ private def castle (pos : Position) (m : Move) : Except String Board := do
   let king : Piece := ⟨c, .king⟩
   if m.source != home || m.to.rank != c.homeRank || (wing == .queenSide && m.to.file != 2) ||
       !pos.castling.has c wing || pos.board rook != some ⟨c, .rook⟩ ||
-      !pos.board.lineClear home rook then
+      !pos.board.hasUnobstructedLine home rook then
     throw "castling unavailable or obstructed"
   let vacated := pos.board.place home none
   if pos.inCheck c || (vacated.place cross (some king)).attacked c.opponent cross then
@@ -68,7 +68,7 @@ private def playCore (pos : Position) (m : Move) : Except String Position := do
           let passed : Square := ⟨m.source.file, if p.color == .white then 2 else 5⟩
           if (pos.board passed).isSome then throw "double pawn advance is blocked"
           enPassant := some passed
-    else if !p.attacksOnEmptyBoard m.source m.to || (p.kind.isSlider && !pos.board.lineClear m.source m.to) then
+    else if !p.attacksOnEmptyBoard m.source m.to || (p.kind.isSlider && !pos.board.hasUnobstructedLine m.source m.to) then
       throw "invalid movement or blocked path"
     board := board.place m.to (some ⟨p.color, kind⟩)
   let next := { pos with
@@ -110,7 +110,7 @@ theorem Position.play_quiet_white_rook (p : Position) (a b : Square)
     (turn : p.turn = .white) (rights : p.castling = {})
     (source : p.board a = some ⟨.white, .rook⟩) (empty : p.board b = none)
     (pattern : (Piece.mk .white .rook).attacksOnEmptyBoard a b = true)
-    (clear : p.board.lineClear a b = true) (valid : p.LocallyConsistent) :
+    (clear : p.board.hasUnobstructedLine a b = true) (valid : p.LocallyConsistent) :
     let q : Position := { p with
       board := (p.board.place a none).place b (some ⟨.white, .rook⟩)
       turn := .black, enPassant := none, halfmove := p.halfmove + 1 }
