@@ -29,4 +29,19 @@ namespace Chess.Tests
   KRK.room (square "g7") (square "h8") == 2 &&
     (KRK.selectSqueeze? p).isNone && (KRK.selectKingManeuver? p).isNone
 
+/-- info: 'Chess.KRK.selectKingManeuver_corner_reply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.selectKingManeuver_corner_reply
+
+-- A quarter-turn of the corner box puts the two flight squares on rank one.
+example : KRK.SameRoom (square "c2") (square "a1") (square "b1") := by
+  unfold KRK.SameRoom KRK.SameSide
+  decide
+
+-- Increasing the room by one admits a third square in the same strip.
+example : KRK.room (square "d2") (square "a1") = 4 ∧
+    KRK.SameRoom (square "d2") (square "a1") (square "c1") := by
+  unfold KRK.SameRoom KRK.SameSide
+  decide
+
 end Chess.Tests

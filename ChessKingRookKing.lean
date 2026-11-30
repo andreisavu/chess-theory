@@ -37,3 +37,4 @@ import ChessKingRookKing.CornerMate
 import ChessKingRookKing.RookTempo
 import ChessKingRookKing.SmallRoomContinuation
 import ChessKingRookKing.CornerShuttle
+import ChessKingRookKing.SmallRoomOrientation
