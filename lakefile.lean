@@ -2,8 +2,8 @@ import Lake
 
 open Lake DSL
 
-package chessTheory where
-  testDriver := "ChessTests"
+package chess where
+  testDriver := "ChessAllTests"
   version := v!"0.1.0"
   leanOptions := #[
     ⟨`warningAsError, true⟩,
@@ -11,12 +11,12 @@ package chessTheory where
   ]
 
 @[default_target]
-lean_lib ChessTheory where
-  globs := #[.one `ChessTheory, .submodules `ChessTheory]
+lean_lib Chess where
+  globs := #[.one `Chess, .submodules `Chess]
 
 @[default_target]
-lean_lib ChessTheoryTests where
-  globs := #[.one `ChessTheoryTests, .submodules `ChessTheoryTests]
+lean_lib ChessTests where
+  globs := #[.one `ChessTests, .submodules `ChessTests]
 
 @[default_target]
 lean_lib ChessNotation where
@@ -43,7 +43,7 @@ lean_lib ChessKingRookKingTests where
   globs := #[.one `ChessKingRookKingTests, .submodules `ChessKingRookKingTests]
 
 @[default_target]
-lean_lib ChessTests
+lean_lib ChessAllTests
 
 /-- Check file size and import boundaries without compiling the library. -/
 @[lint_driver]

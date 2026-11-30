@@ -1,7 +1,7 @@
 import ChessNotation
 
 /-! Replay through repetition, move clocks, and automatic endings. -/
-namespace ChessTheory.Tests
+namespace Chess.Tests
 
 private def setup (fen moves : String) : String :=
   "[SetUp \"1\"]\n[FEN \"" ++ fen ++ "\"]\n" ++ moves
@@ -49,4 +49,4 @@ private def rookClock := "7k/8/8/8/8/8/8/KR6 w - - 149 76"
     | .error _ => false
   | .error _ => false
 
-end ChessTheory.Tests
+end Chess.Tests

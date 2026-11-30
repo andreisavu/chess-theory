@@ -1,16 +1,16 @@
-import ChessTheory
+import Chess
 import ChessKingRookKing
 
 /-! A rank barrier, a file barrier, and the capture and blocker exceptions. -/
-namespace ChessTheory.Tests
+namespace Chess.Tests
 
-/-- info: 'ChessTheory.KRK.rook_barrier' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Chess.KRK.rook_barrier' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms ChessTheory.KRK.rook_barrier
+#print axioms Chess.KRK.rook_barrier
 
-/-- info: 'ChessTheory.KRK.seventh_rank_barrier' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Chess.KRK.seventh_rank_barrier' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms ChessTheory.KRK.seventh_rank_barrier
+#print axioms Chess.KRK.seventh_rank_barrier
 
 private def backRank : Position where
   turn := .black
@@ -58,4 +58,4 @@ example {m : Move} {q : Position} (played : backRank.play m = .ok q) :
       ["b5", "b6", "b7", "c5", "c7"]
   | .error _ => false
 
-end ChessTheory.Tests
+end Chess.Tests

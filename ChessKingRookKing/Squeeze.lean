@@ -1,9 +1,9 @@
 import ChessKingRookKing.Barrier
 import ChessKingRookKing.Room
-import ChessTheory.Outcome
+import Chess.Outcome
 
 /-! A sufficient one-round progress rule for a quiet, non-stalemating KRK squeeze. -/
-namespace ChessTheory.KRK
+namespace Chess.KRK
 
 /-- Exactly the given white king, white rook and black king occupy the board.
 The three occupancy requirements also exclude coincident squares. -/
@@ -175,4 +175,4 @@ theorem safe_squeeze {p : Position} {wk src bk dst : Square}
     · subst s; simp [board, Board.place, st]
     · simp [board, Board.place, st, old, post.empty s sw sd old]
 
-end ChessTheory.KRK
+end Chess.KRK

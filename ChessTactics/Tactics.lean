@@ -1,7 +1,7 @@
 import ChessTactics.Pins
 
 /-! Observable tactical patterns, without a search for profitable continuations. -/
-namespace ChessTheory
+namespace Chess
 
 /-- Occupied opposing targets of a fork from the given square.
 Returns an empty list unless at least two pieces are attacked. -/
@@ -48,4 +48,4 @@ def Position.discoveredCheckers (pos : Position) (move : Move) : Except String (
   return attacks.filterMap fun (source, target) =>
     if pos.board target == some ⟨pos.turn.opponent, .king⟩ then some source else none
 
-end ChessTheory
+end Chess

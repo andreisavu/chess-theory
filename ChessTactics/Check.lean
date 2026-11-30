@@ -1,7 +1,7 @@
-import ChessTheory.Move
+import Chess.Move
 
 /-! Explanations of check and legal board replies. -/
-namespace ChessTheory
+namespace Chess
 
 /-- Enemy pieces attacking a king of the given side, listed once in board order. -/
 def Position.checkers (pos : Position) (color : Color) : List Square :=
@@ -36,4 +36,4 @@ def Position.evasions (pos : Position) : List (Move × EvasionKind) :=
         else .interposition
       (move, kind)
 
-end ChessTheory
+end Chess

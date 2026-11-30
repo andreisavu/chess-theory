@@ -1,8 +1,8 @@
-import ChessTheory.Basic
+import Chess.Basic
 
 /-! The rectangle cut off by a rook's rank and file. The half-perimeter measure is
 from Section 3 of [Marić, Janičić and Maliković (2015)](https://poincare.matf.bg.ac.rs/~janicic/papers/2015-cade-krk.pdf). -/
-namespace ChessTheory.KRK
+namespace Chess.KRK
 
 /-- Width or height of the rectangle on the side of the rook containing the king.
 Used only for a king strictly off that boundary. -/
@@ -56,4 +56,4 @@ theorem room_lt_of_inwardSlide {src dst king reply : Square}
   rcases slide with ⟨fixed, _, between⟩ | ⟨fixed, _, between⟩ <;>
     rw [fixed] <;> (repeat' first | omega | split)
 
-end ChessTheory.KRK
+end Chess.KRK

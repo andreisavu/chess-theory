@@ -1,8 +1,8 @@
-import ChessTheory
+import Chess
 import ChessNotation
 
 /-! Main-line parsing and incremental game replay. -/
-namespace ChessTheory.Tests
+namespace Chess.Tests
 
 private def sq (s : String) : Square := (Square.fromAlgebraic s).getD ⟨0, 0⟩
 
@@ -32,4 +32,4 @@ private def sq (s : String) : Square := (Square.fromAlgebraic s).getD ⟨0, 0⟩
   | .ok replay => (replay.position.checkForcedLine []).toOption == some (.checkmate .black)
   | .error _ => false
 
-end ChessTheory.Tests
+end Chess.Tests

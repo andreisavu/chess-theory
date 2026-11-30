@@ -1,8 +1,8 @@
-import ChessTheory.Move
-import ChessTheory.RookLine
+import Chess.Move
+import Chess.RookLine
 
 /-! Confinement of a lone king by a rook on a clear rank or file. -/
-namespace ChessTheory.KRK
+namespace Chess.KRK
 
 /-- A legal lone-king reply stays strictly on its original side of the rook's line.
 The king starts off the line, the rook is its only occupant, and the direct capture
@@ -63,4 +63,4 @@ theorem seventh_rank_barrier {p q : Position} {m : Move} (king rook : Square)
   simp only [RookLine.coord, eighth, seventh] at side
   omega
 
-end ChessTheory.KRK
+end Chess.KRK

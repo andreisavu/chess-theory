@@ -1,4 +1,12 @@
-import ChessTheoryTests
-import ChessNotationTests
-import ChessTacticsTests
-import ChessKingRookKingTests
+import ChessTests.Geometry
+import ChessTests.Moves
+import ChessTests.FEN
+import ChessTests.Strategy
+import ChessTests.Forced
+import ChessTests.History
+import ChessTests.GameForced
+import ChessTests.Attack
+import ChessTests.Lines
+import ChessTests.MoveQueries
+import ChessTests.KingPawn
+import ChessTests.Material

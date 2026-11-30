@@ -1,7 +1,7 @@
-import ChessTheory.Move
+import Chess.Move
 
 /-! Absolute pins and lines opened by legal moves. -/
-namespace ChessTheory
+namespace Chess
 
 /-- A friendly piece shielding its king from an enemy slider. -/
 structure AbsolutePin where
@@ -42,4 +42,4 @@ def Position.discoveredAttacks (pos : Position) (move : Move) :
       else []
     | none => []
 
-end ChessTheory
+end Chess

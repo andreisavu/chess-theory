@@ -1,7 +1,7 @@
-import ChessTheory.Move
+import Chess.Move
 
 /-! Standard algebraic notation resolved against legal moves. -/
-namespace ChessTheory.SAN
+namespace Chess.SAN
 
 private def letter : PieceKind → String
   | .pawn => ""
@@ -47,4 +47,4 @@ def play (pos : Position) (token : String) : Except String (Move × Position) :=
     throw s!"'{token}' has incorrect check or mate suffix; expected '{body}{expected}'"
   return (m, next)
 
-end ChessTheory.SAN
+end Chess.SAN

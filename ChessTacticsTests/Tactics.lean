@@ -1,8 +1,8 @@
-import ChessTheory
+import Chess
 import ChessTactics
 
 /-! Geometric motifs and legally opened checks. -/
-namespace ChessTheory.Tests
+namespace Chess.Tests
 
 private def sq (s : String) := (Square.fromAlgebraic s).getD ⟨0, 0⟩
 
@@ -32,4 +32,4 @@ private def value : PieceKind → Int
   | .ok pos => (pos.discoveredCheckers ⟨sq "a1", sq "a8", none⟩).toOption == some []
   | .error _ => false
 
-end ChessTheory.Tests
+end Chess.Tests

@@ -1,8 +1,8 @@
-import ChessTheory.FEN
+import Chess.FEN
 import ChessNotation.GameSAN
 
 /-! Loading and stepping the main line of an orthodox PGN game. -/
-namespace ChessTheory.PGN
+namespace Chess.PGN
 
 private def flush (word : List Char) (words : List String) : List String :=
   if word.isEmpty then words else String.ofList word.reverse :: words
@@ -172,4 +172,4 @@ def Replay.finish (replay : Replay) : Except String Replay := do
   let _ ← cursor.outcome
   return cursor
 
-end ChessTheory.PGN
+end Chess.PGN

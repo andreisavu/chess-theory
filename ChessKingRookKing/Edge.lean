@@ -1,8 +1,8 @@
-import ChessTheory.Strategy
-import ChessTheory.RookLine
+import Chess.Strategy
+import Chess.RookLine
 
 /-! The eighth-rank KRK mating net, with the attacking king in direct opposition. -/
-namespace ChessTheory.KRK
+namespace Chess.KRK
 
 /-- Black king on the eighth rank, White king two ranks below on the same file,
 and White rook on a square distinct from both kings. -/
@@ -130,4 +130,4 @@ theorem edge_forcesMate (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩
   obtain ⟨q, played, mate⟩ := edge_mate_in_one k r far positive elapsed
   exact .attack rfl (chosen.symm ▸ played) (.mate mate)
 
-end ChessTheory.KRK
+end Chess.KRK

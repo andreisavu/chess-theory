@@ -1,8 +1,8 @@
-import ChessTheory
+import Chess
 import ChessTactics
 
 /-! Absolute pins and attacks opened by a move. -/
-namespace ChessTheory.Tests
+namespace Chess.Tests
 
 private def sq (s : String) := (Square.fromAlgebraic s).getD ⟨0, 0⟩
 
@@ -27,4 +27,4 @@ private def sq (s : String) := (Square.fromAlgebraic s).getD ⟨0, 0⟩
   | .ok pos => (pos.discoveredAttacks ⟨sq "a1", sq "a2", none⟩).toOption == some []
   | .error _ => false
 
-end ChessTheory.Tests
+end Chess.Tests

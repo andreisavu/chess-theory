@@ -1,16 +1,16 @@
-import ChessTheory
+import Chess
 import ChessKingRookKing
 
 /-! A safe inward slide and near misses for each practical safety condition. -/
-namespace ChessTheory.Tests
+namespace Chess.Tests
 
-/-- info: 'ChessTheory.KRK.room_lt_of_inwardSlide' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Chess.KRK.room_lt_of_inwardSlide' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in
-#print axioms ChessTheory.KRK.room_lt_of_inwardSlide
+#print axioms Chess.KRK.room_lt_of_inwardSlide
 
-/-- info: 'ChessTheory.KRK.safe_squeeze' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Chess.KRK.safe_squeeze' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms ChessTheory.KRK.safe_squeeze
+#print axioms Chess.KRK.safe_squeeze
 
 private def c3 : Square := ⟨2, 2⟩
 private def c5 : Square := ⟨2, 4⟩
@@ -108,4 +108,4 @@ example (dst : Square) : ¬ KRK.InwardSlide c5 dst ⟨3, 5⟩ := by
   | .ok q => q.status == .stalemate
   | .error _ => false
 
-end ChessTheory.Tests
+end Chess.Tests

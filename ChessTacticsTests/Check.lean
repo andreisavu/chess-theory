@@ -1,8 +1,8 @@
-import ChessTheory
+import Chess
 import ChessTactics
 
 /-! Check explanations, including en passant as an evasion. -/
-namespace ChessTheory.Tests
+namespace Chess.Tests
 
 private def sq (s : String) := (Square.fromAlgebraic s).getD ⟨0, 0⟩
 
@@ -32,4 +32,4 @@ private def sq (s : String) := (Square.fromAlgebraic s).getD ⟨0, 0⟩
       !(pos.evasions.any (fun (m, _) => m.source == sq "c2" && m.to == sq "d3"))
   | .error _ => false
 
-end ChessTheory.Tests
+end Chess.Tests

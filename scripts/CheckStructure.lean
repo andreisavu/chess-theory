@@ -63,11 +63,11 @@ private def checkLibrary (root : System.FilePath) (name : String)
 def main : IO UInt32 := do
   let root ← IO.currentDir
   let extensions := ["ChessNotation", "ChessTactics", "ChessKingRookKing"]
-  let mut passed ← checkLibrary root "ChessTheory" []
+  let mut passed ← checkLibrary root "Chess" []
   for name in extensions do
-    passed := (← checkLibrary root name ["ChessTheory"]) && passed
-  let suites := ("ChessTheory" :: extensions).map (· ++ "Tests.lean")
-  let driver ← checkFile root "ChessTests.lean" suites.contains suites
+    passed := (← checkLibrary root name ["Chess"]) && passed
+  let suites := ("Chess" :: extensions).map (· ++ "Tests.lean")
+  let driver ← checkFile root "ChessAllTests.lean" suites.contains suites
   if passed && driver then
     IO.println "Lean module structure checks passed."
     return 0

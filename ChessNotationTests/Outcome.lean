@@ -1,7 +1,7 @@
 import ChessNotation
 
 /-! Board endings and recorded game outcomes. -/
-namespace ChessTheory.Tests
+namespace Chess.Tests
 
 private def pgnOutcome (text : String) : Except String (Option GameOutcome) := do
   let replay ← PGN.load text
@@ -23,4 +23,4 @@ private def stalematePGN :=
   some (some (.finished .draw .stalemate))
 #guard !(pgnOutcome (stalematePGN ++ "1-0")).isOk
 
-end ChessTheory.Tests
+end Chess.Tests

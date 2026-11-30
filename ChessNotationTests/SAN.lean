@@ -1,7 +1,7 @@
 import ChessNotation
 
 /-! SAN resolution for castling, captures, promotion, and ambiguous moves. -/
-namespace ChessTheory.Tests
+namespace Chess.Tests
 
 private def sq (s : String) : Square := (Square.fromAlgebraic s).getD ⟨0, 0⟩
 
@@ -30,4 +30,4 @@ private def plays (fen : String) (moves : List String) : Except String Position 
 #guard !(plays "4k3/8/8/8/8/2N3N1/8/4K3 w - - 0 1" ["Ne4"]).isOk
 #guard (plays "4k3/8/8/8/8/2N3N1/8/4K3 w - - 0 1" ["Nce4"]).isOk
 
-end ChessTheory.Tests
+end Chess.Tests

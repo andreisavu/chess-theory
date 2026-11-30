@@ -1,0 +1,4 @@
+import ChessTests
+import ChessNotationTests
+import ChessTacticsTests
+import ChessKingRookKingTests

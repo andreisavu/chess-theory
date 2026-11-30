@@ -1,20 +1,20 @@
-import ChessTheory
+import Chess
 import ChessKingRookKing
 
 /-! Corner and interior mating nets, and the two ways the defender can escape. -/
-namespace ChessTheory.Tests
+namespace Chess.Tests
 
-/-- info: 'ChessTheory.KRK.edge_checkmate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Chess.KRK.edge_checkmate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms ChessTheory.KRK.edge_checkmate
+#print axioms Chess.KRK.edge_checkmate
 
-/-- info: 'ChessTheory.KRK.edge_mate_in_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Chess.KRK.edge_mate_in_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms ChessTheory.KRK.edge_mate_in_one
+#print axioms Chess.KRK.edge_mate_in_one
 
-/-- info: 'ChessTheory.KRK.edge_forcesMate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Chess.KRK.edge_forcesMate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms ChessTheory.KRK.edge_forcesMate
+#print axioms Chess.KRK.edge_forcesMate
 
 -- Every square accepted by the placement helper contains its promised rook.
 example (k : Fin 8) (rook : { s : Square // s ≠ ⟨k, 7⟩ ∧ s ≠ ⟨k, 5⟩ }) :
@@ -68,4 +68,4 @@ private def rookToEighth : Move := ⟨⟨7, 0⟩, ⟨7, 7⟩, none⟩
   | .ok p => p.status == .stalemate
   | .error _ => false
 
-end ChessTheory.Tests
+end Chess.Tests
