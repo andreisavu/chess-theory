@@ -9,3 +9,4 @@ import ChessKingRookKingTests.KingManeuver
 import ChessKingRookKingTests.RookManeuver
 import ChessKingRookKingTests.StartGeometry
 import ChessKingRookKingTests.ReplyClocks
+import ChessKingRookKingTests.WhiteClocks

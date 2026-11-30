@@ -1,60 +1,12 @@
-import Chess.Castling
+import Chess.MoveCore
 import Chess.Validation
 import Chess.LoneKingTransition
 
 /-! Orthodox legal transitions and their enumeration. -/
 namespace Chess
 
-private def playCore (pos : Position) (m : Move) : Except String Position := do
-  let some p := pos.board m.source | throw "no piece on the origin square"
-  if p.color != pos.turn then throw "wrong side to move"
-  let target := pos.board m.to
-  if target.any (fun q => q.color == p.color || q.kind == .king) then
-    throw "cannot capture a friendly piece or a king"
-  let promoting := p.kind == .pawn && m.to.rank == p.color.opponent.homeRank
-  let kind ← match promoting, m.promotion with
-    | false, none => pure p.kind
-    | true, some k => pure k.kind
-    | _, _ => throw "invalid or missing promotion"
-  let mut enPassant := none
-  let mut captured := target.isSome
-  let mut board := pos.board.place m.source none
-  let castling := p.kind == .king && fileGap m.source m.to == 2
-  if castling then
-    board ← pos.castleBoard m
-  else
-    if p.kind == .pawn then
-      if p.attacksOnEmptyBoard m.source m.to then
-        if target.isNone then
-          let victim : Square := ⟨m.to.file, m.source.rank⟩
-          if pos.enPassant != some m.to ||
-              m.to.rank != (if p.color == .white then 5 else 2) ||
-              pos.board victim != some ⟨p.color.opponent, .pawn⟩ then
-            throw "no en passant capture on that square"
-          board := board.place victim none
-          captured := true
-      else
-        let some steps := pawnAdvance p.color m.source m.to | throw "invalid pawn move"
-        if target.isSome then throw "pawn advance is blocked"
-        if steps == 2 then
-          let passed : Square := ⟨m.source.file, if p.color == .white then 2 else 5⟩
-          if (pos.board passed).isSome then throw "double pawn advance is blocked"
-          enPassant := some passed
-    else if !p.attacksOnEmptyBoard m.source m.to || (p.kind.isSlider && !pos.board.hasUnobstructedLine m.source m.to) then
-      throw "invalid movement or blocked path"
-    board := board.place m.to (some ⟨p.color, kind⟩)
-  let next := { pos with
-    board := board
-    turn := p.color.opponent
-    castling := Position.castlingAfter pos m p
-    enPassant := enPassant
-    halfmove := if p.kind == .pawn || captured then 0 else pos.halfmove + 1
-    fullmove := pos.fullmove + (if p.color == .black then 1 else 0) }
-  if next.inCheck p.color then throw "move leaves the king in check"
-  return next
-
 private def checkedSuccessor (pos : Position) (m : Move) : Except String Position :=
-  match playCore pos m with
+  match Position.moveCore pos m with
   | .error msg => .error msg
   | .ok next =>
     match next.validate with
@@ -66,6 +18,19 @@ def Position.play (pos : Position) (m : Move) : Except String Position :=
   match pos.validate with
   | .error msg => .error msg
   | .ok () => checkedSuccessor pos m
+
+/-- A valid source and a valid result of the movement rules suffice for legal play. -/
+theorem Position.play_of_moveCore {p q : Position} {m : Move} (valid : p.LocallyConsistent)
+    (core : p.moveCore m = .ok q) (next : q.LocallyConsistent) : p.play m = .ok q := by
+  simp [Position.play, checkedSuccessor, show p.validate = .ok () from valid, core,
+    show q.validate = .ok () from next]
+
+/-- Every legal move was accepted by the movement rules before validation. -/
+theorem Position.moveCore_of_play {p q : Position} {m : Move} (played : p.play m = .ok q) :
+    p.moveCore m = .ok q := by
+  unfold Position.play checkedSuccessor at played
+  repeat' split at played
+  all_goals first | contradiction | cases played; assumption
 
 /-- Every successful move returns a locally consistent position. -/
 theorem Position.play_preserves_localConsistency {pos next : Position} {m : Move}
@@ -91,8 +56,8 @@ theorem Position.play_quiet_white_rook (p : Position) (a b : Square)
   have safe : q.inCheck .white = false := nextValid.previousMover_not_inCheck
   have kept : Position.castlingAfter p ⟨a, b, none⟩ ⟨.white, .rook⟩ = p.castling := by
     simp [Position.castlingAfter, rights, List.foldl_cons, CastlingRights.clear]
-  have moved : playCore p ⟨a, b, none⟩ = .ok q := by
-    simp [playCore, source, turn, empty, pattern, clear, PieceKind.isSlider, kept,
+  have moved : Position.moveCore p ⟨a, b, none⟩ = .ok q := by
+    simp [Position.moveCore, source, turn, empty, pattern, clear, PieceKind.isSlider, kept,
       bind, Except.bind, pure, Except.pure]
     change (if q.inCheck .white then _ else _) = _
     rw [safe]
@@ -117,8 +82,8 @@ theorem Position.play_king_step (p : Position) (a b : Square)
     simp only [beq_eq_false_iff_ne]; omega
   have kept : Position.castlingAfter p ⟨a, b, none⟩ ⟨p.turn, .king⟩ = p.castling := by
     cases side : p.turn <;> simp [Position.castlingAfter, rights, List.foldl_cons, CastlingRights.clear]
-  have moved : playCore p ⟨a, b, none⟩ = .ok q := by
-    simp [playCore, source, target, step, narrow, kept, PieceKind.isSlider,
+  have moved : Position.moveCore p ⟨a, b, none⟩ = .ok q := by
+    simp [Position.moveCore, source, target, step, narrow, kept, PieceKind.isSlider,
       bind, Except.bind, pure, Except.pure]
     change (if q.inCheck p.turn then _ else _) = _
     rw [safe]
@@ -154,7 +119,7 @@ theorem Position.whiteRook_transition {p q : Position} {m : Move}
   have kept : p.castlingAfter m ⟨.white, .rook⟩ = {} := by
     simp [Position.castlingAfter, rights, List.foldl_cons, CastlingRights.clear]
   cases promo : m.promotion <;>
-    simp [playCore, source, turn, promo, PieceKind.isSlider, kept,
+    simp [Position.moveCore, source, turn, promo, PieceKind.isSlider, kept,
       bind, Except.bind, pure, Except.pure] at core
   all_goals repeat' split at core
   all_goals first | contradiction | cases core; exact ⟨rfl,rfl,rfl⟩
@@ -169,6 +134,15 @@ def Position.legalMoves (pos : Position) : List (Move × Position) :=
   match pos.validate with
   | .error _ => []
   | .ok () => Move.candidates.filterMap (accepted pos)
+
+/-- On a valid board, enumeration applies legal play in fixed candidate order. -/
+theorem Position.legalMoves_eq_filterMap {p : Position} (valid : p.LocallyConsistent) :
+    p.legalMoves = Move.candidates.filterMap (fun m => (p.play m).toOption.map (m, ·)) := by
+  simp only [Position.legalMoves, Position.play, show p.validate = .ok () from valid]
+  congr 1
+  funext m
+  unfold accepted
+  cases checkedSuccessor p m <;> rfl
 
 /-- Whether any legal move exists, stopping at the first accepted candidate. -/
 def Position.hasLegalMove (pos : Position) : Bool :=
@@ -217,21 +191,21 @@ theorem Position.play_target_ne_king {p q : Position} {m : Move} {c : Color}
   split at played <;> try contradiction
   rename_i result core
   cases source : p.board m.source with
-  | none => simp [playCore, source] at core
+  | none => simp [Position.moveCore, source] at core
   | some pc =>
-    by_cases side : pc.color = p.turn <;> simp [playCore, source, side, king] at core <;> contradiction
+    by_cases side : pc.color = p.turn <;> simp [Position.moveCore, source, side, king] at core <;> contradiction
 
 private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Square}
     (onlyKing : ∀ s pc, pos.board s = some pc → pc.color = pos.turn →
       s = king ∧ pc.kind = .king)
     (rights : ∀ wing, pos.castling.has pos.turn wing = false)
-    (played : playCore pos m = .ok next) :
+    (played : Position.moveCore pos m = .ok next) :
     m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacksOnEmptyBoard king m.to = true ∧
     next.board = (pos.board.place king none).place m.to (some ⟨pos.turn, .king⟩) ∧
     next.inCheck pos.turn = false ∧ next.turn = pos.turn.opponent ∧
     (pos.castling = {} → next.castling = {}) ∧ next.enPassant = none := by
   cases source : pos.board m.source with
-  | none => simp [playCore, source] at played
+  | none => simp [Position.moveCore, source] at played
   | some pc =>
     by_cases side : pc.color = pos.turn
     · obtain ⟨origin, kind⟩ := onlyKing _ _ source side
@@ -243,16 +217,16 @@ private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Squa
         rfl
       cases target : (pos.board m.to).any (fun q => q.color == pos.turn || q.kind == .king)
       · cases promotion : m.promotion with
-        | some k => simp [playCore, source, target, promotion] at played; contradiction
+        | some k => simp [Position.moveCore, source, target, promotion] at played; contradiction
         | none =>
           by_cases castling : fileGap m.source m.to = 2
-          · simp [playCore, source, target, promotion, castling, noCastle] at played
+          · simp [Position.moveCore, source, target, promotion, castling, noCastle] at played
             contradiction
           · cases step : (Piece.mk pos.turn .king).attacksOnEmptyBoard m.source m.to
-            · simp [playCore, source, target, promotion, castling, step] at played
+            · simp [Position.moveCore, source, target, promotion, castling, step] at played
               contradiction
             · refine ⟨rfl, rfl, rfl, ?_⟩
-              simp [playCore, source, target, promotion, castling, step, PieceKind.isSlider,
+              simp [Position.moveCore, source, target, promotion, castling, step, PieceKind.isSlider,
                 bind, Except.bind, pure, Except.pure] at played
               let board := (pos.board.place m.source none).place m.to (some ⟨pos.turn, .king⟩)
               change (if ({pos with board} : Position).inCheck pos.turn then Except.error _
@@ -263,8 +237,8 @@ private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Squa
                 intro empty
                 cases pos.turn <;> simp [Position.castlingAfter, empty, List.foldl_cons, CastlingRights.clear]
               · contradiction
-      · simp [playCore, source, target] at played; contradiction
-    · simp [playCore, source, side] at played; contradiction
+      · simp [Position.moveCore, source, target] at played; contradiction
+    · simp [Position.moveCore, source, side] at played; contradiction
 
 /-- A lone king's ordinary reply switches turns and preserves empty castling rights. -/
 theorem Position.loneKing_step {pos next : Position} {m : Move} {king : Square}
