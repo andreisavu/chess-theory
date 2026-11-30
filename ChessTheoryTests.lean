@@ -8,10 +8,7 @@ import ChessTheoryTests.Forced
 import ChessTheoryTests.History
 import ChessTheoryTests.GameForced
 import ChessTheoryTests.Attack
-import ChessTheoryTests.Check
 import ChessTheoryTests.Lines
-import ChessTheoryTests.Pins
 import ChessTheoryTests.MoveQueries
 import ChessTheoryTests.KingPawn
-import ChessTheoryTests.Tactics
 import ChessTheoryTests.Material

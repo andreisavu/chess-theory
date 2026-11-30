@@ -1,4 +1,5 @@
 import ChessTheory
+import ChessTactics
 
 /-! Absolute pins and attacks opened by a move. -/
 namespace ChessTheory.Tests

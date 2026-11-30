@@ -17,10 +17,7 @@ import ChessTheory.FEN
 import ChessTheory.SAN
 import ChessTheory.GameSAN
 import ChessTheory.PGN
-import ChessTheory.Check
 import ChessTheory.Lines
-import ChessTheory.Pins
 import ChessTheory.MoveQueries
 import ChessTheory.KingPawn
-import ChessTheory.Tactics
 import ChessTheory.Material

@@ -1,2 +1,3 @@
 import ChessTheoryTests
+import ChessTacticsTests
 import ChessKingRookKingTests

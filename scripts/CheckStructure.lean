@@ -62,11 +62,13 @@ private def checkLibrary (root : System.FilePath) (name : String)
 /-- Run the structure checks from the project root. -/
 def main : IO UInt32 := do
   let root ← IO.currentDir
-  let core ← checkLibrary root "ChessTheory" []
-  let krk ← checkLibrary root "ChessKingRookKing" ["ChessTheory"]
-  let suites := ["ChessTheoryTests.lean", "ChessKingRookKingTests.lean"]
+  let extensions := ["ChessTactics", "ChessKingRookKing"]
+  let mut passed ← checkLibrary root "ChessTheory" []
+  for name in extensions do
+    passed := (← checkLibrary root name ["ChessTheory"]) && passed
+  let suites := ("ChessTheory" :: extensions).map (· ++ "Tests.lean")
   let driver ← checkFile root "ChessTests.lean" suites.contains suites
-  if core && krk && driver then
+  if passed && driver then
     IO.println "Lean module structure checks passed."
     return 0
   return 1

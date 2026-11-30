@@ -1,4 +1,4 @@
-import ChessTheory.Pins
+import ChessTactics.Pins
 
 /-! Observable tactical patterns, without a search for profitable continuations. -/
 namespace ChessTheory

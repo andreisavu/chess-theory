@@ -1,0 +1,3 @@
+import ChessTacticsTests.Check
+import ChessTacticsTests.Pins
+import ChessTacticsTests.Tactics

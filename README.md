@@ -17,7 +17,8 @@ lake build
 
 Elan reads `lean-toolchain` and downloads the pinned Lean version automatically.
 No Mathlib or other external Lean packages are required. Open a module under
-`ChessTheoryTests/` or `ChessKingRookKingTests/` in VS Code to inspect examples and proof states.
+`ChessTheoryTests/`, `ChessTacticsTests/`, or `ChessKingRookKingTests/` in VS Code to inspect
+examples and proof states.
 
 ## What is here
 
@@ -26,8 +27,8 @@ No Mathlib or other external Lean packages are required. Open a module under
 - `ChessTheory/Geometry.lean`: bishop diagonal geometry and a proof that a bishop
   stays on the same square color.
 - `ChessTheory.lean` exposes the core chess rules, geometry, and strategy framework.
+- `ChessTactics.lean` exposes check evasions, pins, forks, skewers, and discovered checks.
 - `ChessKingRookKing.lean` exposes the KRK edge mate, rook barrier, room, and safe squeeze proofs.
-- `ChessTheoryTests/` and `ChessKingRookKingTests/` hold the respective regression suites.
 
 Coordinates are zero-based: a1 is `(0, 0)` and h8 is `(7, 7)`. Square color is
 represented by coordinate-sum parity. A board is a function from squares to
@@ -43,7 +44,8 @@ queries to check local position invariants. FEN uses `Validation` directly.
 `GameState` build on those rules to adjudicate observed play. SAN and PGN are
 notation adapters. The forced-line modules use the rules directly.
 
-Use `import ChessTheory` for the core alone. Import the endgame library to use its proofs.
+Use `import ChessTheory` for the core alone. Add `import ChessTactics` for tactical
+queries such as `ChessTheory.Position.evasions`. Import the endgame library to use its proofs.
 
 ```lean
 import ChessKingRookKing
@@ -51,8 +53,8 @@ import ChessKingRookKing
 #check ChessTheory.KRK.safe_squeeze
 ```
 
-Build a single suite with `lake build ChessTheoryTests` or
-`lake build ChessKingRookKingTests`. Run `lake test` to check both.
+Build a single suite with `lake build ChessTheoryTests`, `lake build ChessTacticsTests`,
+or `lake build ChessKingRookKingTests`. Run `lake test` to check all three.
 
 ## Positions and game replay
 
@@ -115,13 +117,13 @@ actions. The checker does not search for moves or choose whether to claim.
 
 ## Contributing an exploration
 
-Put shared chess results under `ChessTheory/` and KRK proofs under
-`ChessKingRookKing/`. Expose each public module from its library entry point and
+Put shared chess results under `ChessTheory/`, tactical analysis under
+`ChessTactics/`, and KRK proofs under `ChessKingRookKing/`. Expose each public module from its library entry point and
 add examples to its test suite. Explain what your definitions cover and which
 assumptions a theorem needs. Run `lake build` before submitting.
 The same strict settings apply locally and in CI. Lake enables Lean's optional
 linters and treats compiler and linter warnings as errors. The default build checks
-both libraries and their regression examples. CI also runs sandboxed
+all libraries and their regression examples. CI also runs sandboxed
 `lake check` on Linux to replay proofs and reject nonstandard axioms.
 
 For a focused build, run `lake build +ChessTheory.Geometry`. Use the full
@@ -132,10 +134,10 @@ For a focused build, run `lake build +ChessTheory.Geometry`. Use the full
 Run `lake lint` locally or see the CI
 structure step. Project Lean files are capped at 300 physical lines, including
 comments and blank lines. Each library module can directly import up to eight
-project modules. Core modules import specific core modules. KRK modules may
-also import specific core modules. Test modules use the corresponding public
+project modules. Core modules import specific core modules. Tactics and KRK modules
+import from their own library and from core. Test modules use the corresponding public
 library entry points. The checker verifies that each test file appears in its
-suite and that `ChessTests.lean` imports both suites.
+suite and that `ChessTests.lean` imports all suites.
 
 The checker uses Lean's own import parser. Lake still checks compilation and
 import cycles. When a cap is reached, split by responsibility and keep related

@@ -380,10 +380,11 @@ already proved or that they can be ported without changing definitions.
 
 For each key result, guard `#print axioms`, include representative chess examples
 and near misses, and retain the distinction between a theorem and an executable
-regression check. Put reusable results in `ChessTheory/` and KRK proofs in
-`ChessKingRookKing/`. Expose public modules and their regressions through the
-corresponding library and test entry points. Use the pinned toolchain and standard
-library unless a specific proof obligation justifies another dependency.
+regression check. Put shared chess results in `ChessTheory/`, tactical analysis in
+`ChessTactics/`, and KRK proofs in `ChessKingRookKing/`. Expose public modules and
+their regressions through the corresponding library and test entry points. Use the
+pinned toolchain and standard library unless a specific proof obligation justifies
+another dependency.
 
 ## Reading order and limitations
 

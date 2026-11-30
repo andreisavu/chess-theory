@@ -1,4 +1,5 @@
 import ChessTheory
+import ChessTactics
 
 /-! Check explanations, including en passant as an evasion. -/
 namespace ChessTheory.Tests

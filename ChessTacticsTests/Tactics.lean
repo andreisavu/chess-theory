@@ -1,4 +1,5 @@
 import ChessTheory
+import ChessTactics
 
 /-! Geometric motifs and legally opened checks. -/
 namespace ChessTheory.Tests
