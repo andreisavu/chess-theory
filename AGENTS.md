@@ -1,28 +1,18 @@
-# Chess theory in Lean
+# Contributor guide
 
-## Where code and tests go
+## Module ownership
 
-| Public import | Library directory | What belongs here | Test directory |
-| --- | --- | --- | --- |
-| `Chess` | `Chess/` | Board geometry, attacks, legal moves, position validation, FEN, game rules, and general proof infrastructure | `ChessTests/` |
-| `ChessNotation` | `ChessNotation/` | SAN move resolution, SAN on a live game, and PGN parsing and replay | `ChessNotationTests/` |
-| `ChessTactics` | `ChessTactics/` | Checkers and evasions, absolute pins, forks, skewers, and discovered attacks | `ChessTacticsTests/` |
-| `ChessKingRookKing` | `ChessKingRookKing/` | KRK placements, rook barriers, room measures, squeeze and edge-mate proofs | `ChessKingRookKingTests/` |
+Use the [README import table](README.md) to choose a library. Public declarations live under `Chess`, including `Chess.SAN`, `Chess.PGN`, and `Chess.KRK`.
 
-- `Chess/Attack.lean` supplies king-safety checks used by move legality. Put explanations of a check and its possible evasions in `ChessTactics/Check.lean`.
-- A FEN describes a single position. Its parser and regression cases belong in core. A test that exercises SAN or replays PGN belongs in the notation suite, even when it checks a draw, a move clock, or a forced line afterward.
-- `Chess/Outcome.lean` handles board status. `Chess/History.lean` and `Chess/GameState.lean` handle repetition, draw claims, and live-game transitions.
-- For lines where each ply is the sole legal move, use `Chess/Forced.lean` for positions and `Chess/GameForced.lean` for live games. General strategy and progress proofs against all opponent replies go in `Chess/Strategy.lean`. Put progress arguments specific to king and rook versus king in `ChessKingRookKing/`.
-- The public declaration namespace is `Chess`, including `Chess.SAN`, `Chess.PGN`, and `Chess.KRK`. Core modules import specific core modules. Each specialized library imports modules from core and its own directory.
-- Expose public modules in the matching root file, such as `ChessNotation.lean`. Test modules import public entry points. Register each test module in its suite root, such as `ChessNotationTests.lean`. `ChessTests.lean` collects the core suite and `ChessAllTests.lean` collects all four suites for `lake test`.
-- `lakefile.lean` registers build targets and the test driver. `scripts/CheckStructure.lean` checks import boundaries and test registration. `README.md` covers usage and `RESEARCH.md` tracks research directions.
+- Put king-safety queries in [Attack](Chess/Attack.lean) and check explanations in [Check](ChessTactics/Check.lean).
+- Keep FEN parsing and its regressions in core. Tests that use SAN or PGN belong in the notation suite, including adjudication tests.
+- Use [Outcome](Chess/Outcome.lean) for board status, [History](Chess/History.lean) for repetition and draw thresholds, and [GameState](Chess/GameState.lean) for game transitions.
+- Use [Forced](Chess/Forced.lean) and [GameForced](Chess/GameForced.lean) for unique board moves. Put proofs over all opponent replies in [Strategy](Chess/Strategy.lean) and KRK-specific progress in [ChessKingRookKing](ChessKingRookKing/).
+- Import specific modules from core or the same library. Expose new modules through their library root. Tests import public entry points and register in the matching suite root. [Structure checker](scripts/CheckStructure.lean) · [Test driver](ChessAllTests.lean)
 
-## Proof and build checks
+## Proof workflow
 
-- Use the exact version in `lean-toolchain` via elan. Run `lake build` before handing off. For a focused iteration, use `lake build +Chess.Module`.
-- Fix warnings and lint findings at the source. No `sorry`, `admit`, new axioms, or lint suppressions.
-- Search with `rg` and read the relevant module and imports first. Skip `.lake/`; inspect Lean or dependency sources only for a specific API question.
-- State assumptions explicitly. Separate placement, geometry, legal play, and strategic claims. Use the standard library unless a concrete need justifies a dependency.
-- For a stuck proof, use bundled Lean Beam to inspect the local goal and try tactics before editing. See the README for the short command sequence.
-- For key results, guard `#print axioms` and check the statement against chess examples and near misses.
-- Run `lake lint` after changing module layout or imports. Library modules have a 300-line and eight direct project import limit. Import specific modules within the library.
+1. Locate definitions with `rg` and read their imports. Skip `.lake/` unless investigating a dependency API. Prefer the standard library.
+2. Express assumptions in types and theorem statements. Distinguish placement, geometry, legality, and strategy. Check key results against examples and near misses and guard their `#print axioms` output.
+3. Iterate with `lake build +Chess.Geometry` (substitute the module). For a stuck proof, start `lake env lean-beam serve`, run `lake env lean-beam update FILE`, then `lake env lean-beam goals before FILE VERSION LINE COLUMN`. Use the returned version and zero-based coordinates. Try tactics with `run-at`.
+4. Run `lake build` before handoff and `lake lint` after changing imports or layout. Run all suites with `lake test`. Fix warnings at source. Keep proofs free of `sorry`, `admit`, new axioms, and lint suppressions. [Lake configuration](lakefile.lean) · [CI proof checks](.github/workflows/lean.yml)
