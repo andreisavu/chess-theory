@@ -68,4 +68,19 @@ private def rookToEighth : Move := ⟨⟨7, 0⟩, ⟨7, 7⟩, none⟩
   | .ok p => p.status == .stalemate
   | .error _ => false
 
+/-- info: 'Chess.KRK.mateFirst_wins_eighthRank' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.mateFirst_wins_eighthRank
+
+-- Even a fallback which tries to stand still cannot override a mating move.
+#guard let p := KRK.edgeStart 3 7 92 47
+       let chosen := KRK.mateFirst (fun _ => ⟨square "a1", square "a1", none⟩) p
+       (p.play chosen).toOption.any (fun q => q.status == .checkmate .white)
+
+-- Far from the edge, the approach position needs another rule.
+#guard (FEN.parse "8/3k4/8/2R5/8/K7/8/8 w - - 0 1").toOption.any fun p =>
+  (KRK.immediateMate? p).isNone &&
+  KRK.mateFirst (fun _ => ⟨square "a3", square "b4", none⟩) p ==
+    ⟨square "a3", square "b4", none⟩
+
 end Chess.Tests

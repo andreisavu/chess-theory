@@ -1,4 +1,4 @@
-import Chess.Strategy
+import ChessKingRookKing.ImmediateMate
 import Chess.LoneKingMove
 import Chess.RookLine
 import ChessKingRookKing.Placement
@@ -136,5 +136,13 @@ theorem eighthRankLift_forcesMate (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ 
     ForcesMate .white choose (edgeStart k r half full) := by
   obtain ⟨q, played, mate⟩ := eighthRankLift_mate_in_one k r far positive elapsed
   exact .attack rfl (chosen.symm ▸ played) (.mate mate)
+
+/-- The executable mate-first rule handles the whole eighth-rank finishing family
+without a hypothesis about which move the strategy selects. -/
+theorem mateFirst_wins_eighthRank (fallback : Position → Move) (k r : Fin 8)
+    (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩) {half full : Nat}
+    (positive : 0 < full) (elapsed : half ≤ 2 * (full - 1)) :
+    ForcesMate .white (mateFirst fallback) (edgeStart k r half full) :=
+  mateFirst_forcesMate fallback rfl ⟨_, eighthRankLift_mate_in_one k r far positive elapsed⟩
 
 end Chess.KRK

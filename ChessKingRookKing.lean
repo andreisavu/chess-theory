@@ -9,3 +9,4 @@ import ChessKingRookKing.ApproachGeometry
 import ChessKingRookKing.Approach
 import ChessKingRookKing.Start
 import ChessKingRookKing.RookSafety
+import ChessKingRookKing.ImmediateMate
