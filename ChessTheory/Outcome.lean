@@ -18,7 +18,7 @@ inductive BoardStatus where
 /-- Classify a position without consulting the game record or history. -/
 def Position.status (pos : Position) : BoardStatus :=
   if !pos.validate.isOk then .invalid
-  else if !pos.legalMoves.isEmpty then .playable
+  else if pos.hasLegalMove then .playable
   else if pos.inCheck pos.turn then .checkmate pos.turn.opponent
   else .stalemate
 

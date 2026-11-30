@@ -77,6 +77,18 @@ decide every possible dead position. Replay counts repetitions from its starting
 position. Historical reachability, claim events in PGN, variation replay, and
 database loading remain outside the model.
 
+## Forced lines
+
+`Position.forcedMove` finds a sole legal board move. `GameState` pairs that
+board state with observed repetition history and blocks play after an
+established ending. PGN replay uses the same game rules.
+
+`GameState.checkForcedLine` checks a supplied list of moves. Each must be the
+sole legal board move in a live game, and the last state must be checkmate,
+stalemate, or an automatic draw. Lean proves that a successful check witnesses
+`GameForcedLine`. Optional draw claims remain available as separate player
+actions. The checker does not search for moves or choose whether to claim.
+
 ## Contributing an exploration
 
 Add a focused module under `ChessTheory/`, import it in `ChessTheory.lean`, and

@@ -204,6 +204,12 @@ def Position.legalMoves (pos : Position) : List (Move × Position) :=
   | .error _ => []
   | .ok () => candidates.filterMap (accepted pos)
 
+/-- Whether any legal move exists, stopping at the first accepted candidate. -/
+def Position.hasLegalMove (pos : Position) : Bool :=
+  match pos.validate with
+  | .error _ => false
+  | .ok () => candidates.any fun move => (accepted pos move).isSome
+
 /-- Enumeration yields exactly the moves and successors accepted by the validator. -/
 theorem Position.mem_legalMoves_iff {pos next : Position} {m : Move} :
     (m, next) ∈ pos.legalMoves ↔ pos.play m = .ok next := by

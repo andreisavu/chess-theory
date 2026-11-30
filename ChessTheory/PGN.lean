@@ -1,6 +1,5 @@
 import ChessTheory.FEN
-import ChessTheory.SAN
-import ChessTheory.History
+import ChessTheory.GameState
 
 /-! Loading and stepping the main line of an orthodox PGN game. -/
 namespace ChessTheory.PGN
@@ -104,12 +103,15 @@ structure Replay where
   remaining : List String
   /-- Number of plies already played since the starting position. -/
   ply : Nat := 0
-  /-- Repetition keys for positions before the current one. -/
+  /-- Repetition keys observed before the replay cursor. -/
   prior : List RepetitionKey := []
   /-- Recorded game termination marker. -/
   result : String
   /-- PGN metadata in input order. -/
   tags : List (String × String)
+
+/-- The current game state, independent of the PGN tokens and tags. -/
+def Replay.game (replay : Replay) : GameState := ⟨replay.position, replay.prior⟩
 
 /-- Load one PGN game, retaining metadata and skipping comments and variations. -/
 def load (input : String) : Except String Replay := do
@@ -146,26 +148,18 @@ Returns none while there are still moves to validate. -/
 def Replay.outcome (replay : Replay) : Except String (Option GameOutcome) := do
   if !replay.remaining.isEmpty then return none
   let some result := parseResult replay.result | throw "invalid PGN result marker"
-  if let some rule := replay.position.automaticDraw replay.prior then
-    if result == some .draw then return some (.finished .draw (.automaticDraw rule))
-    throw "PGN result contradicts an automatic draw"
-  return some (← replay.position.status.resolve result)
+  return some (← replay.game.status.resolve result)
 
 /-- Validate and apply the next SAN token, or return none at the end. -/
 def Replay.step (replay : Replay) : Except String (Option (Move × Replay)) := do
   let token :: rest := replay.remaining | do
     let _ ← replay.outcome
     return none
-  if let some rule := replay.position.automaticDraw replay.prior then
-    throw s!"ply {replay.ply + 1}: game already ended by {repr rule}"
-  match SAN.play replay.position token with
+  match replay.game.playSAN token with
   | .error msg => throw s!"ply {replay.ply + 1}: {msg}"
-  | .ok (move, position) =>
+  | .ok (move, game) =>
     let next := { replay with
-      position
-      remaining := rest
-      ply := replay.ply + 1
-      prior := replay.position.repetitionKey :: replay.prior }
+      position := game.position, prior := game.prior, remaining := rest, ply := replay.ply + 1 }
     let _ ← next.outcome
     return some (move, next)
 
