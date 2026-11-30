@@ -120,7 +120,7 @@ theorem eighthRankLift_mate_in_one (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩
   refine ⟨q, ?_, edge_checkmate q k r far (funext fun ⟨f, y⟩ => net f y) rfl finish
     (by intro wing; cases wing <;> rfl)⟩
   exact Position.play_quiet_white_rook _ _ _ rfl rfl source empty
-    (by simp [Piece.attacks, fileGap, rankGap]) clear start safe finish
+    (by simp [Piece.attacks, fileGap, rankGap]) clear start finish
 
 /-- The edge finish supplies a terminal branch for a strategy selecting this lift. -/
 theorem eighthRankLift_forcesMate (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩)

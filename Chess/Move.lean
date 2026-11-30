@@ -114,8 +114,9 @@ theorem Position.play_quiet_white_rook (p : Position) (a b : Square)
     let q : Position := { p with
       board := (p.board.place a none).place b (some ⟨.white, .rook⟩)
       turn := .black, enPassant := none, halfmove := p.halfmove + 1 }
-    q.inCheck .white = false → q.LocallyConsistent → p.play ⟨a, b, none⟩ = .ok q := by
-  intro q safe nextValid
+    q.LocallyConsistent → p.play ⟨a, b, none⟩ = .ok q := by
+  intro q nextValid
+  have safe : q.inCheck .white = false := nextValid.previousMover_not_inCheck
   have kept : updateRights p ⟨a, b, none⟩ ⟨.white, .rook⟩ = p.castling := by
     simp [updateRights, rights, List.foldl_cons, CastlingRights.clear]
   have moved : playCore p ⟨a, b, none⟩ = .ok q := by

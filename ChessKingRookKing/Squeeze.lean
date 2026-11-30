@@ -95,7 +95,7 @@ theorem inwardSlide_reducesRoom_afterEveryReply {p : Position} {wk src bk dst : 
     | error msg => change (q.play escape).isOk = true at flight; rw [h] at flight; contradiction
     | ok next => exact Position.locallyConsistent_and_hasLegalMove_of_play h
   refine ⟨Position.play_quiet_white_rook _ _ _ turn rights place.whiteRook
-    (clearAt dst (.inl rfl) moved.symm) ray.1 ray.2 valid live.1.previousMover_not_inCheck live.1, ?_, ?_⟩
+    (clearAt dst (.inl rfl) moved.symm) ray.1 ray.2 valid live.1, ?_, ?_⟩
   · simp [Position.status, show q.validate = .ok () from live.1, live.2]
     rfl
   have post : Placement q.board wk dst bk := by
