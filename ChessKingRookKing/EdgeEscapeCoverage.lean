@@ -3,7 +3,8 @@ import ChessKingRookKing.Squeeze
 
 namespace Chess.KRK
 
-private theorem Placement.whiteSafe {p : Position} {w r k} (h : Placement p.board w r k)
+/-- Separated kings leave the white king safe on an exact KRK board. -/
+theorem Placement.whiteSafe {p : Position} {w r k} (h : Placement p.board w r k)
     (apart : (Piece.mk .white .king).attacksOnEmptyBoard w k = false) :
     p.inCheck .white = false := by
   have dx : fileGap k w = fileGap w k := Nat.add_comm _ _

@@ -52,3 +52,7 @@ import ChessKingRookKing.HomeSelection
 import ChessKingRookKing.EscapeRecovery
 import ChessKingRookKing.HomeRounds
 import ChessKingRookKing.BasicSmallRoom
+import ChessKingRookKing.BasicCandidates
+import ChessKingRookKing.BasicCandidateSound
+import ChessKingRookKing.LargeRoomCandidates
+import ChessKingRookKing.BasicContinuation
