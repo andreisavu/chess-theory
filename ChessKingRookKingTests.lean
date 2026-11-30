@@ -5,3 +5,4 @@ import ChessKingRookKingTests.Approach
 import ChessKingRookKingTests.Start
 import ChessKingRookKingTests.ReadyToMate
 import ChessKingRookKingTests.SelectSqueeze
+import ChessKingRookKingTests.KingManeuver
