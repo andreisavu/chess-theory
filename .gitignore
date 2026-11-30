@@ -1,3 +1,4 @@
 # Cache and build artifacts produced by Lean and Lake
 .lake/
 .DS_Store
+.beam/

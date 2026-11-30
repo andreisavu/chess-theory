@@ -2,8 +2,13 @@ name = "chessTheory"
 version = "0.1.0"
 defaultTargets = ["ChessTheory", "ChessTheoryTests"]
 
+[leanOptions]
+warningAsError = true
+linter.all = true
+
 [[lean_lib]]
 name = "ChessTheory"
+globs = ["ChessTheory", "ChessTheory.+"]
 
 [[lean_lib]]
 name = "ChessTheoryTests"

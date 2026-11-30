@@ -1,14 +1,9 @@
-# Working in this repository
+# Chess theory in Lean
 
-This is a Lean 4 research library for exploring chess theory.
-
-- Run `lake build` after changing Lean code; it checks both the library and examples.
-- Keep proofs complete. Do not add `sorry`, `admit`, or new axioms.
-- State assumptions explicitly and distinguish movement geometry, legal moves,
-  game rules, and strategic claims. A placement is not necessarily a legal position.
-- Keep foundational definitions in `ChessTheory/`; import public modules from
-  `ChessTheory.lean`. Put small regression examples in `ChessTheoryTests.lean`.
-- Prefer Lean's standard library initially. Add dependencies only for a concrete need;
-  keep the toolchain and dependency revisions reproducible.
-- Document the scope and limitations of each formalization. Do not describe a
-  computed example as a general theorem.
+- Use the exact version in `lean-toolchain` via elan. Run `lake build` before handing off. For a focused iteration, use `lake build +ChessTheory.Module`.
+- Fix warnings and lint findings at the source. No `sorry`, `admit`, new axioms, or lint suppressions.
+- Search with `rg` and read the relevant module and imports first. Skip `.lake/`; inspect Lean or dependency sources only for a specific API question.
+- Put library modules in `ChessTheory/` and expose public modules via `ChessTheory.lean`. Put regression examples in `ChessTheoryTests.lean`.
+- State assumptions explicitly. Separate placement, geometry, legal play, and strategic claims. Use the standard library unless a concrete need justifies a dependency.
+- For a stuck proof, use bundled Lean Beam to inspect the local goal and try tactics before editing. See the README for the short command sequence.
+- For key results, guard `#print axioms` and check the statement against chess examples and near misses.

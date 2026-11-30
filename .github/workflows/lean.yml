@@ -16,9 +16,11 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Check library and examples
         run: lake build
-      - name: Reject unfinished proofs
+      - name: Install Bubblewrap
         run: |
-          if rg -n '\b(sorry|admit|axiom)\b' --glob '*.lean' --glob '!.lake/**' .; then
-            echo 'Unfinished proofs or additional axioms found.'
-            exit 1
-          fi
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          sudo chown root:root /usr/bin/bwrap
+          sudo chmod u+s /usr/bin/bwrap
+      - name: Replay proofs and check axioms
+        run: lake check

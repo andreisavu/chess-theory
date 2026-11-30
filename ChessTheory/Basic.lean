@@ -3,10 +3,15 @@ import Std
 /-! Basic chess objects. Coordinates start at zero: a1 is (0, 0). -/
 namespace ChessTheory
 
+/-- The side a piece belongs to. -/
 inductive Color where
-  | white | black
+  /-- White. -/
+  | white
+  /-- Black. -/
+  | black
   deriving DecidableEq, Repr
 
+/-- Return the other side. -/
 def Color.opponent : Color → Color
   | .white => .black
   | .black => .white
@@ -14,17 +19,35 @@ def Color.opponent : Color → Color
 @[simp] theorem Color.opponent_opponent (c : Color) : c.opponent.opponent = c := by
   cases c <;> rfl
 
+/-- The six kinds of chess pieces. -/
 inductive PieceKind where
-  | king | queen | rook | bishop | knight | pawn
+  /-- King. -/
+  | king
+  /-- Queen. -/
+  | queen
+  /-- Rook. -/
+  | rook
+  /-- Bishop. -/
+  | bishop
+  /-- Knight. -/
+  | knight
+  /-- Pawn. -/
+  | pawn
   deriving DecidableEq, Repr
 
+/-- A chess piece and its side. -/
 structure Piece where
+  /-- The side that owns the piece. -/
   color : Color
+  /-- The kind of piece. -/
   kind : PieceKind
   deriving DecidableEq, Repr
 
+/-- A square on an eight-by-eight board. -/
 structure Square where
+  /-- The column, numbered from a to h starting at zero. -/
   file : Fin 8
+  /-- The row, numbered from 1 to 8 starting at zero. -/
   rank : Fin 8
   deriving DecidableEq, Repr
 
@@ -35,6 +58,7 @@ def Square.parity (s : Square) : Nat :=
 /-- A placement only: no legality or game-history invariant is imposed. -/
 abbrev Board := Square → Option Piece
 
+/-- A placement with no pieces. -/
 def Board.empty : Board := fun _ => none
 
 /-- Replace the occupant of one square. -/
