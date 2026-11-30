@@ -1,0 +1,34 @@
+import Chess
+import ChessKingRookKing
+
+namespace Chess.Tests
+
+/-- info: 'Chess.KRK.selectSqueeze_optimal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.selectSqueeze_optimal
+
+/-- info: 'Chess.KRK.selectSqueeze_none_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.selectSqueeze_none_iff
+
+-- Re3 and Rc5 leave room 8, while Rc6 leaves 7. The smaller room wins.
+#guard (FEN.parse "8/5k2/8/8/3K4/2R5/8/8 w - - 0 1").toOption.any fun p =>
+  let w := square "d4"
+  let r := square "c3"
+  let k := square "f7"
+  let qualified := p.legalMoves.filter (fun (m,q) => KRK.squeezeCondition w r k m q)
+  qualified.map (fun (m,_) => (m.to.algebraic, KRK.room m.to k)) ==
+    [("e3",8), ("c5",8), ("c6",7)] &&
+    (KRK.selectSqueeze? p).any fun (m,_) => m.source == r && m.to == square "c6"
+
+-- Rc6 is the only inward slide, but ...Kxc6 would take the rook.
+#guard (FEN.parse "8/3k4/8/2R5/8/K7/8/8 w - - 0 1").toOption.any fun p =>
+  (KRK.selectSqueeze? p).isNone
+
+-- Rg7 keeps the rook protected and separates the kings, but stalemates Kh8.
+#guard (FEN.parse "7k/8/5K2/6R1/8/8/8/8 w - - 0 1").toOption.any fun p =>
+  let m : Move := ⟨square "g5", square "g7", none⟩
+  (p.play m).toOption.any fun q => q.status == .stalemate &&
+    !KRK.squeezeCondition (square "f6") m.source (square "h8") m q
+
+end Chess.Tests

@@ -4,3 +4,4 @@ import ChessKingRookKingTests.Edge
 import ChessKingRookKingTests.Approach
 import ChessKingRookKingTests.Start
 import ChessKingRookKingTests.ReadyToMate
+import ChessKingRookKingTests.SelectSqueeze
