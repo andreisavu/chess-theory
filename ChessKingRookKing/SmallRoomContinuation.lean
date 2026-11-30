@@ -13,20 +13,21 @@ theorem Start.eq_of_placement {p : Position} {w r k} (s : Start p) (h : Placemen
   obtain ⟨rfl,rfl,rfl⟩ := (by simpa using same : w = a ∧ r = b ∧ k = c)
   exact eq
 
-private theorem extend_budget {side choose checkpoint n p} (extra : Nat)
+/-- Unused rounds may be added to a proved upper bound. -/
+theorem extend_budget {side choose checkpoint n p} (extra : Nat)
     (block : RoundProgress side choose checkpoint n p) : RoundProgress side choose checkpoint (extra+n) p := by
   induction block with
   | reached done => exact .reached done
   | mate turn played ending => exact .mate turn played ending
   | step turn played black live _ ih => exact .step turn played black live ih
 
-/-- In a one-by-two room, a winning continuation at the other square suffices.
-The higher mating priorities may finish earlier. -/
-theorem smallRoom_king_continuation {p q : Position} {w r k rule m t} {n : Nat} (start : Start p)
+/-- In a small room, reuse a winning bound proved after every reply to the
+selected king move. Either earlier strategy branch delivers mate within two. -/
+theorem smallRoom_selected_continuation {p q : Position} {w r k rule m} {n : Nat} (start : Start p)
     (place : Placement p.board w r k) (small : room r k ≤ 3)
-    (found : selectKingManeuver? p = some (rule,m,q)) (other : SameRoom r k t) (moved : t ≠ k)
+    (found : selectKingManeuver? p = some (rule,m,q))
     (fallback : Position → Move)
-    (continuation : ∀ next, Start next → Placement next.board m.to r t → RoundProgress .white (strategy fallback) (fun _ => False) (n+1) next) :
+    (continuation : ∀ reply next, q.play reply = .ok next → RoundProgress .white (strategy fallback) (fun _ => False) (n+1) next) :
     RoundProgress .white (strategy fallback) (fun _ => False) (n+2) p := by
   have earlier (available : (∃ move s, p.play move = .ok s ∧ s.status = .checkmate .white) ∨
       (∃ move s, p.play move = .ok s ∧ readyToMate s = true)) : RoundProgress .white (strategy fallback) (fun _ => False) (n+2) p := by
@@ -43,12 +44,25 @@ theorem smallRoom_king_continuation {p q : Position} {w r k rule m t} {n : Nat} 
     exact earlier (.inr ⟨_,_,Position.mem_legalMoves_iff.mp (List.mem_of_find?_eq_some prep),
       List.find?_some (p := fun e : Move × Position => readyToMate e.2) prep⟩)
   have sq := selectSqueeze_none_of_smallRoom place start.whiteTurn start.noCastling small
-  obtain ⟨played,live,all⟩ := selectKingManeuver_survival place start.whiteTurn start.noCastling found
-  obtain ⟨black,_,rights,_,_,post⟩ := place.after_whiteMove start.whiteTurn start.noCastling played
+  obtain ⟨played,live,_⟩ := selectKingManeuver_survival place start.whiteTurn start.noCastling found
+  obtain ⟨black,_,_,_,_,_⟩ := place.after_whiteMove start.whiteTurn start.noCastling played
   have choice : strategy fallback p = m := by
     simp [strategy,kingManeuverFirst,squeezeFirst,mateInTwoFirst,mateFirst,mate,prep,sq,found]
   apply RoundProgress.step start.whiteTurn (choice ▸ played) black live
+  exact continuation
+
+/-- In a one-by-two room, a winning continuation at the other square suffices.
+The higher mating priorities may finish earlier. -/
+theorem smallRoom_king_continuation {p q : Position} {w r k rule m t} {n : Nat} (start : Start p)
+    (place : Placement p.board w r k) (small : room r k ≤ 3)
+    (found : selectKingManeuver? p = some (rule,m,q)) (other : SameRoom r k t) (moved : t ≠ k)
+    (fallback : Position → Move)
+    (continuation : ∀ next, Start next → Placement next.board m.to r t → RoundProgress .white (strategy fallback) (fun _ => False) (n+1) next) :
+    RoundProgress .white (strategy fallback) (fun _ => False) (n+2) p := by
+  apply smallRoom_selected_continuation start place small found fallback
   intro reply next accepted
+  obtain ⟨played,_,all⟩ := selectKingManeuver_survival place start.whiteTurn start.noCastling found
+  obtain ⟨black,_,rights,_,_,post⟩ := place.after_whiteMove start.whiteTurn start.noCastling played
   have off : ¬(r.file = k.file ∨ r.rank = k.rank) := by intro eq; simp [room,eq] at small
   have inside := selectKingManeuver_sameRoom place start.whiteTurn start.noCastling found
     (fun eq => off (.inl eq.symm)) (fun eq => off (.inr eq.symm)) reply next accepted

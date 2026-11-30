@@ -40,3 +40,6 @@ import ChessKingRookKing.CornerShuttle
 import ChessKingRookKing.SmallRoomOrientation
 import ChessKingRookKing.CornerKingSquares
 import ChessKingRookKing.CornerRookFinish
+import ChessKingRookKing.KingDestination
+import ChessKingRookKing.CornerKingApproach
+import ChessKingRookKing.SmallRoomMate
