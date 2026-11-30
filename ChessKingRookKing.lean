@@ -1,4 +1,5 @@
 import ChessKingRookKing.Barrier
 import ChessKingRookKing.Room
+import ChessKingRookKing.Placement
 import ChessKingRookKing.Squeeze
 import ChessKingRookKing.Edge
