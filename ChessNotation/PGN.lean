@@ -106,7 +106,7 @@ structure Replay where
   /-- Repetition keys observed before the replay cursor. -/
   prior : List RepetitionKey := []
   /-- Recorded game termination marker. -/
-  result : String
+  result : Option GameResult
   /-- PGN metadata in input order. -/
   tags : List (String × String)
 
@@ -137,18 +137,17 @@ def load (input : String) : Except String Replay := do
     else if word.startsWith "$" then
       if moves.isEmpty || chars.length < 2 || !(chars.drop 1).all Char.isDigit then
         throw "invalid PGN numeric annotation"
-    else if (parseResult word).isSome then result := some word
+    else if let some marker := parseResult word then result := some marker
     else moves := word :: moves
   let some termination := result | throw "missing PGN result marker"
-  if (header "Result").any (· != termination) then throw "PGN Result tag disagrees with movetext"
+  if (header "Result").any (fun tag => parseResult tag != some termination) then throw "PGN Result tag disagrees with movetext"
   return { position, remaining := moves.reverse, result := termination, tags }
 
 /-- Resolve the game outcome once the cursor has reached the end of the main line.
 Returns none while there are still moves to validate. -/
 def Replay.outcome (replay : Replay) : Except String (Option GameOutcome) := do
   if !replay.remaining.isEmpty then return none
-  let some result := parseResult replay.result | throw "invalid PGN result marker"
-  return some (← replay.game.status.resolve result)
+  return some (← replay.game.status.resolve replay.result)
 
 /-- Validate and apply the next SAN token, or return none at the end. -/
 def Replay.step (replay : Replay) : Except String (Option (Move × Replay)) := do
@@ -163,13 +162,21 @@ def Replay.step (replay : Replay) : Except String (Option (Move × Replay)) := d
     let _ ← next.outcome
     return some (move, next)
 
+/-- Validated main line and adjudicated record. -/
+structure CompletedReplay extends GameState where
+  /-- Validated number of plies. -/
+  ply : Nat
+  /-- Recorded metadata. -/
+  tags : List (String × String)
+  /-- Outcome at the end of the main line. -/
+  outcome : GameOutcome
+
 /-- Validate all remaining main-line moves and return the final cursor. -/
-def Replay.finish (replay : Replay) : Except String Replay := do
+def Replay.finish (replay : Replay) : Except String CompletedReplay := do
   let mut cursor := replay
   for _ in replay.remaining do
     let some (_, next) ← cursor.step | throw "unexpected end of replay"
     cursor := next
-  let _ ← cursor.outcome
-  return cursor
+  return ⟨cursor.game, cursor.ply, cursor.tags, ← cursor.game.status.resolve cursor.result⟩
 
 end Chess.PGN
