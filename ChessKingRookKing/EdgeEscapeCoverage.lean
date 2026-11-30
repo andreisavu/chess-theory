@@ -69,6 +69,26 @@ theorem Placement.playable_of_flight {q : Position} {w r k t} (h : Placement q.b
   simp [Position.status, show q.validate = .ok () from valid, live]
   rfl
 
+/-- A qualifying rook slide with a legal Black flight supplies a strategy move. -/
+theorem coverage_of_rook_slide {p : Position} {w r k d t} (h : Placement p.board w r k)
+    (start : Start p) (line : RookLine) (aligned : line.coord r = line.coord d)
+    (moved : r ≠ d) (dw : d ≠ w) (dk : d ≠ k) (clearW : w ∉ r.between d)
+    (clearK : k ∉ r.between d)
+    (flight : (Piece.mk .black .king).attacksOnEmptyBoard k t = true)
+    (lands : admissible w d t = true)
+    (qualifies : ∀ q : Position, q.status = .playable → (rookRule? w r k ⟨r,d,none⟩ q).isSome = true) : hasStrategyMove p = true := by
+  have played := h.play_rook_slide start line aligned moved dw dk clearW clearK
+  let q := candidateAfterQuietWhiteRookSlide p r d
+  have post : Placement q.board w d k := h.rookStep dw dk
+  have live := post.playable_of_flight rfl start.noCastling (Position.play_preserves_localConsistency played) flight lands
+  have eligible := qualifies q live
+  cases found : selectRookManeuver? p with
+  | some entry => simp [hasStrategyMove, found]
+  | none =>
+    have absent := (selectRookManeuver_none_iff h start.whiteTurn).mp found _ _ played
+    rw [absent] at eligible
+    contradiction
+
 /-- Two geometric witnesses suffice for coverage: a clear rook slide to a
 distant new edge, and a legal flight square for Black after the slide. -/
 theorem coverage_of_edge_escape {p : Position} {w r k d t} (h : Placement p.board w r k)
@@ -77,17 +97,8 @@ theorem coverage_of_edge_escape {p : Position} {w r k d t} (h : Placement p.boar
     (clearK : k ∉ r.between d) (edge : newEdge r d = true) (far : 2 < k.kingDistance d)
     (flight : (Piece.mk .black .king).attacksOnEmptyBoard k t = true)
     (lands : admissible w d t = true) : hasStrategyMove p = true := by
-  have played := h.play_rook_slide start line aligned moved dw dk clearW clearK
-  let q := candidateAfterQuietWhiteRookSlide p r d
-  have post : Placement q.board w d k := h.rookStep dw dk
-  have live := post.playable_of_flight rfl start.noCastling (Position.play_preserves_localConsistency played) flight lands
-  have eligible := rookRule_isSome_of_farEdge (w := w) edge far live
-  cases found : selectRookManeuver? p with
-  | some entry => simp [hasStrategyMove, found]
-  | none =>
-    have absent := (selectRookManeuver_none_iff h start.whiteTurn).mp found _ _ played
-    rw [absent] at eligible
-    contradiction
+  exact coverage_of_rook_slide h start line aligned moved dw dk clearW clearK flight lands
+    (fun _ live => rookRule_isSome_of_farEdge edge far live)
 
 /-- Look along the four rook rays for a distant edge with a clear path
 and at least one safe king step for Black. Operates on coordinates alone. -/

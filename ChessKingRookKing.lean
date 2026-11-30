@@ -22,3 +22,6 @@ import ChessKingRookKing.MateClocks
 import ChessKingRookKing.RookCapture
 import ChessKingRookKing.StrategyClocks
 import ChessKingRookKing.EdgeEscapeCoverage
+import ChessKingRookKing.HomeCoverage
+import ChessKingRookKing.Coverage
+import ChessKingRookKing.StrategyStep

@@ -17,6 +17,10 @@ private def homeLine (w src dst k : Fin 8) : Bool :=
   (src != dst && ((w < k && dst.val == w.val + 1) || (k < w && w.val == dst.val + 1))) ||
   (src == w && w == k && (dst.val == w.val + 1 || w.val == dst.val + 1))
 
+/-- Destination on a neighboring file or rank in the direction of Black's king. -/
+def rookHomeSquare (w r k d : Square) : Bool :=
+  homeLine w.file r.file d.file k.file || homeLine w.rank r.rank d.rank k.rank
+
 /-- The rook reaches an edge that it did not occupy before its move. -/
 def newEdge (src dst : Square) : Bool :=
   (src.file != dst.file && (dst.file == 0 || dst.file == 7)) ||
@@ -28,7 +32,7 @@ def rookRule? (w r k : Square) (m : Move) (q : Position) : Option RookRule := do
   let guarded := (Piece.mk .white .king).attacksOnEmptyBoard w m.to
   let attacked := (Piece.mk .black .king).attacksOnEmptyBoard k m.to
   guard (m.source == r && (!attacked || guarded) && q.status == .playable)
-  if homeLine w.file r.file m.to.file k.file || homeLine w.rank r.rank m.to.rank k.rank then return .home
+  if rookHomeSquare w r k m.to then return .home
   guard (newEdge r m.to && ((attacked && guarded) || 2 < k.kingDistance m.to))
   return .safe
 
