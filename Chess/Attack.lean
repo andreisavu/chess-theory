@@ -1,4 +1,5 @@
 import Chess.Lines
+import Chess.Position
 
 /-! Attack queries on a piece placement. -/
 namespace Chess

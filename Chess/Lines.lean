@@ -1,4 +1,3 @@
-import Chess.Position
 import Chess.PieceGeometry
 
 /-! Ordered squares along the eight sliding directions. -/

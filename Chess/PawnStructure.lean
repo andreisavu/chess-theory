@@ -1,15 +1,7 @@
-import Chess.Position
-import Chess.PieceGeometry
+import Chess.Square
 
 /-! King distance and structural pawn queries. -/
 namespace Chess
-
-/-- Minimum number of king steps between two squares on an empty board. -/
-def Square.kingDistance (a b : Square) : Nat := max (fileGap a b) (rankGap a b)
-
-/-- Squares one king step away, in board order. -/
-def Square.neighbors (s : Square) : List Square :=
-  Square.all.filter fun t => s.kingDistance t == 1
 
 /-- All pawn squares of the given side, in board order. -/
 def Board.pawns (board : Board) (color : Color) : List Square :=

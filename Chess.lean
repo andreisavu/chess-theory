@@ -16,5 +16,6 @@ import Chess.GameForced
 import Chess.FEN
 import Chess.Lines
 import Chess.MoveQueries
-import Chess.KingPawn
+import Chess.Square
+import Chess.PawnStructure
 import Chess.Material
