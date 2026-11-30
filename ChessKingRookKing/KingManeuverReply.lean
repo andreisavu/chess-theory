@@ -2,6 +2,7 @@ import ChessKingRookKing.KingManeuver
 import ChessKingRookKing.SqueezeReply
 import ChessKingRookKing.WhiteClocks
 import ChessKingRookKing.ExposureReply
+import ChessKingRookKing.StartGeometry
 
 namespace Chess.KRK
 
@@ -104,6 +105,46 @@ theorem selectKingManeuver_sameRoom {p q : Position} {w r k rule m}
     | false =>
       simp [kingRule?, guard, origin, safe, small, live, divides, pattern] at classified
       contradiction
+
+private theorem off_lines_of_admissible_divides {w r k : Square}
+    (ok : admissible w r k = true) (divides : rookDivides w r k = true) :
+    k.file ≠ r.file ∧ k.rank ≠ r.rank := by
+  simp only [admissible, Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, List.contains_iff_mem] at ok
+  rcases ok.2 with off | inside
+  · exact ⟨off.1.symm,off.2.symm⟩
+  have off (line : RookLine) : line.coord k ≠ line.coord r := by
+    intro eq
+    have fixed := (line.segment_interior r k eq.symm w inside).1
+    have between := line.segment_between r k w eq.symm inside
+    simp [rookDivides] at divides
+    cases line <;> simp only [RookLine.coord, RookLine.along] at eq fixed between <;> omega
+  exact ⟨off .file,off .rank⟩
+
+/-- After any selected king maneuver, every legal Black reply ends strictly
+off both rook lines. This also covers a king maneuver that uncovers check. -/
+theorem selectKingManeuver_offLines_after_reply {p q : Position} {w r k rule m}
+    (place : Placement p.board w r k) (turn : p.turn = .white) (rights : p.castling = {})
+    (found : selectKingManeuver? p = some (rule,m,q)) :
+    ∀ reply next, q.play reply = .ok next → reply.to.file ≠ r.file ∧ reply.to.rank ≠ r.rank := by
+  obtain ⟨played,classified,_⟩ := selectKingManeuver_priority place turn found
+  obtain ⟨origin,safe,small,live⟩ := kingRule_guards classified
+  obtain ⟨post,black,noRights⟩ := place.after_whiteKing turn rights origin played
+  intro reply next accepted
+  cases divides : rookDivides m.to r k with
+  | true =>
+    obtain ⟨start,kept⟩ := post.start_after_nonExposed_reply black noRights safe accepted
+    exact off_lines_of_admissible_divides
+      ((start_iff_admissible kept start.whiteTurn start.noCastling start.noEnPassant).mp start).1
+      (post.divides_after_reply black noRights divides safe accepted)
+  | false =>
+    cases pattern : lPattern m.to r k with
+    | false =>
+      simp [kingRule?, guard, origin, safe, small, live, divides, pattern] at classified
+      contradiction
+    | true =>
+      obtain ⟨file,rank⟩ := post.sameRoom_after_lPattern black noRights pattern safe accepted
+      unfold SameSide at file rank
+      exact ⟨by omega,by omega⟩
 
 private theorem approachProgress_of_sameRoom {p q : Position} {w r k rule m}
     (place : Placement p.board w r k) (turn : p.turn = .white) (rights : p.castling = {})
