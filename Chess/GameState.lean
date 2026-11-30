@@ -15,10 +15,10 @@ def GameState.status (game : GameState) : GameStatus :=
   game.position.gameStatus game.prior
 
 /-- Reject moves on invalid boards and after recognized endings. -/
-def GameState.requireLive (game : GameState) : Except String Unit :=
+def GameState.requireNoRecognizedEnding (game : GameState) : Except String Unit :=
   match game.status with
   | .invalid => .error "invalid position"
-  | .live => .ok ()
+  | .noRecognizedEnding => .ok ()
   | .ended ending => .error s!"game already ended by {repr ending}"
 
 private def advance (game : GameState) (position : Position) : GameState :=
@@ -26,7 +26,7 @@ private def advance (game : GameState) (position : Position) : GameState :=
 
 /-- Apply a legal move in a live game and record the previous position. -/
 def GameState.play (game : GameState) (move : Move) : Except String GameState := do
-  game.requireLive
+  game.requireNoRecognizedEnding
   let position ← game.position.play move
   return advance game position
 
@@ -35,7 +35,7 @@ def GameStatus.resolve (status : GameStatus) (recorded : Option GameResult) :
     Except String GameOutcome :=
   match status with
   | .invalid => .error "invalid final position"
-  | .live =>
+  | .noRecognizedEnding =>
     match recorded with
     | none => .ok .unfinished
     | some result => .ok (.finished result .unknown)

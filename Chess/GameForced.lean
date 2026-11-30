@@ -26,7 +26,7 @@ def GameState.checkForcedLine (game : GameState) (moves : List Move) :
     match game.status with
     | .ended ending => .ok ending
     | .invalid => .error "line ends on an invalid board"
-    | .live => .error "line ends in a live game"
+    | .noRecognizedEnding => .error "line ends in a live game"
   | move :: rest =>
     match game.position.forcedMove with
     | none => .error "position has no unique legal move"
