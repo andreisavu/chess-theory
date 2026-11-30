@@ -62,7 +62,7 @@ private def checkLibrary (root : System.FilePath) (name : String)
 /-- Run the structure checks from the project root. -/
 def main : IO UInt32 := do
   let root ← IO.currentDir
-  let extensions := ["ChessTactics", "ChessKingRookKing"]
+  let extensions := ["ChessNotation", "ChessTactics", "ChessKingRookKing"]
   let mut passed ← checkLibrary root "ChessTheory" []
   for name in extensions do
     passed := (← checkLibrary root name ["ChessTheory"]) && passed

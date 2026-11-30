@@ -21,8 +21,4 @@ private def soleReply := "7k/5K2/8/6Q1/8/8/8/8 b - - 0 1"
       (pos.checkForcedLine []).toOption == some .stalemate
   | .error _ => false
 
-#guard match PGN.load "1. f3 e5 2. g4 Qh4# 0-1" >>= PGN.Replay.finish with
-  | .ok replay => (replay.position.checkForcedLine []).toOption == some (.checkmate .black)
-  | .error _ => false
-
 end ChessTheory.Tests

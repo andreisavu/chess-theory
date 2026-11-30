@@ -1,4 +1,5 @@
 import ChessTheory
+import ChessNotation
 
 /-! Main-line parsing and incremental game replay. -/
 namespace ChessTheory.Tests
@@ -25,6 +26,10 @@ private def sq (s : String) : Square := (Square.fromAlgebraic s).getD ⟨0, 0⟩
 #guard match PGN.load ("[SetUp \"1\"]\n[FEN \"4k3/8/8/8/8/8/8/R3K3 b - - 5 42\"]\n" ++
     "42... Kf7 *") >>= PGN.Replay.finish with
   | .ok r => r.position.fullmove == 43 && r.position.halfmove == 6
+  | .error _ => false
+
+#guard match PGN.load "1. f3 e5 2. g4 Qh4# 0-1" >>= PGN.Replay.finish with
+  | .ok replay => (replay.position.checkForcedLine []).toOption == some (.checkmate .black)
   | .error _ => false
 
 end ChessTheory.Tests

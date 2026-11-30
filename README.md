@@ -17,8 +17,8 @@ lake build
 
 Elan reads `lean-toolchain` and downloads the pinned Lean version automatically.
 No Mathlib or other external Lean packages are required. Open a module under
-`ChessTheoryTests/`, `ChessTacticsTests/`, or `ChessKingRookKingTests/` in VS Code to inspect
-examples and proof states.
+`ChessTheoryTests/`, `ChessNotationTests/`, `ChessTacticsTests/`, or
+`ChessKingRookKingTests/` in VS Code to inspect examples and proof states.
 
 ## What is here
 
@@ -27,6 +27,7 @@ examples and proof states.
 - `ChessTheory/Geometry.lean`: bishop diagonal geometry and a proof that a bishop
   stays on the same square color.
 - `ChessTheory.lean` exposes the core chess rules, geometry, and strategy framework.
+- `ChessNotation.lean` exposes SAN move resolution and PGN game replay. FEN parsing is part of core.
 - `ChessTactics.lean` exposes check evasions, pins, forks, skewers, and discovered checks.
 - `ChessKingRookKing.lean` exposes the KRK edge mate, rook barrier, room, and safe squeeze proofs.
 
@@ -53,8 +54,8 @@ import ChessKingRookKing
 #check ChessTheory.KRK.safe_squeeze
 ```
 
-Build a single suite with `lake build ChessTheoryTests`, `lake build ChessTacticsTests`,
-or `lake build ChessKingRookKingTests`. Run `lake test` to check all three.
+Build one suite with its Lake target, for example `lake build ChessNotationTests`.
+Run `lake test` to check all four suites.
 
 ## Positions and game replay
 
@@ -75,7 +76,7 @@ or `lake build ChessKingRookKingTests`. Run `lake test` to check all three.
   `Replay.finish` validates the remaining main line.
 
 ```lean
-import ChessTheory
+import ChessNotation
 
 open ChessTheory
 
@@ -117,9 +118,9 @@ actions. The checker does not search for moves or choose whether to claim.
 
 ## Contributing an exploration
 
-Put shared chess results under `ChessTheory/`, tactical analysis under
-`ChessTactics/`, and KRK proofs under `ChessKingRookKing/`. Expose each public module from its library entry point and
-add examples to its test suite. Explain what your definitions cover and which
+Put shared chess results under `ChessTheory/`, SAN and PGN under `ChessNotation/`,
+tactical analysis under `ChessTactics/`, and KRK proofs under `ChessKingRookKing/`.
+Expose each public module from its library entry point and add examples to its test suite. Explain what your definitions cover and which
 assumptions a theorem needs. Run `lake build` before submitting.
 The same strict settings apply locally and in CI. Lake enables Lean's optional
 linters and treats compiler and linter warnings as errors. The default build checks
@@ -134,7 +135,7 @@ For a focused build, run `lake build +ChessTheory.Geometry`. Use the full
 Run `lake lint` locally or see the CI
 structure step. Project Lean files are capped at 300 physical lines, including
 comments and blank lines. Each library module can directly import up to eight
-project modules. Core modules import specific core modules. Tactics and KRK modules
+project modules. Core modules import specific core modules. Specialized modules
 import from their own library and from core. Test modules use the corresponding public
 library entry points. The checker verifies that each test file appears in its
 suite and that `ChessTests.lean` imports all suites.

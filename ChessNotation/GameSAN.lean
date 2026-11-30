@@ -1,5 +1,5 @@
 import ChessTheory.GameState
-import ChessTheory.SAN
+import ChessNotation.SAN
 
 /-! SAN input for live games. -/
 

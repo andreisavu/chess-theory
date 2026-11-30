@@ -1,4 +1,4 @@
-import ChessTheory
+import ChessNotation
 
 /-! Board endings and recorded game outcomes. -/
 namespace ChessTheory.Tests

@@ -19,6 +19,14 @@ lean_lib ChessTheoryTests where
   globs := #[.one `ChessTheoryTests, .submodules `ChessTheoryTests]
 
 @[default_target]
+lean_lib ChessNotation where
+  globs := #[.one `ChessNotation, .submodules `ChessNotation]
+
+@[default_target]
+lean_lib ChessNotationTests where
+  globs := #[.one `ChessNotationTests, .submodules `ChessNotationTests]
+
+@[default_target]
 lean_lib ChessTactics where
   globs := #[.one `ChessTactics, .submodules `ChessTactics]
 
