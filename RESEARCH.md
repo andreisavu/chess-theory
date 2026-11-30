@@ -341,7 +341,7 @@ uncommitted strategy modules; they are not claims about a published release.
 | `ForcesMate` in `Strategy.lean` | Inductive board-level mate under a fixed strategy and arbitrary defender replies | No repetition or draw-claim semantics |
 | `forcesMate_of_round_progress` in `Strategy.lean` | Round progress with decreasing `Nat` rank implies `ForcesMate` | Concrete strategy and progress hypotheses still required |
 | `deadByMaterial` and draw queries in `History.lean` | Executable conservative material recognition and observed-history thresholds | No complete dead-position decision procedure |
-| `Square.kingDistance` in `KingPawn.lean` | Defines the Chebyshev metric expression | Definition alone is not a shortest-path theorem |
+| `Square.kingDistance` in `Square.lean` | Defines the Chebyshev metric expression | Definition alone is not a shortest-path theorem |
 
 The mathematical strength of a result depends on its statement. In particular,
 the existing forced-line checker requires a unique legal move for both sides;
