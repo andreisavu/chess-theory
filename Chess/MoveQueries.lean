@@ -29,4 +29,17 @@ def Position.promotionMoves (pos : Position) : List (Move × Position) :=
 def Position.matesInOne (pos : Position) : List (Move × Position) :=
   pos.checkingMoves.filter fun (_, next) => !next.hasLegalMove
 
+/-- Legal move count from one square. Promotion choices are counted separately. -/
+def Position.mobilityFrom (pos : Position) (source : Square) : Nat :=
+  (pos.legalMovesFrom source).length
+
+/-- Legal move counts for pieces of the side to move, in board order, including zero counts.
+The whole report uses one move enumeration. -/
+def Position.mobilityByPiece (pos : Position) : List (Square × Nat) :=
+  let moves := pos.legalMoves
+  Square.all.filterMap fun source =>
+    if (pos.board source).any (·.color == pos.turn) then
+      some (source, (moves.filter fun (move, _) => move.source == source).length)
+    else none
+
 end Chess
