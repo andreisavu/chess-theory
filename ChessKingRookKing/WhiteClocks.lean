@@ -83,19 +83,28 @@ private theorem whiteCore {p q : Position} {w r k m} (h : Placement p.board w r 
   · exact coreFor .king (.inl rfl) king
   · exact coreFor .rook (.inr rfl) rook
 
+/-- With no castling rights, a legal move by the white king relocates only
+that king and passes the turn to Black. -/
+theorem Placement.after_whiteKing {p q : Position} {w r k m} (h : Placement p.board w r k)
+    (turn : p.turn = .white) (rights : p.castling = {}) (origin : m.source = w)
+    (played : p.play m = .ok q) :
+    Placement q.board m.to r k ∧ q.turn = .black ∧ q.castling = {} := by
+  obtain ⟨_,empty,black,_,kept,board,_⟩ := whiteCore h turn rights (Position.moveCore_of_play played) 0 1
+  refine ⟨?_,black,kept⟩
+  rw [board, origin, h.whiteKing]
+  apply h.whiteStep
+  · rintro eq; simp [eq,h.whiteRook] at empty
+  · exact fun eq => Position.play_target_ne_king played (eq ▸ h.blackKing)
+
 /-- Every legal White move gives Black the turn with exactly the same material
 and ordinary metadata. The black king stays on its original square. -/
 theorem Placement.after_whiteMove {p q : Position} {w r k m} (h : Placement p.board w r k)
     (turn : p.turn = .white) (rights : p.castling = {}) (played : p.play m = .ok q) :
     q.turn = .black ∧ q.enPassant = none ∧ q.castling = {} ∧ ∃ w' r', Placement q.board w' r' k := by
-  obtain ⟨origin,empty,black,ep,kept,board,_⟩ := whiteCore h turn rights (Position.moveCore_of_play played) 0 1
+  obtain ⟨origin,_,black,ep,kept,_,_⟩ := whiteCore h turn rights (Position.moveCore_of_play played) 0 1
   refine ⟨black,ep,kept,?_⟩
   rcases origin with sw | sr
-  · have dr : m.to ≠ r := by rintro eq; simp [eq, h.whiteRook] at empty
-    have dk : m.to ≠ k := fun e => Position.play_target_ne_king played (e ▸ h.blackKing)
-    refine ⟨m.to,r,?_⟩
-    rw [board, sw, h.whiteKing]
-    exact h.whiteStep dr dk
+  · exact ⟨m.to,r,(h.after_whiteKing turn rights sw played).1⟩
   · exact ⟨w,m.to,(h.after_whiteRook turn rights sr played).1⟩
 
 /-- A legal White move from the starting domain has the same effect at all

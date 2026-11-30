@@ -25,3 +25,4 @@ import ChessKingRookKing.EdgeEscapeCoverage
 import ChessKingRookKing.HomeCoverage
 import ChessKingRookKing.Coverage
 import ChessKingRookKing.StrategyStep
+import ChessKingRookKing.KingManeuverReply
