@@ -73,7 +73,7 @@ Run `lake test` to check all four suites.
   and promotion. `SAN.play` resolves a SAN token against legal moves.
 - `PGN.load` loads one game's main line from a string. `Replay.step` validates
   the next ply and returns its move and an updated cursor, or `none` at the end.
-  `Replay.finish` validates the remaining main line.
+  `Replay.finish` returns a `CompletedReplay` with the final game state, ply count, tags, and resolved outcome.
 
 ```lean
 import ChessNotation
