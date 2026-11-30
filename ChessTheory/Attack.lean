@@ -1,5 +1,4 @@
-import ChessTheory.Position
-import ChessTheory.PieceGeometry
+import ChessTheory.Lines
 
 /-! Attack queries on a piece placement. -/
 namespace ChessTheory
@@ -8,16 +7,9 @@ namespace ChessTheory
 def PieceKind.isSlider (k : PieceKind) : Bool :=
   k == .rook || k == .bishop || k == .queen
 
-private def distance (a b : Square) : Nat := max (fileGap a b) (rankGap a b)
-
 /-- Whether the strict interior of an aligned rank, file, or diagonal is empty. -/
 def Board.lineClear (board : Board) (a b : Square) : Bool :=
-  let n := distance a b
-  !Square.all.any fun s =>
-    distance a s != 0 && distance s b != 0 &&
-    fileGap a s + fileGap s b == fileGap a b &&
-    rankGap a s + rankGap s b == rankGap a b &&
-    distance a s + distance s b == n && (board s).isSome
+  !(a.between b).any fun s => (board s).isSome
 
 /-- Whether the piece on the source attacks the target, regardless of king safety. -/
 def Board.attacksFrom (board : Board) (source target : Square) : Bool :=

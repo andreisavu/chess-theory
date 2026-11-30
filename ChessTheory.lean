@@ -15,3 +15,4 @@ import ChessTheory.SAN
 import ChessTheory.GameSAN
 import ChessTheory.PGN
 import ChessTheory.Check
+import ChessTheory.Lines
