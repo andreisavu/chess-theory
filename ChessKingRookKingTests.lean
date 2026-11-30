@@ -26,3 +26,4 @@ import ChessKingRookKingTests.EscapeRecovery
 import ChessKingRookKingTests.HomeRounds
 import ChessKingRookKingTests.BasicSmallRoom
 import ChessKingRookKingTests.BasicContinuation
+import ChessKingRookKingTests.ThreeRoundRank

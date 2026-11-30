@@ -56,3 +56,8 @@ import ChessKingRookKing.BasicCandidates
 import ChessKingRookKing.BasicCandidateSound
 import ChessKingRookKing.LargeRoomCandidates
 import ChessKingRookKing.BasicContinuation
+import ChessKingRookKing.KingBlockGeometry
+import ChessKingRookKing.KingBlockSound
+import ChessKingRookKing.KingBlockCheck
+import ChessKingRookKing.ThreeRoundRank
+import ChessKingRookKing.BasicMate

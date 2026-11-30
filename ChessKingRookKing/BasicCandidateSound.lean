@@ -16,7 +16,8 @@ theorem Placement.playable_of_hasFlight {q : Position} {w r k : Square} (place :
   obtain ⟨t,neighbor,lands⟩ := List.any_eq_true.mp flight
   exact place.playable_of_flight black rights valid ((mem_neighbors_iff_kingStep .black k t).mp neighbor) lands
 
-private theorem king_step_live {p : Position} {w r k d : Square} (s : Start p)
+/-- An admissible king destination with a flight gives an actual playable successor. -/
+theorem king_step_live {p : Position} {w r k d : Square} (s : Start p)
     (place : Placement p.board w r k) (step : (Piece.mk .white .king).attacksOnEmptyBoard w d = true)
     (ok : admissible d r k = true) (flight : hasFlight d r k = true) :
     ∃ q, p.play ⟨w,d,none⟩ = .ok q ∧ q.status = .playable := by
