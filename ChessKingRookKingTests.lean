@@ -20,3 +20,4 @@ import ChessKingRookKingTests.SmallRoom
 import ChessKingRookKingTests.CornerMate
 import ChessKingRookKingTests.CornerShuttle
 import ChessKingRookKingTests.SmallSqueezeMate
+import ChessKingRookKingTests.BasicRun

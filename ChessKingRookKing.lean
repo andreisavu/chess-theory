@@ -44,3 +44,5 @@ import ChessKingRookKing.KingDestination
 import ChessKingRookKing.CornerKingApproach
 import ChessKingRookKing.SmallRoomMate
 import ChessKingRookKing.SmallSqueezeMate
+import ChessKingRookKing.BasicRun
+import ChessKingRookKing.BasicKingRank

@@ -1,6 +1,7 @@
 import ChessKingRookKing.ProgressRank
 namespace Chess.KRK
-private theorem selected_king_step {p q : Position} {w r k rule m} (h : Placement p.board w r k)
+/-- Every selected king maneuver starts at the White king and moves one king step. -/
+theorem selected_king_step {p q : Position} {w r k rule m} (h : Placement p.board w r k)
     (turn : p.turn = .white) (rights : p.castling = {}) (found : selectKingManeuver? p = some (rule,m,q)) :
     m.source = w ∧ (Piece.mk .white .king).attacksOnEmptyBoard w m.to = true := by
   obtain ⟨played,classified,_⟩ := selectKingManeuver_priority h turn found
