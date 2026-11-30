@@ -42,8 +42,7 @@ private def playCore (pos : Position) (m : Move) : Except String Position := do
   let promoting := p.kind == .pawn && m.to.rank == p.color.opponent.homeRank
   let kind ← match promoting, m.promotion with
     | false, none => pure p.kind
-    | true, some k =>
-      if k == .king || k == .pawn then throw "invalid promotion piece" else pure k
+    | true, some k => pure k.kind
     | _, _ => throw "invalid or missing promotion"
   let mut enPassant := none
   let mut captured := target.isSome

@@ -27,7 +27,7 @@ private def core (pos : Position) (legal : List (Move × Position)) (m : Move) :
     else if !rivals.any (fun (other, _) => other.source.rank == m.source.rank) then
       String.singleton rank
     else m.source.algebraic
-  let promotion := m.promotion.map (fun k => "=" ++ letter k)
+  let promotion := m.promotion.map (fun k => "=" ++ letter k.kind)
   return letter p.kind ++ qualifier ++ (if capture then "x" else "") ++
     m.to.algebraic ++ promotion.getD ""
 

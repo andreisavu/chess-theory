@@ -3,6 +3,25 @@ import Chess.Position
 /-! Coordinate moves and the candidates considered by the move generator. -/
 namespace Chess
 
+/-- Pieces available on promotion. -/
+inductive PromotionPiece where
+  /-- Promote to a queen. -/
+  | queen
+  /-- Promote to a rook. -/
+  | rook
+  /-- Promote to a bishop. -/
+  | bishop
+  /-- Promote to a knight. -/
+  | knight
+  deriving Repr, DecidableEq
+
+/-- The promoted piece kind. -/
+def PromotionPiece.kind : PromotionPiece → PieceKind
+  | .queen => .queen
+  | .rook => .rook
+  | .bishop => .bishop
+  | .knight => .knight
+
 /-- A coordinate move, with a promotion choice when required. -/
 structure Move where
   /-- Origin square. -/
@@ -10,14 +29,14 @@ structure Move where
   /-- Destination square. -/
   to : Square
   /-- Piece chosen on promotion. -/
-  promotion : Option PieceKind := none
+  promotion : Option PromotionPiece := none
   deriving Repr, DecidableEq
 
 /-- All coordinate moves and promotion choices, before legality checks. -/
 def Move.candidates : List Move :=
   Square.all.flatMap fun source =>
     Square.all.flatMap fun to =>
-      [none, some .queen, some .rook, some .bishop, some .knight, some .king, some .pawn].map
+      [none, some .queen, some .rook, some .bishop, some .knight].map
         fun promotion => ⟨source, to, promotion⟩
 
 /-- Every move occurs among the candidates examined by the move generator. -/
