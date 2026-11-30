@@ -224,7 +224,7 @@ private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Squa
     m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacksOnEmptyBoard king m.to = true ∧
     next.board = (pos.board.place king none).place m.to (some ⟨pos.turn, .king⟩) ∧
     next.inCheck pos.turn = false ∧ next.turn = pos.turn.opponent ∧
-    (pos.castling = {} → next.castling = {}) := by
+    (pos.castling = {} → next.castling = {}) ∧ next.enPassant = none := by
   cases source : pos.board m.source with
   | none => simp [playCore, source] at played
   | some pc =>
@@ -254,7 +254,7 @@ private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Squa
                 else Except.ok _) = Except.ok next at played
               cases safe : ({pos with board} : Position).inCheck pos.turn <;> rw [safe] at played
               · rw [← Except.ok.inj played]
-                refine ⟨rfl, safe, rfl, ?_⟩
+                refine ⟨rfl, safe, rfl, ?_, rfl⟩
                 intro empty
                 cases pos.turn <;> simp [updateRights, empty, List.foldl_cons, CastlingRights.clear]
               · contradiction
@@ -273,8 +273,8 @@ theorem Position.loneKing_step {pos next : Position} {m : Move} {king : Square}
   split at played <;> try contradiction
   split at played <;> try contradiction
   cases played
-  obtain ⟨origin, promo, step, board, safe, turn, rightsKept⟩ := loneKing_core_step onlyKing rights (by assumption)
-  exact ⟨origin, promo, step, board, safe, turn, rightsKept⟩
+  obtain ⟨origin, promo, step, board, safe, turn, rightsKept, noEP⟩ := loneKing_core_step onlyKing rights (by assumption)
+  exact ⟨origin, promo, step, board, safe, turn, rightsKept, noEP⟩
 
 theorem Position.exists_play_of_hasLegalMove {pos : Position} (available : pos.hasLegalMove = true) :
     ∃ m next, pos.play m = .ok next := by

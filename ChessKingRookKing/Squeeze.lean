@@ -1,6 +1,6 @@
 import ChessKingRookKing.Barrier
 import ChessKingRookKing.Room
-import ChessKingRookKing.KingReply
+import ChessKingRookKing.RookSafety
 import Chess.Outcome
 
 /-! A sufficient one-round progress rule for a quiet, non-stalemating KRK squeeze. -/
@@ -96,22 +96,11 @@ theorem inwardSlide_reducesRoom_afterEveryReply {p : Position} {wk src bk dst : 
     (p := q) rfl (fun _ _ => post.onlyBlack) noRights post.whiteRook kingOff
     (fun s h sd => post.empty s (fun e => whiteOff (e ▸ h)) sd (fun e => kingOff (e ▸ h)))
     noCapture reply
-  obtain ⟨black, rook, fileSide⟩ := barrier .file off.1.symm unblocked.1
+  obtain ⟨_, _, fileSide⟩ := barrier .file off.1.symm unblocked.1
   obtain ⟨_, _, rankSide⟩ := barrier .rank off.2.symm unblocked.2
   have inside : SameRoom dst bk m.to := ⟨fileSide, rankSide⟩
-  have transition := Position.loneKing_step
-    (pos := q) (king := bk) (fun _ _ => post.onlyBlack) noRights reply
-  refine ⟨?_, inside, room_lt_of_inwardSlide slide inside, transition.turn, transition.preservesEmptyCastling rights,
-    Position.play_preserves_localConsistency reply⟩
-  have kings : wk ≠ bk := by intro h; simpa [h, post.blackKing] using post.whiteKing
-  have wkSafe : wk ≠ m.to := by
-    intro target
-    exact Position.play_target_ne_king reply (target ▸ post.whiteKing)
-  refine ⟨?_, rook, black, ?_⟩
-  · simp [transition.board, Board.place, kings, wkSafe, post.whiteKing]
-  · intro s sw sd st
-    by_cases old : s = bk
-    · subst s; simp [transition.board, Board.place, st]
-    · simp [transition.board, Board.place, st, old, post.empty s sw sd old]
+  obtain ⟨start, kept⟩ := post.start_after_safe_reply rfl rights noCapture reply
+  exact ⟨kept, inside, room_lt_of_inwardSlide slide inside,
+    start.whiteTurn, start.noCastling, start.consistent⟩
 
 end Chess.KRK

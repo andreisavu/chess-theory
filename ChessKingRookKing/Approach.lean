@@ -1,6 +1,6 @@
 import ChessKingRookKing.ApproachGeometry
 import ChessKingRookKing.PlacementValidation
-import ChessKingRookKing.KingReply
+import ChessKingRookKing.RookSafety
 import ChessKingRookKing.Barrier
 import Chess.Outcome
 
@@ -15,16 +15,6 @@ private theorem Placement.whiteStep {b w r k d} (h : Placement b w r k) (dr : d 
   · simp [Board.place, dk.symm,kw,h.blackKing]
   · intro s sd sr sk
     by_cases sw : s = w <;> simp [Board.place, sd, sw, h.empty, sr, sk]; grind
-
-private theorem Placement.blackStep {b w r k t} (h : Placement b w r k) (tw : t ≠ w) (tr : t ≠ r) :
-    Placement ((b.place k none).place t (some ⟨.black,.king⟩)) w r t := by
-  have wk : w ≠ k := by rintro rfl; simpa [h.blackKing] using h.whiteKing
-  have rk : r ≠ k := by rintro rfl; simpa [h.blackKing] using h.whiteRook
-  refine ⟨?_, ?_, Board.place_same .., ?_⟩
-  · simp [Board.place, tw.symm,wk,h.whiteKing]
-  · simp [Board.place, tr.symm,rk,h.whiteRook]
-  · intro s sw sr st
-    by_cases sk : s = k <;> simp [Board.place, st, sk, h.empty, sr, sw]; grind
 
 /-- The next White-to-move checkpoint after Black plays to `target`. -/
 structure ApproachReply (next : Position) (d rook bk target : Square) : Prop where
@@ -108,13 +98,8 @@ theorem kingApproach_progress {p : Position} {w r k : Square}
     obtain ⟨_,_,rankSide⟩ := barrier .rank kr dr
     have inside : SameRoom r k m.to := ⟨fileSide,rankSide⟩
     have corner := criticalSquare_eq_of_sameRoom inside
-    have transition := Position.loneKing_step (pos := q) (king := k) (fun _ _ => post.onlyBlack) noRights reply
-    have kept : Placement next.board d r m.to := by
-      rw [transition.board]
-      apply post.blackStep
-      · intro e; exact Position.play_target_ne_king reply (e ▸ post.whiteKing)
-      · intro e; rw [e] at fileSide; rcases fileSide with h | h <;> omega
+    obtain ⟨start, kept⟩ := post.start_after_safe_reply rfl rights noCapture reply
     exact ⟨kept, kept.rook_defended guarded, inside, corner, corner ▸ endDist,
-      transition.turn, transition.preservesEmptyCastling rights, Position.play_preserves_localConsistency reply⟩
+      start.whiteTurn, start.noCastling, start.consistent⟩
 
 end Chess.KRK

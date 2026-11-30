@@ -8,3 +8,4 @@ import ChessKingRookKing.PlacementValidation
 import ChessKingRookKing.ApproachGeometry
 import ChessKingRookKing.Approach
 import ChessKingRookKing.Start
+import ChessKingRookKing.RookSafety

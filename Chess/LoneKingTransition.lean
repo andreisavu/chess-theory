@@ -20,4 +20,7 @@ structure LoneKingTransition (pos next : Position) (m : Move) (king : Square) : 
   /-- Empty rights remain empty. -/
   preservesEmptyCastling : pos.castling = {} → next.castling = {}
 
+  /-- A king move clears the en passant target. -/
+  noEnPassant : next.enPassant = none
+
 end Chess
