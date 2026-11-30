@@ -21,7 +21,7 @@ private theorem no_rook_capture {q : Position} {wk rook bk : Square}
   cases capture : q.play ⟨bk, rook, none⟩ with
   | error msg => rfl
   | ok next =>
-    obtain ⟨_, _, step, board, safe⟩ := Position.loneKing_step
+    obtain ⟨_, _, step, board, safe, _, _⟩ := Position.loneKing_step
       (king := bk) (fun _ _ h side => place.onlyBlack h (side.trans turn))
       (turn ▸ rights) capture
     rw [turn] at step board safe
@@ -123,19 +123,19 @@ theorem inwardSlide_reducesRoom_afterEveryReply {p : Position} {wk src bk dst : 
   obtain ⟨black, rook, fileSide⟩ := barrier .file off.1.symm unblocked.1
   obtain ⟨_, _, rankSide⟩ := barrier .rank off.2.symm unblocked.2
   have inside : SameRoom dst bk m.to := ⟨fileSide, rankSide⟩
-  obtain ⟨_, _, _, board, _, whiteTurn, keptRights⟩ := Position.loneKing_step_with_state
+  have transition := Position.loneKing_step
     (pos := q) (king := bk) (fun _ _ => post.onlyBlack) noRights reply
-  refine ⟨?_, inside, room_lt_of_inwardSlide slide inside, whiteTurn, keptRights rights,
+  refine ⟨?_, inside, room_lt_of_inwardSlide slide inside, transition.turn, transition.preservesEmptyCastling rights,
     Position.play_preserves_localConsistency reply⟩
   have kings : wk ≠ bk := by intro h; simpa [h, post.blackKing] using post.whiteKing
   have wkSafe : wk ≠ m.to := by
     intro target
     exact Position.play_target_ne_king reply (target ▸ post.whiteKing)
   refine ⟨?_, rook, black, ?_⟩
-  · simp [board, Board.place, kings, wkSafe, post.whiteKing]
+  · simp [transition.board, Board.place, kings, wkSafe, post.whiteKing]
   · intro s sw sd st
     by_cases old : s = bk
-    · subst s; simp [board, Board.place, st]
-    · simp [board, Board.place, st, old, post.empty s sw sd old]
+    · subst s; simp [transition.board, Board.place, st]
+    · simp [transition.board, Board.place, st, old, post.empty s sw sd old]
 
 end Chess.KRK

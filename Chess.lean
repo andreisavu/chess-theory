@@ -5,6 +5,7 @@ import Chess.Position
 import Chess.Attack
 import Chess.Validation
 import Chess.MoveCandidates
+import Chess.LoneKingTransition
 import Chess.Move
 import Chess.Outcome
 import Chess.Strategy

@@ -19,7 +19,7 @@ theorem rook_barrier {p q : Position} {m : Move} (line : RookLine) (king rook : 
     q.board m.to = some ⟨.black, .king⟩ ∧ q.board rook = some ⟨.white, .rook⟩ ∧
       ((line.coord king < line.coord rook ∧ line.coord m.to < line.coord rook) ∨
        (line.coord rook < line.coord king ∧ line.coord rook < line.coord m.to)) := by
-  obtain ⟨origin, promotion, step, board, safe⟩ :=
+  obtain ⟨origin, promotion, step, board, safe, _, _⟩ :=
     Position.loneKing_step (turn ▸ onlyKing) (turn ▸ rights) reply
   rw [turn] at board safe
   have survived : m.to ≠ rook := by

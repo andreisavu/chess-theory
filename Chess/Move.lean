@@ -1,5 +1,5 @@
 import Chess.Validation
-import Chess.MoveCandidates
+import Chess.LoneKingTransition
 
 /-! Orthodox legal transitions and their enumeration. -/
 namespace Chess
@@ -236,34 +236,19 @@ private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Squa
     · simp [playCore, source, side] at played; contradiction
 
 /-- A lone king's ordinary reply switches turns and preserves empty castling rights. -/
-theorem Position.loneKing_step_with_state {pos next : Position} {m : Move} {king : Square}
-    (onlyKing : ∀ s pc, pos.board s = some pc → pc.color = pos.turn →
-      s = king ∧ pc.kind = .king)
-    (rights : ∀ wing, pos.castling.has pos.turn wing = false)
-    (played : pos.play m = .ok next) :
-    m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacksOnEmptyBoard king m.to = true ∧
-    next.board = (pos.board.place king none).place m.to (some ⟨pos.turn, .king⟩) ∧
-    next.inCheck pos.turn = false ∧ next.turn = pos.turn.opponent ∧
-    (pos.castling = {} → next.castling = {}) := by
-  unfold Position.play checkedSuccessor at played
-  split at played <;> try contradiction
-  split at played <;> try contradiction
-  split at played <;> try contradiction
-  cases played
-  exact loneKing_core_step onlyKing rights (by assumption)
-
-/-- Without castling rights, a legal lone-king reply is a single king step, possibly a
-capture. Its resulting placement has the destination occupied and the moving king safe. -/
 theorem Position.loneKing_step {pos next : Position} {m : Move} {king : Square}
     (onlyKing : ∀ s pc, pos.board s = some pc → pc.color = pos.turn →
       s = king ∧ pc.kind = .king)
     (rights : ∀ wing, pos.castling.has pos.turn wing = false)
     (played : pos.play m = .ok next) :
-    m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacksOnEmptyBoard king m.to = true ∧
-    next.board = (pos.board.place king none).place m.to (some ⟨pos.turn, .king⟩) ∧
-    next.inCheck pos.turn = false := by
-  obtain ⟨src, promo, step, board, safe, _⟩ := loneKing_step_with_state onlyKing rights played
-  exact ⟨src, promo, step, board, safe⟩
+    LoneKingTransition pos next m king := by
+  unfold Position.play checkedSuccessor at played
+  split at played <;> try contradiction
+  split at played <;> try contradiction
+  split at played <;> try contradiction
+  cases played
+  obtain ⟨origin, promo, step, board, safe, turn, rightsKept⟩ := loneKing_core_step onlyKing rights (by assumption)
+  exact ⟨origin, promo, step, board, safe, turn, rightsKept⟩
 
 /-- A lone king cannot move if every ordinary king step would leave its side in
 check and both castling rights are absent. The hypothetical placement removes the old
