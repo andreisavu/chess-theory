@@ -34,13 +34,12 @@ private theorem Placement.inventory {b w r k} (h : Placement b w r k) (c : Color
     Option.filter, List.filter, show (Color.black == .white) = false by decide,
     show (Color.white == .black) = false by decide] using result
 
-/-- Neither king is in check when their files are at least two apart and Black
-is off both rook lines. The white king may occupy any square satisfying those gaps. -/
-theorem Placement.valid_off_lines {p : Position} {w r k} (h : Placement p.board w r k)
-    (far : 1 < fileGap w k) (file : r.file ≠ k.file) (rank : r.rank ≠ k.rank)
+/-- For exact KRK material and ordinary metadata, only the previous mover's
+king safety remains to be checked by the local validator. -/
+theorem Placement.valid_of_safe {p : Position} {w r k} (h : Placement p.board w r k)
     (rights : p.castling = {}) (ep : p.enPassant = none) (positive : 0 < p.fullmove)
-    (elapsed : p.halfmove ≤ 2 * (p.fullmove - 1) + (if p.turn == .black then 1 else 0)) :
-    p.LocallyConsistent := by
+    (elapsed : p.halfmove ≤ 2 * (p.fullmove - 1) + (if p.turn == .black then 1 else 0))
+    (safe : p.inCheck p.turn.opponent = false) : p.LocallyConsistent := by
   have occupants (s : Square) := h.empty s
   apply Position.locallyConsistent_of_pawnless rights ep positive elapsed
   · intro c
@@ -52,19 +51,30 @@ theorem Placement.valid_off_lines {p : Position} {w r k} (h : Placement p.board 
   · intro s
     by_cases sw : s = w <;> by_cases sr : s = r <;> by_cases sk : s = k <;>
       simp_all [h.whiteKing, h.whiteRook, h.blackKing]
-  · have gaps : fileGap r k ≠ 0 ∧ rankGap r k ≠ 0 := by
+  · exact safe
+
+/-- Neither king is in check when their files are at least two apart and Black
+is off both rook lines. The white king may occupy any square satisfying those gaps. -/
+theorem Placement.valid_off_lines {p : Position} {w r k} (h : Placement p.board w r k)
+    (far : 1 < fileGap w k) (file : r.file ≠ k.file) (rank : r.rank ≠ k.rank)
+    (rights : p.castling = {}) (ep : p.enPassant = none) (positive : 0 < p.fullmove)
+    (elapsed : p.halfmove ≤ 2 * (p.fullmove - 1) + (if p.turn == .black then 1 else 0)) :
+    p.LocallyConsistent := by
+  have occupants (s : Square) := h.empty s
+  apply h.valid_of_safe rights ep positive elapsed
+  have gaps : fileGap r k ≠ 0 ∧ rankGap r k ≠ 0 := by
       unfold fileGap rankGap; constructor <;> omega
-    have rev : 1 < fileGap k w := by unfold fileGap at *; omega
-    have wk : w ≠ k := by rintro rfl; simp [fileGap] at far
-    have wr : w ≠ r := by rintro rfl; simpa [h.whiteKing] using h.whiteRook
-    have rk : r ≠ k := fun e => file (congrArg Square.file e)
-    cases turn : p.turn <;>
-      apply List.any_eq_false.mpr <;> intro king _ <;>
-      by_cases kw : king = w <;> by_cases kk : king = k <;> by_cases kr : king = r <;>
-      simp_all [h.whiteKing, h.whiteRook, h.blackKing, Board.attacked, Color.opponent] <;>
-      intro s _ <;>
-      change ((_ && p.board.attacksFrom s _) = false) <;>
-      by_cases sw : s = w <;> by_cases sr : s = r <;> by_cases sk : s = k <;>
-      simp_all [Board.attacksFrom, h.whiteKing, h.whiteRook, h.blackKing, Piece.attacksOnEmptyBoard] <;> omega
+  have rev : 1 < fileGap k w := by unfold fileGap at *; omega
+  have wk : w ≠ k := by rintro rfl; simp [fileGap] at far
+  have wr : w ≠ r := by rintro rfl; simpa [h.whiteKing] using h.whiteRook
+  have rk : r ≠ k := fun e => file (congrArg Square.file e)
+  cases turn : p.turn <;>
+    apply List.any_eq_false.mpr <;> intro king _ <;>
+    by_cases kw : king = w <;> by_cases kk : king = k <;> by_cases kr : king = r <;>
+    simp_all [h.whiteKing, h.whiteRook, h.blackKing, Board.attacked, Color.opponent] <;>
+    intro s _ <;>
+    change ((_ && p.board.attacksFrom s _) = false) <;>
+    by_cases sw : s = w <;> by_cases sr : s = r <;> by_cases sk : s = k <;>
+    simp_all [Board.attacksFrom, h.whiteKing, h.whiteRook, h.blackKing, Piece.attacksOnEmptyBoard] <;> omega
 
 end Chess.KRK

@@ -2,3 +2,4 @@ import ChessKingRookKingTests.Barrier
 import ChessKingRookKingTests.Squeeze
 import ChessKingRookKingTests.Edge
 import ChessKingRookKingTests.Approach
+import ChessKingRookKingTests.Start
