@@ -1,4 +1,4 @@
-import ChessTactics.Pins
+import Chess.Attack
 
 /-! Observable tactical patterns, without a search for profitable continuations. -/
 namespace Chess
@@ -41,11 +41,5 @@ def Board.skewers (board : Board) (source : Square) (value : PieceKind → Int) 
           farther.color == piece.color.opponent && farther.kind != .king &&
           (nearer.kind == .king || value nearer.kind > value farther.kind))
         return ⟨source, front, rear, direction⟩
-
-/-- Stationary sliders that give a newly opened check after a legal move. -/
-def Position.discoveredCheckers (pos : Position) (move : Move) : Except String (List Square) := do
-  let attacks ← pos.discoveredAttacks move
-  return attacks.filterMap fun (source, target) =>
-    if pos.board target == some ⟨pos.turn.opponent, .king⟩ then some source else none
 
 end Chess

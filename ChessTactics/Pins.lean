@@ -27,19 +27,4 @@ def Board.absolutePins (board : Board) (color : Color) : List AbsolutePin :=
       guard (slider.color == color.opponent && slider.kind.isSlider && slider.attacks pinner king)
       return ⟨king, pinned, pinner, direction⟩
 
-/-- Newly exposed attacks from stationary friendly sliders after a legal move.
-Each pair gives the slider and target. Targets may be empty or occupied. -/
-def Position.discoveredAttacks (pos : Position) (move : Move) :
-    Except String (List (Square × Square)) := do
-  let next ← pos.play move
-  return Square.all.flatMap fun source =>
-    match pos.board source with
-    | some p =>
-      if p.color == pos.turn && p.kind.isSlider && source != move.source &&
-          next.board source == some p then
-        (next.board.attackedSquares source).filterMap fun target =>
-          if pos.board.attacksFrom source target then none else some (source, target)
-      else []
-    | none => []
-
 end Chess
