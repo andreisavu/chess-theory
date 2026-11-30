@@ -6,7 +6,8 @@ import ChessKingRookKing.StartGeometry
 
 namespace Chess.KRK
 
-private theorem kingRule_guards {w r k rule m q} (classified : kingRule? w r k m q = some rule) :
+/-- Every classified king move passes the safety, small-room and playability tests. -/
+theorem kingRule_guards {w r k rule m q} (classified : kingRule? w r k m q = some rule) :
     m.source = w ∧ ¬rookExposed .black m.to r k ∧ smallRoomKingStep w m.to r k = true ∧
       q.status = .playable := by
   have guards : (m.source == w && !decide (rookExposed .black m.to r k) &&

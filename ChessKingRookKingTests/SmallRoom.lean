@@ -44,4 +44,15 @@ example : KRK.room (square "d2") (square "a1") = 4 ∧
   unfold KRK.SameRoom KRK.SameSide
   decide
 
+/-- info: 'Chess.KRK.selectKingManeuver_corner_placement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.selectKingManeuver_corner_placement
+
+-- e4 is close enough when Black has just left h8. When Black starts on h7
+-- it is one step closer to the rook, ruling out that same White king square.
+example : square "e4" ∈ KRK.cornerKingSquares false ∧
+    square "e4" ∉ KRK.cornerKingSquares true ∧
+    ¬KRK.rookExposed .black (square "e4") (square "g6") (square "h8") ∧
+    KRK.rookExposed .black (square "e4") (square "g6") (square "h7") := by decide
+
 end Chess.Tests
