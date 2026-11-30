@@ -1,4 +1,5 @@
 import ChessKingRookKing.RookManeuver
+import ChessKingRookKing.ExposureReply
 
 namespace Chess.KRK
 
@@ -15,16 +16,6 @@ theorem selectSafe_noHome {p q : Position} {w r k m} (h : Placement p.board w r 
   have yf := k.file.isLt
   have xr := n.to.rank.isLt
   have yr := k.rank.isLt
-  omega
-
-private theorem distance_after_step {k t d : Square}
-    (step : (Piece.mk .black .king).attacksOnEmptyBoard k t = true) :
-    k.kingDistance d ≤ t.kingDistance d + 1 := by
-  simp only [Piece.attacksOnEmptyBoard, Bool.and_eq_true, decide_eq_true_eq] at step
-  obtain ⟨⟨dx,dy⟩,_⟩ := step
-  have fx : fileGap k d ≤ fileGap t d + 1 := by unfold fileGap at *; omega
-  have ry : rankGap k d ≤ rankGap t d + 1 := by unfold rankGap at *; omega
-  unfold Square.kingDistance
   omega
 
 /-- An edge escape leaves a stronger checkpoint than mere rook survival.
@@ -62,7 +53,7 @@ theorem selectSafe_after_reply {p q : Position} {w r k m} (h : Placement p.board
   · exact .inl guarded.2
   · have move := Position.loneKing_step (fun _ _ occ side => post.onlyBlack occ (side.trans black))
       (fun wing => by cases wing <;> simp [black,noRights,CastlingRights.has]) accepted
-    have bound := distance_after_step (d := m.to) (black ▸ move.step)
+    have bound := kingDistance_le_after_step (d := m.to) (black ▸ move.step)
     exact .inr (by omega)
 
 end Chess.KRK

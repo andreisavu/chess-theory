@@ -1,3 +1,4 @@
+import ChessKingRookKing.ExposureReply
 import ChessKingRookKing.SelectSqueeze
 import ChessKingRookKing.Squeeze
 
@@ -21,6 +22,37 @@ private theorem divided_clear {p : Position} {w r k : Square} (h : Placement p.b
   cases line <;> simp only [RookLine.coord, RookLine.along] at aligned onLine between <;>
     rcases divides with (⟨_,_⟩ | ⟨_,_⟩) | ⟨_,_⟩ | ⟨_,_⟩ <;> rcases between with ⟨_,_⟩ | ⟨_,_⟩ <;> omega
 
+private theorem side_after_dividing_reply {p next : Position} {w r k : Square} {m : Move}
+    (h : Placement p.board w r k) (turn : p.turn = .black) (rights : p.castling = {})
+    (divides : rookDivides w r k = true) (safe : ¬rookExposed .black w r k)
+    (reply : p.play m = .ok next) (line : RookLine) (off : line.coord k ≠ line.coord r) :
+    SameSide (line.coord r) (line.coord k) (line.coord m.to) := by
+  have blackRights (wing : CastlingSide) : p.castling.has .black wing = false := by
+    cases wing <;> simp [rights, CastlingRights.has]
+  have separated : w ≠ r := by rintro rfl; simpa [h.whiteRook] using h.whiteKing
+  have noCapture := h.no_rook_capture turn blackRights (rookSafe_of_not_exposed separated safe)
+  exact (rook_barrier_of_clear_approaches line k r turn (fun _ _ => h.onlyBlack) blackRights
+    h.whiteRook off (fun _ step aligned _ inside => divided_clear h divides line off step aligned inside)
+    noCapture reply).2.2
+
+/-- A rook separating the kings still separates them after any legal reply,
+even when Black starts in check along the other rook line. -/
+theorem Placement.divides_after_reply {p next : Position} {w r k : Square} {m : Move}
+    (h : Placement p.board w r k) (turn : p.turn = .black) (rights : p.castling = {})
+    (divides : rookDivides w r k = true) (safe : ¬rookExposed .black w r k)
+    (reply : p.play m = .ok next) : rookDivides w r m.to = true := by
+  have side := side_after_dividing_reply h turn rights divides safe reply
+  simp [rookDivides] at divides ⊢
+  rcases divides with file | rank
+  · have kept := side .file (show k.file ≠ r.file by omega)
+    change SameSide r.file k.file m.to.file at kept
+    unfold SameSide at kept
+    exact Or.inl (by omega)
+  · have kept := side .rank (show k.rank ≠ r.rank by omega)
+    change SameSide r.rank k.rank m.to.rank at kept
+    unfold SameSide at kept
+    exact Or.inr (by omega)
+
 /-- Once a non-exposed rook divides the kings, every legal Black reply stays
 inside the same open rectangle, even when the white king blocks the opposite ray. -/
 theorem Placement.sameRoom_after_dividing_reply {p next : Position} {w r k : Square} {m : Move}
@@ -28,14 +60,7 @@ theorem Placement.sameRoom_after_dividing_reply {p next : Position} {w r k : Squ
     (divides : rookDivides w r k = true) (safe : ¬ rookExposed .black w r k)
     (file : k.file ≠ r.file) (rank : k.rank ≠ r.rank) (reply : p.play m = .ok next) :
     SameRoom r k m.to := by
-  have blackRights (wing : CastlingSide) : p.castling.has .black wing = false := by
-    cases wing <;> simp [rights, CastlingRights.has]
-  have separated : w ≠ r := by rintro rfl; simpa [h.whiteRook] using h.whiteKing
-  have noCapture := h.no_rook_capture turn blackRights (rookSafe_of_not_exposed separated safe)
-  have side (line : RookLine) (off : line.coord k ≠ line.coord r) :=
-    (rook_barrier_of_clear_approaches line k r turn (fun _ _ => h.onlyBlack) blackRights
-      h.whiteRook off (fun _ step aligned _ inside => divided_clear h divides line off step aligned inside)
-      noCapture reply).2.2
+  have side := side_after_dividing_reply h turn rights divides safe reply
   exact ⟨side .file file, side .rank rank⟩
 
 /-- Every squeeze picked by the executable selector reaches a playable Black
@@ -57,6 +82,22 @@ theorem selectSqueeze_progress {p q : Position} {w src k : Square} {m : Move}
   obtain ⟨start, kept⟩ := post.start_after_nonExposed_reply black noRights safe accepted
   have decrease : room m.to reply.to < room src k := by rw [room_eq_of_sameRoom inside]; exact smaller
   exact ⟨kept, inside, decrease, start.whiteTurn, start.noCastling, start.consistent⟩
+
+/-- After a squeeze and any legal reply the rook still separates the kings,
+and White has time to protect it on the next turn. -/
+theorem selectSqueeze_divides_nonExposed {p q : Position} {w src k : Square} {m : Move}
+    (place : Placement p.board w src k) (turn : p.turn = .white) (rights : p.castling = {})
+    (found : selectSqueeze? p = some (m,q)) :
+    ∀ reply next, q.play reply = .ok next →
+      rookDivides w m.to reply.to = true ∧ ¬rookExposed .white w m.to reply.to := by
+  obtain ⟨played,cond,_⟩ := selectSqueeze_optimal place turn found
+  simp only [squeezeCondition, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true',
+    decide_eq_false_iff_not, decide_eq_true_eq] at cond
+  obtain ⟨⟨⟨⟨origin,_⟩,divides⟩,safe⟩,_⟩ := cond
+  obtain ⟨post,black,noRights⟩ := place.after_whiteRook turn rights origin played
+  intro reply next accepted
+  exact ⟨post.divides_after_reply black noRights divides safe accepted,
+    post.nonExposed_after_reply black noRights safe accepted⟩
 
 /-- With the two mating branches exhausted, one round of the composite
 strategy reaches a smaller-room checkpoint on every branch. -/

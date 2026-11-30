@@ -27,3 +27,4 @@ import ChessKingRookKing.Coverage
 import ChessKingRookKing.StrategyStep
 import ChessKingRookKing.KingManeuverReply
 import ChessKingRookKing.SafeEscape
+import ChessKingRookKing.ExposureReply

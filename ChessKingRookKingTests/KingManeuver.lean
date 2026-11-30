@@ -19,6 +19,23 @@ namespace Chess.Tests
 #guard_msgs in
 #print axioms Chess.KRK.selectKingManeuver_approachProgress
 
+/-- info: 'Chess.KRK.selectKingManeuver_replyGeometry' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.selectKingManeuver_replyGeometry
+
+/-- info: 'Chess.KRK.selectKingManeuver_approachProgress_of_offLines' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.selectKingManeuver_approachProgress_of_offLines
+
+-- In the L formation Kc5 screens the rook's file, but Ke5 cannot reach
+-- that file in one step. All replies stay on the same side of both walls.
+#guard (FEN.parse "8/8/8/2K1k3/2R5/8/8/8 b - - 0 1").toOption.any fun p =>
+  let w := square "c5"
+  let r := square "c4"
+  let k := square "e5"
+  KRK.lPattern w r k && !KRK.rookDivides w r k && p.hasLegalMove &&
+    p.legalMoves.all fun (reply,_) => (KRK.criticalSquare r reply.to == KRK.criticalSquare r k && KRK.room r reply.to == KRK.room r k)
+
 -- All four rules have candidates. Kb4 approaches diagonally.
 #guard (FEN.parse "8/8/5k2/8/2R5/K7/8/8 w - - 0 1").toOption.any fun p =>
   let rules := p.legalMoves.filterMap fun (m,q) =>

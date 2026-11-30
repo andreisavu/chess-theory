@@ -44,4 +44,20 @@ namespace Chess.Tests
     q.legalMoves.all fun (n,next) => KRK.room m.to n.to == 8 &&
       next.board m.to == some ⟨.white,.rook⟩ && next.board n.to == some ⟨.black,.king⟩
 
+/-- info: 'Chess.KRK.selectSqueeze_divides_nonExposed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.selectSqueeze_divides_nonExposed
+
+-- Black steps out of check and attacks Rd4. White gets the turn in time
+-- to defend it; giving Black a second turn would reverse the exposure test.
+#guard (FEN.parse "8/8/8/8/1K1R1k2/8/8/8 b - - 0 1").toOption.any fun p =>
+  let w := square "b4"
+  let r := square "d4"
+  let k := square "f4"
+  let t := square "e5"
+  p.inCheck .black && !decide (KRK.rookExposed .black w r k) &&
+    (p.play ⟨k,t,none⟩).toOption.any fun next =>
+      next.turn == .white && KRK.rookDivides w r t && !decide (KRK.rookExposed .white w r t) &&
+        decide (KRK.rookExposed .black w r t)
+
 end Chess.Tests
