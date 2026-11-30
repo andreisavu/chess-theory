@@ -9,3 +9,4 @@ import ChessTheoryTests.GameForced
 import ChessTheoryTests.Attack
 import ChessTheoryTests.Check
 import ChessTheoryTests.Lines
+import ChessTheoryTests.Pins

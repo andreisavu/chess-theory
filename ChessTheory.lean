@@ -16,3 +16,4 @@ import ChessTheory.GameSAN
 import ChessTheory.PGN
 import ChessTheory.Check
 import ChessTheory.Lines
+import ChessTheory.Pins
