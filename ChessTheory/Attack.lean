@@ -63,4 +63,17 @@ def Position.inCheck (pos : Position) (color : Color) : Bool :=
   Square.all.any fun s =>
     pos.board s == some ⟨color, .king⟩ && pos.board.attacked color.opponent s
 
+/-- A board-aware attack on the occupied king square witnesses check. -/
+theorem Position.inCheck_of_attacksFrom {p : Position} {side : Color} {king attacker : Square} {kind : PieceKind}
+    (atKing : p.board king = some ⟨side, .king⟩)
+    (atAttacker : p.board attacker = some ⟨side.opponent, kind⟩)
+    (attack : p.board.attacksFrom attacker king = true) : p.inCheck side = true := by
+  apply List.any_eq_true.mpr
+  refine ⟨king, Square.mem_all _, ?_⟩
+  suffices h : p.board.attacked side.opponent king = true by simpa [atKing]
+  apply List.any_eq_true.mpr
+  refine ⟨attacker, Square.mem_all _, ?_⟩
+  change ((p.board attacker).any (·.color == side.opponent) && p.board.attacksFrom attacker king) = true
+  simp [atAttacker, attack]
+
 end ChessTheory

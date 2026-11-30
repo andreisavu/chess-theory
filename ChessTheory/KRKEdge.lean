@@ -1,4 +1,5 @@
 import ChessTheory.Strategy
+import ChessTheory.RookLine
 
 /-! The eighth-rank KRK mating net, with the attacking king in direct opposition. -/
 namespace ChessTheory.KRK
@@ -11,40 +12,15 @@ def edgeBoard (kingFile : Fin 8)
   else if s = ⟨kingFile, 5⟩ then some ⟨.white, .king⟩
   else if s = rook then some ⟨.white, .rook⟩ else none
 
-private theorem checkedBy {p : Position} {king attacker : Square} {kind : PieceKind}
-    (atKing : p.board king = some ⟨.black, .king⟩)
-    (atAttacker : p.board attacker = some ⟨.white, kind⟩)
-    (attack : p.board.attacksFrom attacker king = true) : p.inCheck .black = true := by
-  apply List.any_eq_true.mpr
-  refine ⟨king, Square.mem_all _, ?_⟩
-  suffices h : p.board.attacked .white king = true by simpa [atKing, Color.opponent]
-  apply List.any_eq_true.mpr
-  refine ⟨attacker, Square.mem_all _, ?_⟩
-  change ((p.board attacker).any (·.color == .white) && p.board.attacksFrom attacker king) = true
-  simp [atAttacker, attack]
-
--- This finite board-geometry fact concerns only the strict interior of one rank segment.
-private theorem rankInterior (a b : Fin 8) :
-    (Square.between ⟨a, 7⟩ ⟨b, 7⟩).all
-      (fun s => s.rank == 7 && s.file != a && s.file != b) = true := by
-  decide +revert
-
 private theorem rookRay (a b : Fin 8) (diff : a ≠ b) (board : Board)
     (rook : board ⟨a, 7⟩ = some ⟨.white, .rook⟩)
     (empty : ∀ f, f ≠ a → f ≠ b → board ⟨f, 7⟩ = none) :
     board.attacksFrom ⟨a, 7⟩ ⟨b, 7⟩ = true := by
-  have clear : board.lineClear ⟨a, 7⟩ ⟨b, 7⟩ = true := by
-    simp only [Board.lineClear, Bool.not_eq_true']
-    apply List.any_eq_false.mpr
-    intro s hs
-    have h := List.all_eq_true.mp (rankInterior a b) s hs
-    obtain ⟨f, r⟩ := s
-    simp at h
-    obtain ⟨⟨rfl, ha⟩, hb⟩ := h
-    simp [empty f ha hb]
-  have ne : a.val ≠ b.val := fun h => diff (Fin.ext h)
-  simp [Board.attacksFrom, rook, Piece.attacks, fileGap, rankGap, clear]
-  omega
+  apply board.rook_attacks_on_line .white .rank ⟨a, 7⟩ ⟨b, 7⟩ (by simp [diff]) rfl rook
+  rintro ⟨f, r⟩ h ha hb
+  change r = 7 at h
+  subst r
+  exact empty f (by simpa using ha) (by simpa using hb)
 
 private theorem separateFiles {k r : Fin 8} (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩) :
     k ≠ r := by intro h; subst r; simp [fileGap] at far
@@ -63,7 +39,7 @@ theorem edge_checkmate (p : Position) (k r : Fin 8)
   have bk : p.board ⟨k, 7⟩ = some ⟨.black, .king⟩ := by simp [board, edgeNet, edgeBoard]
   have rook : p.board ⟨r, 7⟩ = some ⟨.white, .rook⟩ := by simp [board, edgeNet, edgeBoard, Ne.symm kr]
   have check : p.inCheck .black = true := by
-    apply checkedBy bk rook
+    apply Position.inCheck_of_attacksFrom bk rook
     apply rookRay r k kr.symm _ rook
     intro f fr fk
     simp [board, edgeNet, edgeBoard, fr, fk]
@@ -93,13 +69,13 @@ theorem edge_checkmate (p : Position) (k r : Fin 8)
     rcases edgeOrIn with h | h <;> subst y
     · have rookAt : after ⟨r, 7⟩ = some ⟨.white, .rook⟩ := by
         simp [after, Board.place, skipRook.symm, kr.symm, rook]
-      apply checkedBy kingAt rookAt
+      apply Position.inCheck_of_attacksFrom kingAt rookAt
       apply rookRay r f skipRook.symm _ rookAt
       intro t tr tf
       simp [after, Board.place, board, edgeNet, edgeBoard, tf, tr]
     · have wk : after ⟨k, 5⟩ = some ⟨.white, .king⟩ := by
         simp [after, Board.place, board, edgeNet, edgeBoard]
-      apply checkedBy kingAt wk
+      apply Position.inCheck_of_attacksFrom kingAt wk
       change after.attacksFrom ⟨k, 5⟩ ⟨f, 6⟩ = true
       simp [Board.attacksFrom, wk, Piece.attacks, PieceKind.isSlider, fileGap, rankGap]
       exact ⟨⟨decide_eq_true dx, rfl⟩, fun _ _ _ => Nat.noConfusion⟩)

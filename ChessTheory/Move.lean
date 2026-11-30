@@ -188,6 +188,65 @@ theorem Position.mem_legalMoves_iff {pos next : Position} {m : Move} :
     · intro h
       exact ⟨m, candidate_mem m, by simp [accepted, h]⟩
 
+private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Square}
+    (onlyKing : ∀ s pc, pos.board s = some pc → pc.color = pos.turn →
+      s = king ∧ pc.kind = .king)
+    (rights : ∀ wing, pos.castling.has pos.turn wing = false)
+    (played : playCore pos m = .ok next) :
+    m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacks king m.to = true ∧
+    next.board = (pos.board.place king none).place m.to (some ⟨pos.turn, .king⟩) ∧
+    next.inCheck pos.turn = false := by
+  cases source : pos.board m.source with
+  | none => simp [playCore, source] at played
+  | some pc =>
+    by_cases side : pc.color = pos.turn
+    · obtain ⟨origin, kind⟩ := onlyKing _ _ source side
+      have piece : pc = ⟨pos.turn, .king⟩ := by cases pc; simp_all
+      subst pc
+      subst king
+      have noCastle : castle pos m = .error "castling unavailable or obstructed" := by
+        simp [castle, rights]
+        rfl
+      cases target : (pos.board m.to).any (fun q => q.color == pos.turn || q.kind == .king)
+      · cases promotion : m.promotion with
+        | some k => simp [playCore, source, target, promotion] at played; contradiction
+        | none =>
+          by_cases castling : fileGap m.source m.to = 2
+          · simp [playCore, source, target, promotion, castling, noCastle] at played
+            contradiction
+          · cases step : (Piece.mk pos.turn .king).attacks m.source m.to
+            · simp [playCore, source, target, promotion, castling, step] at played
+              contradiction
+            · refine ⟨rfl, rfl, rfl, ?_⟩
+              simp [playCore, source, target, promotion, castling, step, PieceKind.isSlider,
+                bind, Except.bind, pure, Except.pure] at played
+              let board := (pos.board.place m.source none).place m.to (some ⟨pos.turn, .king⟩)
+              change (if ({pos with board} : Position).inCheck pos.turn then Except.error _
+                else Except.ok _) = Except.ok next at played
+              cases safe : ({pos with board} : Position).inCheck pos.turn <;> rw [safe] at played
+              · rw [← Except.ok.inj played]
+                exact ⟨rfl, safe⟩
+              · contradiction
+      · simp [playCore, source, target] at played; contradiction
+    · simp [playCore, source, side] at played; contradiction
+
+/-- Without castling rights, a legal lone-king reply is a single king step, possibly a
+capture. Its resulting placement has the destination occupied and the moving king safe. -/
+theorem Position.loneKing_step {pos next : Position} {m : Move} {king : Square}
+    (onlyKing : ∀ s pc, pos.board s = some pc → pc.color = pos.turn →
+      s = king ∧ pc.kind = .king)
+    (rights : ∀ wing, pos.castling.has pos.turn wing = false)
+    (played : pos.play m = .ok next) :
+    m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacks king m.to = true ∧
+    next.board = (pos.board.place king none).place m.to (some ⟨pos.turn, .king⟩) ∧
+    next.inCheck pos.turn = false := by
+  unfold Position.play checkedSuccessor at played
+  split at played <;> try contradiction
+  split at played <;> try contradiction
+  split at played <;> try contradiction
+  cases played
+  exact loneKing_core_step onlyKing rights (by assumption)
+
 /-- A lone king cannot move if every ordinary king step would leave its side in
 check and both castling rights are absent. The hypothetical placement removes the old
 king and overwrites the destination, accounting for discovered rays and captures. -/
@@ -203,35 +262,12 @@ theorem Position.loneKing_hasLegalMove_false (pos : Position) (king : Square)
   · rfl
   · apply List.any_eq_false.mpr
     intro m _
-    suffices rejected : ∃ msg, playCore pos m = .error msg by
-      obtain ⟨msg, h⟩ := rejected
-      simp [accepted, checkedSuccessor, h]
-    cases source : pos.board m.source with
-    | none => exact ⟨_, by simp [playCore, source]; rfl⟩
-    | some pc =>
-      by_cases side : pc.color = pos.turn
-      · obtain ⟨origin, kind⟩ := onlyKing _ _ source side
-        have piece : pc = ⟨pos.turn, .king⟩ := by cases pc; simp_all
-        subst pc
-        subst king
-        have noCastle : castle pos m = .error "castling unavailable or obstructed" := by
-          simp [castle, rights]
-          rfl
-        cases target : (pos.board m.to).any (fun q => q.color == pos.turn || q.kind == .king)
-        · cases promotion : m.promotion with
-          | some k => exact ⟨_, by simp [playCore, source, target, promotion]; rfl⟩
-          | none =>
-            by_cases castling : fileGap m.source m.to = 2
-            · exact ⟨_, by simp [playCore, source, target, promotion, castling, noCastle]; rfl⟩
-            · cases step : (Piece.mk pos.turn .king).attacks m.source m.to
-              · exact ⟨_, by simp [playCore, source, target, promotion, castling, step]; rfl⟩
-              · have check := covered m.to step
-                unfold Position.inCheck at check
-                refine ⟨"move leaves the king in check", ?_⟩
-                simp [playCore, source, target, promotion, castling, step, PieceKind.isSlider,
-                  bind, Except.bind, pure, Except.pure, Position.inCheck, check]
-                rfl
-        · exact ⟨_, by simp [playCore, source, target]; rfl⟩
-      · exact ⟨_, by simp [playCore, source, side]; rfl⟩
+    cases h : playCore pos m with
+    | error msg => simp [accepted, checkedSuccessor, h]
+    | ok next =>
+      obtain ⟨_, _, step, board, safe⟩ := loneKing_core_step onlyKing rights h
+      have check := covered m.to step
+      simp only [Position.inCheck, board] at safe check
+      exact absurd check (by simp [safe])
 
 end ChessTheory
