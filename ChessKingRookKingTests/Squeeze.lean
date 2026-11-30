@@ -44,7 +44,7 @@ example {m : Move} {next : Position}
     (by decide) (by decide) (by decide)
   have squeeze := KRK.inwardSlide_reducesRoom_afterEveryReply (dst := c5) placed rfl rfl (by decide) (by decide)
     (by decide) (Or.inl (by decide)) ⟨f7, ⟨5, 7⟩, none⟩ (by decide)
-  have reply := squeeze.2.2 m next played
+  have reply := squeeze.afterReply played
   exact ⟨reply.whiteTurn, reply.noCastling, reply.consistent, reply.placement,
     KRK.room_eq_of_sameRoom reply.sameRoom, reply.smaller⟩
 
@@ -63,7 +63,7 @@ example {m : Move} {next : Position}
     (by decide) (by decide) (by decide)
   have squeeze := KRK.inwardSlide_reducesRoom_afterEveryReply (dst := ⟨3, 5⟩) placed rfl rfl (by decide) (by decide)
     (by decide) (Or.inr (by decide)) ⟨c5, ⟨1, 3⟩, none⟩ (by decide)
-  have reply := squeeze.2.2 m next played
+  have reply := squeeze.afterReply played
   exact ⟨reply.placement.rook_defended (by decide), KRK.room_eq_of_sameRoom reply.sameRoom⟩
 
 #guard ¬ KRK.InwardSlide c5 c3 f7
@@ -98,7 +98,7 @@ example :
     (by decide) (by decide) (by decide)
   have squeeze := KRK.inwardSlide_reducesRoom_afterEveryReply (dst := c5) placed rfl rfl (by decide) (by decide)
     (by decide) (Or.inl (by decide)) ⟨⟨4, 6⟩, ⟨3, 5⟩, none⟩ (by decide)
-  exact ⟨squeeze.1, by decide⟩
+  exact ⟨squeeze.played, by decide⟩
 
 example (dst : Square) : ¬ KRK.InwardSlide c5 dst ⟨3, 5⟩ := by
   rintro (⟨_, _, lo | hi⟩ | ⟨_, _, lo | hi⟩) <;> simp [c5] at * <;> omega

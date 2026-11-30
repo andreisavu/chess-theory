@@ -51,13 +51,15 @@ structure SqueezeReply (next : Position) (wk src dst bk target : Square) : Prop 
   /-- The checkpoint passes the local position validator. -/
   consistent : next.LocallyConsistent
 
-/-- Slide either boundary strictly inward. White's king must leave both new rook lines
-clear, and the rook must be outside Black's reach or protected by White's king.
-A single legal flight on the candidate board witnesses playability. After every legal
-reply both kings and the rook remain, and Black's room has strictly decreased.
-Black can end its reply attacking a previously distant rook. A subsequent squeeze
-therefore requires a fresh safety check. Applying the published Squeeze strategy
-also requires its separate conditions on rook exposure and separation of the kings. -/
+/-- Legal slide and progress through one defender reply. -/
+structure InwardSlideProgress (p q : Position) (wk src dst bk : Square) : Prop where
+  /-- White reaches the candidate position. -/
+  played : p.play ⟨src, dst, none⟩ = .ok q
+  /-- Black has a legal reply. -/
+  playable : q.status = .playable
+  /-- Every legal reply preserves the placement and reduces the room. -/
+  afterReply : ∀ {m next}, q.play m = .ok next → SqueezeReply next wk src dst bk m.to
+
 theorem inwardSlide_reducesRoom_afterEveryReply {p : Position} {wk src bk dst : Square}
     (place : Placement p.board wk src bk) (turn : p.turn = .white)
     (rights : p.castling = {}) (valid : p.LocallyConsistent)
@@ -67,8 +69,7 @@ theorem inwardSlide_reducesRoom_afterEveryReply {p : Position} {wk src bk dst : 
       (Piece.mk .white .king).attacksOnEmptyBoard wk dst = true)
     (escape : Move) (flight : ((candidateAfterQuietWhiteRookSlide p src dst).play escape).isOk = true) :
     let q := candidateAfterQuietWhiteRookSlide p src dst
-    p.play ⟨src, dst, none⟩ = .ok q ∧ q.status = .playable ∧
-      ∀ m next, q.play m = .ok next → SqueezeReply next wk src dst bk m.to := by
+    InwardSlideProgress p q wk src dst bk := by
   intro q
   have off : dst.file ≠ bk.file ∧ dst.rank ≠ bk.rank := by
     rcases slide with ⟨_, h, lo | hi⟩ | ⟨_, h, lo | hi⟩ <;> constructor <;> omega
