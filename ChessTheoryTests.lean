@@ -7,3 +7,4 @@ import ChessTheoryTests.Forced
 import ChessTheoryTests.History
 import ChessTheoryTests.GameForced
 import ChessTheoryTests.Attack
+import ChessTheoryTests.Check
