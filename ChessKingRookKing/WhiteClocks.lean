@@ -1,4 +1,4 @@
-import ChessKingRookKing.Start
+import ChessKingRookKing.RookSafety
 import Chess.Move
 
 namespace Chess.KRK
@@ -6,7 +6,9 @@ namespace Chess.KRK
 private theorem whiteCore {p q : Position} {w r k m} (h : Placement p.board w r k)
     (turn : p.turn = .white) (rights : p.castling = {}) (core : p.moveCore m = .ok q)
     (half full : Nat) :
-    q.turn = .black ∧ q.enPassant = none ∧
+    (m.source = w ∨ m.source = r) ∧ p.board m.to = none ∧
+    q.turn = .black ∧ q.enPassant = none ∧ q.castling = {} ∧
+    q.board = (p.board.place m.source none).place m.to (p.board m.source) ∧
     ({p with halfmove := half, fullmove := full} : Position).moveCore m =
       .ok {q with halfmove := half + 1, fullmove := full} := by
   have src : m.source = w ∨ m.source = r := by
@@ -42,7 +44,8 @@ private theorem whiteCore {p q : Position} {w r k m} (h : Placement p.board w r 
       p'.castlingAfter m ⟨.white,kind⟩ = p.castlingAfter m ⟨.white,kind⟩ := rfl
   have coreFor (kind : PieceKind) (allowed : kind = .king ∨ kind = .rook)
       (occ : p.board m.source = some ⟨.white,kind⟩) :
-      q.turn = .black ∧ q.enPassant = none ∧ p'.moveCore m =
+      q.turn = .black ∧ q.enPassant = none ∧ q.castling = {} ∧
+    q.board = (p.board.place m.source none).place m.to (p.board m.source) ∧ p'.moveCore m =
         .ok {q with halfmove := half + 1, fullmove := full} := by
     let b := (p.board.place m.source none).place m.to (some ⟨.white,kind⟩)
     let next : Position := {p with board := b, turn := .black, enPassant := none
@@ -69,14 +72,31 @@ private theorem whiteCore {p q : Position} {w r k m} (h : Placement p.board w r 
     · contradiction
     rename_i safe
     cases core
-    refine ⟨rfl,rfl,?_⟩
+    refine ⟨rfl,rfl,?_,rfl,?_⟩
+    · rcases allowed with rfl | rfl <;> simp [Position.castlingAfter, rights, List.foldl_cons, CastlingRights.clear]
     split
     · rename_i bad
       exact False.elim (safe bad)
     · rfl
+  refine ⟨src,dst,?_⟩
   rcases source with king | rook
   · exact coreFor .king (.inl rfl) king
   · exact coreFor .rook (.inr rfl) rook
+
+/-- Every legal White move gives Black the turn with exactly the same material
+and ordinary metadata. The black king stays on its original square. -/
+theorem Placement.after_whiteMove {p q : Position} {w r k m} (h : Placement p.board w r k)
+    (turn : p.turn = .white) (rights : p.castling = {}) (played : p.play m = .ok q) :
+    q.turn = .black ∧ q.enPassant = none ∧ q.castling = {} ∧ ∃ w' r', Placement q.board w' r' k := by
+  obtain ⟨origin,empty,black,ep,kept,board,_⟩ := whiteCore h turn rights (Position.moveCore_of_play played) 0 1
+  refine ⟨black,ep,kept,?_⟩
+  rcases origin with sw | sr
+  · have dr : m.to ≠ r := by rintro eq; simp [eq, h.whiteRook] at empty
+    have dk : m.to ≠ k := fun e => Position.play_target_ne_king played (e ▸ h.blackKing)
+    refine ⟨m.to,r,?_⟩
+    rw [board, sw, h.whiteKing]
+    exact h.whiteStep dr dk
+  · exact ⟨w,m.to,(h.after_whiteRook turn rights sr played).1⟩
 
 /-- A legal White move from the starting domain has the same effect at all
 valid clock settings. Both pieces move quietly, so the halfmove count increases. -/
@@ -86,7 +106,7 @@ theorem Start.whiteMove_withClocks {p q : Position} {m : Move} (start : Start p)
     ({p with halfmove := half, fullmove := full} : Position).play m =
       .ok {q with halfmove := half + 1, fullmove := full} := by
   obtain ⟨w,r,k,h⟩ := start.pieces
-  obtain ⟨black,ep,core⟩ := whiteCore h start.whiteTurn start.noCastling
+  obtain ⟨_,_,black,ep,_,_,core⟩ := whiteCore h start.whiteTurn start.noCastling
     (Position.moveCore_of_play played) half full
   refine Position.play_of_moveCore ?_ core ?_
   · exact start.consistent.withClocks start.noEnPassant half full positive (by simpa [start.whiteTurn] using elapsed)

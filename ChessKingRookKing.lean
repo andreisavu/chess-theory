@@ -18,3 +18,4 @@ import ChessKingRookKing.RookManeuver
 import ChessKingRookKing.StartGeometry
 import ChessKingRookKing.ReplyClocks
 import ChessKingRookKing.WhiteClocks
+import ChessKingRookKing.MateClocks

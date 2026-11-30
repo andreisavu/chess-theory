@@ -41,4 +41,15 @@ theorem Placement.onlyBlack {b wk rook bk} (place : Placement b wk rook bk)
   rw [place.empty _ white rookSquare black] at atSquare
   contradiction
 
+/-- Relocate the white king while preserving the two other pieces. -/
+theorem Placement.whiteStep {b w r k d} (h : Placement b w r k) (dr : d ≠ r) (dk : d ≠ k) :
+    Placement ((b.place w none).place d (some ⟨.white,.king⟩)) d r k := by
+  have rw : r ≠ w := by rintro rfl; simpa [h.whiteKing] using h.whiteRook
+  have kw : k ≠ w := by rintro rfl; simpa [h.whiteKing] using h.blackKing
+  refine ⟨Board.place_same .., ?_, ?_, ?_⟩
+  · simp [Board.place, dr.symm,rw,h.whiteRook]
+  · simp [Board.place, dk.symm,kw,h.blackKing]
+  · intro s sd sr sk
+    by_cases sw : s = w <;> simp [Board.place, sd, sw, h.empty, sr, sk]; grind
+
 end Chess.KRK
