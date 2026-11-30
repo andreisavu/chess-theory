@@ -1,5 +1,6 @@
 import Chess.Strategy
 import Chess.RookLine
+import ChessKingRookKing.Placement
 
 /-! The eighth-rank KRK mating net, with the attacking king in direct opposition. -/
 namespace Chess.KRK
@@ -29,6 +30,16 @@ private theorem separateFiles {k r : Fin 8} (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r
 def edgeNet (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩) : Board :=
   edgeBoard k ⟨⟨r, 7⟩, by simp [(separateFiles far).symm]⟩
 
+private theorem edgeNetPlacement (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩) :
+    Placement (edgeNet k r far) ⟨k, 5⟩ ⟨r, 7⟩ ⟨k, 7⟩ := by
+  have distinct := separateFiles far
+  constructor
+  · simp [edgeNet, edgeBoard]
+  · simp [edgeNet, edgeBoard, distinct.symm]
+  · simp [edgeNet, edgeBoard]
+  · intro square white rook black
+    simp [edgeNet, edgeBoard, black, white, rook]
+
 /-- After the checking move, the rook covers the eighth rank and the white king covers
 every reachable seventh-rank square. Two files of separation prevent a king capture. -/
 theorem edge_checkmate (p : Position) (k r : Fin 8)
@@ -45,12 +56,7 @@ theorem edge_checkmate (p : Position) (k r : Fin 8)
     simp [board, edgeNet, edgeBoard, fr, fk]
   have stuck := p.loneKing_hasLegalMove_false ⟨k, 7⟩ (by
     intro s pc atS color
-    rw [board] at atS
-    unfold edgeNet edgeBoard at atS
-    rw [turn] at color
-    repeat' split at atS
-    all_goals cases atS
-    all_goals simp_all) (turn ▸ rights) (by
+    exact (edgeNetPlacement k r far).onlyBlack (board ▸ atS) (color.trans turn)) (turn ▸ rights) (by
     rintro ⟨f, y⟩ step
     rw [turn] at step ⊢
     have near := step
