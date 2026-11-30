@@ -4,11 +4,14 @@ import ChessTheory.PieceGeometry
 import ChessTheory.Position
 import ChessTheory.Attack
 import ChessTheory.Validation
+import ChessTheory.MoveCandidates
 import ChessTheory.Move
 import ChessTheory.Outcome
 import ChessTheory.Strategy
 import ChessTheory.RookLine
 import ChessTheory.KRKBarrier
+import ChessTheory.KRKRoom
+import ChessTheory.KRKSqueeze
 import ChessTheory.KRKEdge
 import ChessTheory.History
 import ChessTheory.GameState

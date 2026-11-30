@@ -5,6 +5,7 @@ import ChessTheoryTests.PGN
 import ChessTheoryTests.Outcome
 import ChessTheoryTests.Strategy
 import ChessTheoryTests.KRKBarrier
+import ChessTheoryTests.KRKSqueeze
 import ChessTheoryTests.KRKEdge
 import ChessTheoryTests.Forced
 import ChessTheoryTests.History

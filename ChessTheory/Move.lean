@@ -1,17 +1,8 @@
 import ChessTheory.Validation
+import ChessTheory.MoveCandidates
 
 /-! Orthodox legal transitions and their enumeration. -/
 namespace ChessTheory
-
-/-- A coordinate move, with a promotion choice when required. -/
-structure Move where
-  /-- Origin square. -/
-  source : Square
-  /-- Destination square. -/
-  to : Square
-  /-- Piece chosen on promotion. -/
-  promotion : Option PieceKind := none
-  deriving Repr, DecidableEq
 
 private def rookSquare (c : Color) (wing : Bool) : Square :=
   ⟨if wing then 7 else 0, c.homeRank⟩
@@ -137,22 +128,6 @@ theorem Position.play_quiet_white_rook (p : Position) (a b : Square)
   simp [Position.play, show p.validate = .ok () from valid, checkedSuccessor, moved,
     show q.validate = .ok () from nextValid]
 
-private def candidates : List Move :=
-  Square.all.flatMap fun source =>
-    Square.all.flatMap fun to =>
-      [none, some .queen, some .rook, some .bishop, some .knight, some .king, some .pawn].map
-        fun promotion => ⟨source, to, promotion⟩
-
-private theorem candidate_mem (m : Move) : m ∈ candidates := by
-  rcases m with ⟨source, to, promotion⟩
-  apply List.mem_flatMap.mpr
-  refine ⟨source, Square.mem_all source, List.mem_flatMap.mpr ⟨to, Square.mem_all to, ?_⟩⟩
-  apply List.mem_map.mpr
-  refine ⟨promotion, ?_, rfl⟩
-  cases promotion with
-  | none => simp
-  | some kind => cases kind <;> simp
-
 private def accepted (pos : Position) (m : Move) : Option (Move × Position) :=
   match checkedSuccessor pos m with
   | .ok next => some (m, next)
@@ -162,13 +137,13 @@ private def accepted (pos : Position) (m : Move) : Option (Move × Position) :=
 def Position.legalMoves (pos : Position) : List (Move × Position) :=
   match pos.validate with
   | .error _ => []
-  | .ok () => candidates.filterMap (accepted pos)
+  | .ok () => Move.candidates.filterMap (accepted pos)
 
 /-- Whether any legal move exists, stopping at the first accepted candidate. -/
 def Position.hasLegalMove (pos : Position) : Bool :=
   match pos.validate with
   | .error _ => false
-  | .ok () => candidates.any fun move => (accepted pos move).isSome
+  | .ok () => Move.candidates.any fun move => (accepted pos move).isSome
 
 /-- Enumeration yields exactly the moves and successors accepted by the validator. -/
 theorem Position.mem_legalMoves_iff {pos next : Position} {m : Move} :
@@ -186,7 +161,34 @@ theorem Position.mem_legalMoves_iff {pos next : Position} {m : Move} :
         exact hs
       · contradiction
     · intro h
-      exact ⟨m, candidate_mem m, by simp [accepted, h]⟩
+      exact ⟨m, m.mem_candidates, by simp [accepted, h]⟩
+
+/-- An accepted move witnesses local consistency and a nonempty set of legal moves. -/
+theorem Position.locallyConsistent_and_hasLegalMove_of_play {p q : Position} {m : Move}
+    (played : p.play m = .ok q) : p.LocallyConsistent ∧ p.hasLegalMove = true := by
+  unfold Position.play at played
+  cases valid : p.validate with
+  | error msg => simp [valid] at played
+  | ok result =>
+    cases result
+    refine ⟨valid, ?_⟩
+    simp only [valid] at played
+    unfold Position.hasLegalMove
+    rw [valid]
+    exact List.any_eq_true.mpr ⟨m, m.mem_candidates, by simp [accepted, played]⟩
+
+/-- The destination of an accepted move never held a king. -/
+theorem Position.play_target_ne_king {p q : Position} {m : Move} {c : Color}
+    (played : p.play m = .ok q) : p.board m.to ≠ some ⟨c, .king⟩ := by
+  intro king
+  unfold Position.play checkedSuccessor at played
+  split at played <;> try contradiction
+  split at played <;> try contradiction
+  rename_i result core
+  cases source : p.board m.source with
+  | none => simp [playCore, source] at core
+  | some pc =>
+    by_cases side : pc.color = p.turn <;> simp [playCore, source, side, king] at core <;> contradiction
 
 private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Square}
     (onlyKing : ∀ s pc, pos.board s = some pc → pc.color = pos.turn →
@@ -195,7 +197,8 @@ private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Squa
     (played : playCore pos m = .ok next) :
     m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacks king m.to = true ∧
     next.board = (pos.board.place king none).place m.to (some ⟨pos.turn, .king⟩) ∧
-    next.inCheck pos.turn = false := by
+    next.inCheck pos.turn = false ∧ next.turn = pos.turn.opponent ∧
+    (pos.castling = {} → next.castling = {}) := by
   cases source : pos.board m.source with
   | none => simp [playCore, source] at played
   | some pc =>
@@ -225,10 +228,29 @@ private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Squa
                 else Except.ok _) = Except.ok next at played
               cases safe : ({pos with board} : Position).inCheck pos.turn <;> rw [safe] at played
               · rw [← Except.ok.inj played]
-                exact ⟨rfl, safe⟩
+                refine ⟨rfl, safe, rfl, ?_⟩
+                intro empty
+                cases pos.turn <;> simp [updateRights, empty, List.foldl_cons, CastlingRights.clear]
               · contradiction
       · simp [playCore, source, target] at played; contradiction
     · simp [playCore, source, side] at played; contradiction
+
+/-- A lone king's ordinary reply switches turns and preserves empty castling rights. -/
+theorem Position.loneKing_step_with_state {pos next : Position} {m : Move} {king : Square}
+    (onlyKing : ∀ s pc, pos.board s = some pc → pc.color = pos.turn →
+      s = king ∧ pc.kind = .king)
+    (rights : ∀ wing, pos.castling.has pos.turn wing = false)
+    (played : pos.play m = .ok next) :
+    m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacks king m.to = true ∧
+    next.board = (pos.board.place king none).place m.to (some ⟨pos.turn, .king⟩) ∧
+    next.inCheck pos.turn = false ∧ next.turn = pos.turn.opponent ∧
+    (pos.castling = {} → next.castling = {}) := by
+  unfold Position.play checkedSuccessor at played
+  split at played <;> try contradiction
+  split at played <;> try contradiction
+  split at played <;> try contradiction
+  cases played
+  exact loneKing_core_step onlyKing rights (by assumption)
 
 /-- Without castling rights, a legal lone-king reply is a single king step, possibly a
 capture. Its resulting placement has the destination occupied and the moving king safe. -/
@@ -240,12 +262,8 @@ theorem Position.loneKing_step {pos next : Position} {m : Move} {king : Square}
     m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacks king m.to = true ∧
     next.board = (pos.board.place king none).place m.to (some ⟨pos.turn, .king⟩) ∧
     next.inCheck pos.turn = false := by
-  unfold Position.play checkedSuccessor at played
-  split at played <;> try contradiction
-  split at played <;> try contradiction
-  split at played <;> try contradiction
-  cases played
-  exact loneKing_core_step onlyKing rights (by assumption)
+  obtain ⟨src, promo, step, board, safe, _⟩ := loneKing_step_with_state onlyKing rights played
+  exact ⟨src, promo, step, board, safe⟩
 
 /-- A lone king cannot move if every ordinary king step would leave its side in
 check and both castling rights are absent. The hypothetical placement removes the old
@@ -265,7 +283,7 @@ theorem Position.loneKing_hasLegalMove_false (pos : Position) (king : Square)
     cases h : playCore pos m with
     | error msg => simp [accepted, checkedSuccessor, h]
     | ok next =>
-      obtain ⟨_, _, step, board, safe⟩ := loneKing_core_step onlyKing rights h
+      obtain ⟨_, _, step, board, safe, _⟩ := loneKing_core_step onlyKing rights h
       have check := covered m.to step
       simp only [Position.inCheck, board] at safe check
       exact absurd check (by simp [safe])

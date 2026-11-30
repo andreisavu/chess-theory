@@ -20,8 +20,7 @@ private def checkEnPassant (pos : Position) : Except String Unit := do
     if previous.inCheck pos.turn then
       throw "side to move was already in check before the double pawn advance"
 
-/-- Check local invariants required by legal play, independent of reachability. -/
-def Position.validate (pos : Position) : Except String Unit := do
+private def Position.validateSetup (pos : Position) : Except String Unit := do
   if pos.fullmove == 0 then throw "fullmove number must be positive"
   let elapsed := 2 * (pos.fullmove - 1) + (if pos.turn == .black then 1 else 0)
   if pos.halfmove > elapsed then throw "halfmove clock exceeds elapsed plies"
@@ -40,6 +39,10 @@ def Position.validate (pos : Position) : Except String Unit := do
       (s.rank == 0 || s.rank == 7) && (pos.board s).any (·.kind == .pawn)) then
     throw "pawn on a promotion rank"
   checkEnPassant pos
+
+/-- Check local invariants required by legal play, independent of reachability. -/
+def Position.validate (pos : Position) : Except String Unit := do
+  pos.validateSetup
   if pos.inCheck pos.turn.opponent then throw "side that just moved cannot be in check"
 
 /-- The implemented local consistency checks pass. This does not establish
@@ -51,6 +54,16 @@ instance (p : Position) : Decidable p.LocallyConsistent :=
   | .ok () => isTrue h
   | .error _ => isFalse (by simp [Position.LocallyConsistent, h])
 
+/-- A locally consistent position leaves the king of the side that just moved safe. -/
+theorem Position.LocallyConsistent.previousMover_not_inCheck {p : Position} (valid : p.LocallyConsistent) :
+    p.inCheck p.turn.opponent = false := by
+  cases setup : p.validateSetup with
+  | error msg => simp [Position.LocallyConsistent, Position.validate, setup] at valid; contradiction
+  | ok u =>
+    cases checked : p.inCheck p.turn.opponent
+    · rfl
+    · simp [Position.LocallyConsistent, Position.validate, setup, checked] at valid; contradiction
+
 /-- With no en passant target, changing the clocks preserves local consistency whenever
 the new fullmove number is positive and the halfmove count fits the elapsed plies. -/
 theorem Position.LocallyConsistent.withClocks {p : Position} (valid : p.LocallyConsistent) (noEP : p.enPassant = none)
@@ -58,15 +71,15 @@ theorem Position.LocallyConsistent.withClocks {p : Position} (valid : p.LocallyC
     (elapsed : half ≤ 2 * (full - 1) + (if p.turn == .black then 1 else 0)) :
     ({p with halfmove := half, fullmove := full} : Position).LocallyConsistent := by
   by_cases zero : p.fullmove = 0
-  · simp [Position.LocallyConsistent, Position.validate, zero] at valid
+  · simp [Position.LocallyConsistent, Position.validate, Position.validateSetup, zero] at valid
     contradiction
   by_cases late : p.halfmove > 2 * (p.fullmove - 1) + (if p.turn == .black then 1 else 0)
-  · simp only [Position.LocallyConsistent, Position.validate, checkEnPassant, beq_iff_eq, zero, ↓reduceIte] at valid
+  · simp only [Position.LocallyConsistent, Position.validate, Position.validateSetup, checkEnPassant, beq_iff_eq, zero, ↓reduceIte] at valid
     simp only [beq_iff_eq] at late
     simp only [late, ↓reduceIte] at valid
     contradiction
   simp only [beq_iff_eq] at late elapsed
-  simp only [Position.LocallyConsistent, Position.validate, checkEnPassant, beq_iff_eq, zero, late, Nat.ne_of_gt positive,
+  simp only [Position.LocallyConsistent, Position.validate, Position.validateSetup, checkEnPassant, beq_iff_eq, zero, late, Nat.ne_of_gt positive,
     Nat.not_lt_of_ge elapsed, ↓reduceIte, noEP] at valid ⊢
   exact valid
 
