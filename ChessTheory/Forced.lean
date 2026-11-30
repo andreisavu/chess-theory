@@ -40,6 +40,7 @@ def Position.checkForcedLine (position : Position) (moves : List Move) :
     match position.status with
     | .checkmate winner => .ok (.checkmate winner)
     | .stalemate => .ok .stalemate
+    | .invalid => .error "line ends on an invalid board"
     | .playable => .error "line ends on a playable board"
   | move :: rest => do
     let some (onlyMove, next) := position.forcedMove | throw "position has no unique legal move"

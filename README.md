@@ -38,7 +38,9 @@ optional pieces; it need not represent a reachable or legal chess position.
 - `PieceGeometry` defines empty-board attack patterns and a separate pawn advance.
 - `Position.initial` gives the orthodox starting placement, side to move, castling
   rights, en passant target, and move clocks. `FEN.parse` reads all six fields
-  and checks basic consistency. FEN does not encode the prior game history.
+  and checks basic consistency. FEN does not encode the prior game history. `Position.Valid` is the
+  local contract shared by FEN, move validation, and board status. Successful
+  moves preserve it, and `legalMoves` enumerates exactly the accepted moves.
 - `Board.attacked` accounts for blockers. `Position.play` validates a coordinate
   move, checks king safety, and updates state, including castling, en passant,
   and promotion. `SAN.play` resolves a SAN token against legal moves.
@@ -63,12 +65,17 @@ check/mate notation and checks that the header result agrees with the movetext.
 `Replay.outcome` returns `none` while moves remain. After the last ply, it
 distinguishes an unfinished record (`*`) from a recorded win or draw.
 
-`Position.status` classifies the board independently as playable, checkmate, or
-stalemate. A contradictory result fails validation. A win or draw on a playable
-board has an unknown reason.
+`Position.status` classifies boards as invalid, playable, checkmate, or
+stalemate. Replay also stops at fivefold repetition, the 75-move rule, and dead
+positions recognized by material. Threefold repetition and the 50-move rule are
+separate claim queries. A contradictory result fails validation. A recorded win
+or draw with no board or history explanation has an unknown reason.
 
-Repetition, draw adjudication, variation replay, database loading,
-and a proof of historical reachability are outside the current model.
+The dead-position check recognizes bare kings, a lone bishop or knight, and
+positions with only same-color-square bishops besides the kings. It does not
+decide every possible dead position. Replay counts repetitions from its starting
+position. Historical reachability, claim events in PGN, variation replay, and
+database loading remain outside the model.
 
 ## Contributing an exploration
 

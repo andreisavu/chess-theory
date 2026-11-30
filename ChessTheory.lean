@@ -5,3 +5,4 @@ import ChessTheory.Move
 import ChessTheory.Outcome
 import ChessTheory.PGN
 import ChessTheory.Forced
+import ChessTheory.History

@@ -16,4 +16,9 @@ private def initialFEN := "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 
 #guard !(FEN.parse "4k3/44/8/8/8/8/8/4K3 w - - 0 1").isOk
 #guard !(FEN.parse "8/8/8/8/8/8/4k3/4K3 w - - 0 1").isOk
 
+#guard !(FEN.parse "7k/8/8/8/8/P7/PPPPPPPP/K7 w - - 0 12").isOk
+#guard !(FEN.parse "7k/8/8/4p3/8/8/8/K7 w - e6 0 1").isOk
+
+#guard !(FEN.parse "7k/8/8/8/8/8/8/KR6 w - - 150 1").isOk
+
 end ChessTheory.Tests

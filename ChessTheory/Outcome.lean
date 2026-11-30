@@ -5,6 +5,8 @@ namespace ChessTheory
 
 /-- Status derived from the side to move, check, and available legal moves. -/
 inductive BoardStatus where
+  /-- The position violates local chess invariants. -/
+  | invalid
   /-- At least one legal move is available. -/
   | playable
   /-- The side to move is checked and has no legal move. -/
@@ -15,7 +17,8 @@ inductive BoardStatus where
 
 /-- Classify a position without consulting the game record or history. -/
 def Position.status (pos : Position) : BoardStatus :=
-  if !pos.legalMoves.isEmpty then .playable
+  if !pos.validate.isOk then .invalid
+  else if !pos.legalMoves.isEmpty then .playable
   else if pos.inCheck pos.turn then .checkmate pos.turn.opponent
   else .stalemate
 
@@ -27,6 +30,16 @@ inductive GameResult where
   | draw
   deriving Repr, DecidableEq
 
+/-- Automatic draw rules recognized by game adjudication. -/
+inductive AutomaticDraw where
+  /-- A recognized dead position cannot reach checkmate. -/
+  | deadPosition
+  /-- The same position has occurred at least five times. -/
+  | fivefoldRepetition
+  /-- At least 150 plies have elapsed without a pawn move or capture. -/
+  | seventyFiveMoves
+  deriving Repr, DecidableEq
+
 /-- Explanation supported by the available evidence. -/
 inductive EndReason where
   /-- The final board is checkmate. -/
@@ -35,6 +48,8 @@ inductive EndReason where
   | stalemate
   /-- A result was recorded, but the board does not establish why. -/
   | unknown
+  /-- The rules ended the game in an automatic draw. -/
+  | automaticDraw (rule : AutomaticDraw)
   deriving Repr, DecidableEq
 
 /-- Outcome of a game once all supplied moves have been validated. -/
@@ -49,6 +64,7 @@ inductive GameOutcome where
 def BoardStatus.resolve (status : BoardStatus) (recorded : Option GameResult) :
     Except String GameOutcome :=
   match status, recorded with
+  | .invalid, _ => .error "invalid final position"
   | .playable, none => .ok .unfinished
   | .playable, some result => .ok (.finished result .unknown)
   | .checkmate winner, some (.win recordedWinner) =>

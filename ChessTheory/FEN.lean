@@ -44,29 +44,11 @@ def parse (input : String) : Except String Position := do
     flags.contains 'k', flags.contains 'q'⟩
   let some halfmove := half.toNat? | throw "invalid halfmove clock"
   let some fullmove := full.toNat? | throw "invalid fullmove number"
-  if fullmove == 0 then throw "fullmove number must be positive"
-  for color in [Color.white, .black] do
-    let kings := Square.all.filter fun s => board s == some ⟨color, .king⟩
-    if kings.length != 1 then throw s!"expected one {repr color} king"
-    for wing in [true, false] do
-      if castling.has color wing &&
-          (board ⟨4, color.homeRank⟩ != some ⟨color, .king⟩ ||
-           board ⟨if wing then 7 else 0, color.homeRank⟩ != some ⟨color, .rook⟩) then
-        throw "castling right requires a king and rook on their home squares"
-  if Square.all.any (fun s =>
-      (s.rank == 0 || s.rank == 7) && (board s).any (·.kind == .pawn)) then
-    throw "pawn on a promotion rank"
   let enPassant ← if ep == "-" then pure none else do
     let some target := Square.fromAlgebraic ep | throw "invalid en passant square"
-    let (targetRank, pawnRank, originRank) : Fin 8 × Fin 8 × Fin 8 :=
-      if turn == .white then (5, 4, 6) else (2, 3, 1)
-    if target.rank != targetRank || (board target).isSome ||
-        (board ⟨target.file, originRank⟩).isSome ||
-        board ⟨target.file, pawnRank⟩ != some ⟨turn.opponent, .pawn⟩ || halfmove != 0 then
-      throw "en passant target is inconsistent with a double pawn advance"
     pure (some target)
   let pos : Position := { board, turn, castling, enPassant, halfmove, fullmove }
-  if pos.inCheck turn.opponent then throw "side that just moved cannot be in check"
+  pos.validate
   return pos
 
 end ChessTheory.FEN

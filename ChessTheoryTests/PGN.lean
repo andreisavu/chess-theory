@@ -22,7 +22,7 @@ private def sq (s : String) : Square := (Square.fromAlgebraic s).getD ⟨0, 0⟩
       r.position.enPassant == some (sq "e6")
   | .error _ => false
 
-#guard match PGN.load ("[SetUp \"1\"]\n[FEN \"4k3/8/8/8/8/8/8/4K3 b - - 5 42\"]\n" ++
+#guard match PGN.load ("[SetUp \"1\"]\n[FEN \"4k3/8/8/8/8/8/8/R3K3 b - - 5 42\"]\n" ++
     "42... Kf7 *") >>= PGN.Replay.finish with
   | .ok r => r.position.fullmove == 43 && r.position.halfmove == 6
   | .error _ => false

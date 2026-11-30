@@ -36,4 +36,11 @@ private def plays (fen : String) (moves : List String) : Except String Position 
 #guard !(plays "4k3/8/8/8/8/2N3N1/8/4K3 w - - 0 1" ["Ne4"]).isOk
 #guard (plays "4k3/8/8/8/8/2N3N1/8/4K3 w - - 0 1" ["Nce4"]).isOk
 
+private def kingless : Position :=
+  { board := Board.empty.place (sq "a1") (some ⟨.white, .rook⟩) }
+
+#guard !(kingless.play ⟨sq "a1", sq "a2", none⟩).isOk
+#guard kingless.legalMoves.isEmpty
+#guard kingless.status == .invalid
+
 end ChessTheory.Tests

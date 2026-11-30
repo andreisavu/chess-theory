@@ -29,6 +29,38 @@ def Position.inCheck (pos : Position) (color : Color) : Bool :=
   Square.all.any fun s =>
     pos.board s == some ⟨color, .king⟩ && pos.board.attacked color.opponent s
 
+/-- Check local invariants required by legal play, independent of reachability. -/
+def Position.validate (pos : Position) : Except String Unit := do
+  if pos.fullmove == 0 then throw "fullmove number must be positive"
+  let elapsed := 2 * (pos.fullmove - 1) + (if pos.turn == .black then 1 else 0)
+  if pos.halfmove > elapsed then throw "halfmove clock exceeds elapsed plies"
+  for color in [Color.white, .black] do
+    let pieces := Square.all.filterMap fun s => (pos.board s).filter (·.color == color)
+    if (pieces.filter (·.kind == .king)).length != 1 then
+      throw s!"expected one {repr color} king"
+    if (pieces.filter (·.kind == .pawn)).length > 8 || pieces.length > 16 then
+      throw s!"too many pieces or pawns for {repr color}"
+    for wing in [true, false] do
+      if pos.castling.has color wing &&
+          (pos.board ⟨4, color.homeRank⟩ != some ⟨color, .king⟩ ||
+           pos.board ⟨if wing then 7 else 0, color.homeRank⟩ != some ⟨color, .rook⟩) then
+        throw "castling right requires a king and rook on their home squares"
+  if Square.all.any (fun s =>
+      (s.rank == 0 || s.rank == 7) && (pos.board s).any (·.kind == .pawn)) then
+    throw "pawn on a promotion rank"
+  if let some target := pos.enPassant then
+    let (targetRank, pawnRank, originRank) : Fin 8 × Fin 8 × Fin 8 :=
+      if pos.turn == .white then (5, 4, 6) else (2, 3, 1)
+    if target.rank != targetRank || (pos.board target).isSome ||
+        (pos.board ⟨target.file, originRank⟩).isSome ||
+        pos.board ⟨target.file, pawnRank⟩ != some ⟨pos.turn.opponent, .pawn⟩ ||
+        pos.halfmove != 0 || (pos.turn == .white && pos.fullmove == 1) then
+      throw "en passant target is inconsistent with a double pawn advance"
+  if pos.inCheck pos.turn.opponent then throw "side that just moved cannot be in check"
+
+/-- The local validity predicate used by the executable rules. -/
+def Position.Valid (pos : Position) : Prop := pos.validate = .ok ()
+
 /-- A coordinate move, with a promotion choice when required. -/
 structure Move where
   /-- Origin square. -/
@@ -68,8 +100,7 @@ private def updateRights (pos : Position) (m : Move) (p : Piece) : CastlingRight
           (m.to == s && pos.board s == some ⟨color, .rook⟩) then
         rights.clear color wing else rights) rights) rights
 
-/-- Validate and apply one move. Coordinates and promotion are supplied explicitly. -/
-def Position.play (pos : Position) (m : Move) : Except String Position := do
+private def playCore (pos : Position) (m : Move) : Except String Position := do
   let some p := pos.board m.source | throw "no piece on the origin square"
   if p.color != pos.turn then throw "wrong side to move"
   let target := pos.board m.to
@@ -118,21 +149,77 @@ def Position.play (pos : Position) (m : Move) : Except String Position := do
   if next.inCheck p.color then throw "move leaves the king in check"
   return next
 
-/-- Legal moves paired with their resulting positions. -/
-def Position.legalMoves (pos : Position) : List (Move × Position) :=
+private def checkedSuccessor (pos : Position) (m : Move) : Except String Position :=
+  match playCore pos m with
+  | .error msg => .error msg
+  | .ok next =>
+    match next.validate with
+    | .error msg => .error msg
+    | .ok () => .ok next
+
+/-- Validate the position, then validate and apply a coordinate move. -/
+def Position.play (pos : Position) (m : Move) : Except String Position :=
+  match pos.validate with
+  | .error msg => .error msg
+  | .ok () => checkedSuccessor pos m
+
+/-- Every successful move returns a locally valid position. -/
+theorem Position.play_preserves_valid {pos next : Position} {m : Move}
+    (h : pos.play m = .ok next) : next.Valid := by
+  unfold Position.play checkedSuccessor at h
+  split at h <;> try contradiction
+  split at h <;> try contradiction
+  split at h <;> try contradiction
+  simp_all [Position.Valid]
+
+private def candidates : List Move :=
   Square.all.flatMap fun source =>
-    match pos.board source with
-    | some p =>
-      if p.color != pos.turn then [] else
-        Square.all.flatMap fun to =>
-          let choices := if p.kind == .pawn && to.rank == p.color.opponent.homeRank then
-            [some PieceKind.queen, some .rook, some .bishop, some .knight]
-            else [none]
-          choices.filterMap fun promotion =>
-            let m : Move := ⟨source, to, promotion⟩
-            match pos.play m with
-            | .ok next => some (m, next)
-            | .error _ => none
-    | none => []
+    Square.all.flatMap fun to =>
+      [none, some .queen, some .rook, some .bishop, some .knight, some .king, some .pawn].map
+        fun promotion => ⟨source, to, promotion⟩
+
+private theorem square_mem (s : Square) : s ∈ Square.all := by
+  rcases s with ⟨f, r⟩
+  exact List.mem_flatMap.mpr ⟨r, List.mem_finRange r,
+    List.mem_map.mpr ⟨f, List.mem_finRange f, rfl⟩⟩
+
+private theorem candidate_mem (m : Move) : m ∈ candidates := by
+  rcases m with ⟨source, to, promotion⟩
+  apply List.mem_flatMap.mpr
+  refine ⟨source, square_mem source, List.mem_flatMap.mpr ⟨to, square_mem to, ?_⟩⟩
+  apply List.mem_map.mpr
+  refine ⟨promotion, ?_, rfl⟩
+  cases promotion with
+  | none => simp
+  | some kind => cases kind <;> simp
+
+private def accepted (pos : Position) (m : Move) : Option (Move × Position) :=
+  match checkedSuccessor pos m with
+  | .ok next => some (m, next)
+  | .error _ => none
+
+/-- All legal moves paired with their resulting positions. -/
+def Position.legalMoves (pos : Position) : List (Move × Position) :=
+  match pos.validate with
+  | .error _ => []
+  | .ok () => candidates.filterMap (accepted pos)
+
+/-- Enumeration yields exactly the moves and successors accepted by the validator. -/
+theorem Position.mem_legalMoves_iff {pos next : Position} {m : Move} :
+    (m, next) ∈ pos.legalMoves ↔ pos.play m = .ok next := by
+  unfold Position.legalMoves Position.play
+  split
+  · simp
+  · rw [List.mem_filterMap]
+    constructor
+    · rintro ⟨candidate, _, h⟩
+      unfold accepted at h
+      split at h
+      · rename_i successor hs
+        cases h
+        exact hs
+      · contradiction
+    · intro h
+      exact ⟨m, candidate_mem m, by simp [accepted, h]⟩
 
 end ChessTheory
