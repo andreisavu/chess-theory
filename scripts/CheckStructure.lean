@@ -2,12 +2,11 @@ import Init
 
 /-! Check file size and direct project imports without compiling the library. -/
 
-private def umbrella := "ChessTheory.lean"
-private def tests := "ChessTheoryTests.lean"
 private def maxLines := 300
 private def maxImports := 8
 
-private def checkFile (root : System.FilePath) (source : String) (expected : List String) : IO Bool := do
+private def checkFile (root : System.FilePath) (source : String) (allowed : String → Bool)
+    (expected : List String := []) (limitImports := false) : IO Bool := do
   let mut passed := true
   let contents ← IO.FS.readFile (root / source)
   let lines := (contents.splitOn "\n").length - (if contents.endsWith "\n" || contents.isEmpty then 1 else 0)
@@ -27,20 +26,12 @@ private def checkFile (root : System.FilePath) (source : String) (expected : Lis
   let imports := ((deps.stdout.splitOn "\n").filterMap fun line =>
     if line.startsWith prefixPath then some (String.ofList (line.toList.drop prefixPath.length))
     else none).eraseDups
-  if source.startsWith "ChessTheory/" && imports.length > maxImports then
+  if limitImports && imports.length > maxImports then
     IO.eprintln s!"{source}: {imports.length} direct project imports (limit {maxImports}); narrow the module's responsibility."
     passed := false
   for dep in imports do
-    let allowed :=
-      if source == tests then dep.startsWith "ChessTheoryTests/"
-      else if source.startsWith "ChessTheoryTests/" then dep == umbrella
-      else dep.startsWith "ChessTheory/"
-    if !allowed then
-      let fix := if source == tests then "import test modules under ChessTheoryTests/ only"
-        else if source.startsWith "ChessTheoryTests/" then "test the library through import ChessTheory"
-        else if source == umbrella then "re-export modules under ChessTheory/ only"
-        else "import the specific library modules you use"
-      IO.eprintln s!"{source}: forbidden import of {dep}; {fix}."
+    if !allowed dep then
+      IO.eprintln s!"{source}: forbidden import of {dep}"
       passed := false
   for modulePath in expected do
     if !imports.contains modulePath then
@@ -48,20 +39,34 @@ private def checkFile (root : System.FilePath) (source : String) (expected : Lis
       passed := false
   return passed
 
+private def leanFiles (dir : String) : IO (List String) := do
+  let paths ← System.FilePath.walkDir dir
+  return paths.toList.filterMap fun path =>
+    if path.extension == some "lean" then some path.toString else none
+
+private def checkLibrary (root : System.FilePath) (name : String)
+    (dependencies : List String) : IO Bool := do
+  let testName := name ++ "Tests"
+  let libraries := name :: dependencies
+  let mut passed ← checkFile root (name ++ ".lean") (·.startsWith (name ++ "/"))
+  for file in ← leanFiles name do
+    let allowed := fun dep => libraries.any fun lib => dep.startsWith (lib ++ "/")
+    passed := (← checkFile root file allowed (limitImports := true)) && passed
+  let tests ← leanFiles testName
+  passed := (← checkFile root (testName ++ ".lean") (·.startsWith (testName ++ "/")) tests) && passed
+  for file in tests do
+    let allowed := fun dep => libraries.any fun lib => dep == lib ++ ".lean"
+    passed := (← checkFile root file allowed) && passed
+  return passed
+
 /-- Run the structure checks from the project root. -/
 def main : IO UInt32 := do
   let root ← IO.currentDir
-  let library ← System.FilePath.walkDir "ChessTheory"
-  let testModules ← System.FilePath.walkDir "ChessTheoryTests"
-  let leanFiles := fun (paths : Array System.FilePath) =>
-    paths.toList.filterMap fun path =>
-      if path.extension == some "lean" then some path.toString else none
-  let testFiles := leanFiles testModules
-  let mut passed := true
-  for file in [umbrella, tests] ++ leanFiles library ++ testFiles do
-    let expected := if file == tests then testFiles else []
-    passed := (← checkFile root file expected) && passed
-  if passed then
+  let core ← checkLibrary root "ChessTheory" []
+  let krk ← checkLibrary root "ChessKingRookKing" ["ChessTheory"]
+  let suites := ["ChessTheoryTests.lean", "ChessKingRookKingTests.lean"]
+  let driver ← checkFile root "ChessTests.lean" suites.contains suites
+  if core && krk && driver then
     IO.println "Lean module structure checks passed."
     return 0
   return 1

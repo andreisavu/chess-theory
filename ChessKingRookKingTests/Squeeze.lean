@@ -1,4 +1,5 @@
 import ChessTheory
+import ChessKingRookKing
 
 /-! A safe inward slide and near misses for each practical safety condition. -/
 namespace ChessTheory.Tests

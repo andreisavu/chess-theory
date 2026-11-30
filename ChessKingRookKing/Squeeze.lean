@@ -1,5 +1,5 @@
-import ChessTheory.KRKBarrier
-import ChessTheory.KRKRoom
+import ChessKingRookKing.Barrier
+import ChessKingRookKing.Room
 import ChessTheory.Outcome
 
 /-! A sufficient one-round progress rule for a quiet, non-stalemating KRK squeeze. -/

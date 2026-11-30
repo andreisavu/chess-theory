@@ -1,6 +1,6 @@
 import ChessTheory
 
-/-! Check the progress rule at rank zero and contrast mate, escapes, and stalemate. -/
+/-! Single-round and bounded multi-round progress, including rank zero and stalemate. -/
 namespace ChessTheory.Tests
 
 /-- info: 'ChessTheory.forcesMate_of_round_progress' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -46,22 +46,5 @@ example {side : Color} {choose : Position → Move} {covered : Position → Prop
   obtain done | ⟨attacker, t, chosen, mate⟩ := replies m r reply
   · exact .reached done
   · exact .mate attacker chosen mate
-
-private def rookToEighth : Move := ⟨⟨7, 0⟩, ⟨7, 7⟩, none⟩
-
--- With the king on d6, Rh8 covers the back rank and mates.
-#guard match FEN.parse "3k4/8/3K4/8/8/8/8/7R w - - 0 1" >>= (·.play rookToEighth) with
-  | .ok p => p.status == .checkmate .white
-  | .error _ => false
-
--- With the king on d5 instead, Black can answer the same check in several ways.
-#guard match FEN.parse "3k4/8/8/3K4/8/8/8/7R w - - 0 1" >>= (·.play rookToEighth) with
-  | .ok p => p.status == .playable &&
-      [2, 3, 4].all fun f => (p.play ⟨⟨3, 7⟩, ⟨f, 6⟩, none⟩).isOk
-  | .error _ => false
-
-#guard match FEN.parse "k7/1RK5/8/8/8/8/8/8 b - - 0 1" with
-  | .ok p => p.status == .stalemate
-  | .error _ => false
 
 end ChessTheory.Tests

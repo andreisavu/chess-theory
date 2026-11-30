@@ -1,0 +1,3 @@
+import ChessKingRookKingTests.Barrier
+import ChessKingRookKingTests.Squeeze
+import ChessKingRookKingTests.Edge

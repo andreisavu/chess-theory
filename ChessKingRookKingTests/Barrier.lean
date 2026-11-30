@@ -1,4 +1,5 @@
 import ChessTheory
+import ChessKingRookKing
 
 /-! A rank barrier, a file barrier, and the capture and blocker exceptions. -/
 namespace ChessTheory.Tests
