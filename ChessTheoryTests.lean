@@ -3,3 +3,4 @@ import ChessTheoryTests.Moves
 import ChessTheoryTests.FEN
 import ChessTheoryTests.PGN
 import ChessTheoryTests.Outcome
+import ChessTheoryTests.Forced

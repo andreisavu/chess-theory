@@ -4,3 +4,4 @@ import ChessTheory.FEN
 import ChessTheory.Move
 import ChessTheory.Outcome
 import ChessTheory.PGN
+import ChessTheory.Forced
