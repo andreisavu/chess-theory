@@ -30,18 +30,18 @@ example : (Board.empty.place a1 (some ⟨.white, .king⟩)) h8 = none := by
 #guard_msgs in
 #print axioms Chess.bishop_not_aligned_of_different_parity
 
-#guard Piece.attacks ⟨.white, .rook⟩ (square "a1") (square "a8")
-#guard !Piece.attacks ⟨.white, .rook⟩ (square "a1") (square "b2")
-#guard Piece.attacks ⟨.white, .queen⟩ (square "d4") (square "h8")
-#guard !Piece.attacks ⟨.white, .queen⟩ (square "d4") (square "e6")
-#guard Piece.attacks ⟨.white, .knight⟩ (square "b1") (square "c3")
-#guard !Piece.attacks ⟨.white, .knight⟩ (square "b1") (square "b3")
-#guard Piece.attacks ⟨.white, .king⟩ (square "e1") (square "f2")
-#guard !Piece.attacks ⟨.white, .king⟩ (square "e1") (square "g1")
-#guard Piece.attacks ⟨.white, .pawn⟩ (square "e4") (square "d5")
-#guard Piece.attacks ⟨.black, .pawn⟩ (square "e4") (square "d3")
-#guard !Piece.attacks ⟨.white, .pawn⟩ (square "e4") (square "e5")
-#guard !Piece.attacks ⟨.black, .pawn⟩ (square "e4") (square "d5")
+#guard Piece.attacksOnEmptyBoard ⟨.white, .rook⟩ (square "a1") (square "a8")
+#guard !Piece.attacksOnEmptyBoard ⟨.white, .rook⟩ (square "a1") (square "b2")
+#guard Piece.attacksOnEmptyBoard ⟨.white, .queen⟩ (square "d4") (square "h8")
+#guard !Piece.attacksOnEmptyBoard ⟨.white, .queen⟩ (square "d4") (square "e6")
+#guard Piece.attacksOnEmptyBoard ⟨.white, .knight⟩ (square "b1") (square "c3")
+#guard !Piece.attacksOnEmptyBoard ⟨.white, .knight⟩ (square "b1") (square "b3")
+#guard Piece.attacksOnEmptyBoard ⟨.white, .king⟩ (square "e1") (square "f2")
+#guard !Piece.attacksOnEmptyBoard ⟨.white, .king⟩ (square "e1") (square "g1")
+#guard Piece.attacksOnEmptyBoard ⟨.white, .pawn⟩ (square "e4") (square "d5")
+#guard Piece.attacksOnEmptyBoard ⟨.black, .pawn⟩ (square "e4") (square "d3")
+#guard !Piece.attacksOnEmptyBoard ⟨.white, .pawn⟩ (square "e4") (square "e5")
+#guard !Piece.attacksOnEmptyBoard ⟨.black, .pawn⟩ (square "e4") (square "d5")
 #guard pawnAdvance .white (square "e2") (square "e4") == some 2
 #guard pawnAdvance .white (square "e3") (square "e5") == none
 

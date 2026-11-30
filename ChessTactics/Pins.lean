@@ -24,7 +24,7 @@ def Board.absolutePins (board : Board) (color : Color) : List AbsolutePin :=
       guard (shield.color == color && shield.kind != .king)
       let pinner ← board.firstOccupied pinned direction
       let slider ← board pinner
-      guard (slider.color == color.opponent && slider.kind.isSlider && slider.attacks pinner king)
+      guard (slider.color == color.opponent && slider.kind.isSlider && slider.attacksOnEmptyBoard pinner king)
       return ⟨king, pinned, pinner, direction⟩
 
 end Chess

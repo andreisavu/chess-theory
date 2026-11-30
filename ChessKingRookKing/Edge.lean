@@ -54,7 +54,7 @@ theorem edge_checkmate (p : Position) (k r : Fin 8)
     rintro ⟨f, y⟩ step
     rw [turn] at step ⊢
     have near := step
-    simp only [Piece.attacks, Bool.and_eq_true, decide_eq_true_eq] at near
+    simp only [Piece.attacksOnEmptyBoard, Bool.and_eq_true, decide_eq_true_eq] at near
     have dx := near.1.1
     have dy := near.1.2
     change 7 - y.val + (y.val - 7) ≤ 1 at dy
@@ -77,7 +77,7 @@ theorem edge_checkmate (p : Position) (k r : Fin 8)
         simp [after, Board.place, board, edgeNet, edgeBoard]
       apply Position.inCheck_of_attacksFrom kingAt wk
       change after.attacksFrom ⟨k, 5⟩ ⟨f, 6⟩ = true
-      simp [Board.attacksFrom, wk, Piece.attacks, PieceKind.isSlider, fileGap, rankGap]
+      simp [Board.attacksFrom, wk, Piece.attacksOnEmptyBoard, PieceKind.isSlider, fileGap, rankGap]
       exact ⟨⟨decide_eq_true dx, rfl⟩, fun _ _ _ => Nat.noConfusion⟩)
   simp [Position.status, show p.validate = .ok () from valid, stuck, turn, check, Color.opponent]
   rfl
@@ -120,7 +120,7 @@ theorem eighthRankLift_mate_in_one (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩
   refine ⟨q, ?_, edge_checkmate q k r far (funext fun ⟨f, y⟩ => net f y) rfl finish
     (by intro wing; cases wing <;> rfl)⟩
   exact Position.play_quiet_white_rook _ _ _ rfl rfl source empty
-    (by simp [Piece.attacks, fileGap, rankGap]) clear start finish
+    (by simp [Piece.attacksOnEmptyBoard, fileGap, rankGap]) clear start finish
 
 /-- The edge finish supplies a terminal branch for a strategy selecting this lift. -/
 theorem eighthRankLift_forcesMate (k r : Fin 8) (far : 2 ≤ fileGap ⟨k, 7⟩ ⟨r, 7⟩)

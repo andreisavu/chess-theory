@@ -52,7 +52,7 @@ private def playCore (pos : Position) (m : Move) : Except String Position := do
     board ← castle pos m
   else
     if p.kind == .pawn then
-      if p.attacks m.source m.to then
+      if p.attacksOnEmptyBoard m.source m.to then
         if target.isNone then
           let victim : Square := ⟨m.to.file, m.source.rank⟩
           if pos.enPassant != some m.to ||
@@ -68,7 +68,7 @@ private def playCore (pos : Position) (m : Move) : Except String Position := do
           let passed : Square := ⟨m.source.file, if p.color == .white then 2 else 5⟩
           if (pos.board passed).isSome then throw "double pawn advance is blocked"
           enPassant := some passed
-    else if !p.attacks m.source m.to || (p.kind.isSlider && !pos.board.lineClear m.source m.to) then
+    else if !p.attacksOnEmptyBoard m.source m.to || (p.kind.isSlider && !pos.board.lineClear m.source m.to) then
       throw "invalid movement or blocked path"
     board := board.place m.to (some ⟨p.color, kind⟩)
   let next := { pos with
@@ -109,7 +109,7 @@ number and increments the halfmove clock. -/
 theorem Position.play_quiet_white_rook (p : Position) (a b : Square)
     (turn : p.turn = .white) (rights : p.castling = {})
     (source : p.board a = some ⟨.white, .rook⟩) (empty : p.board b = none)
-    (pattern : (Piece.mk .white .rook).attacks a b = true)
+    (pattern : (Piece.mk .white .rook).attacksOnEmptyBoard a b = true)
     (clear : p.board.lineClear a b = true) (valid : p.LocallyConsistent) :
     let q : Position := { p with
       board := (p.board.place a none).place b (some ⟨.white, .rook⟩)
@@ -195,7 +195,7 @@ private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Squa
       s = king ∧ pc.kind = .king)
     (rights : ∀ wing, pos.castling.has pos.turn wing = false)
     (played : playCore pos m = .ok next) :
-    m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacks king m.to = true ∧
+    m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacksOnEmptyBoard king m.to = true ∧
     next.board = (pos.board.place king none).place m.to (some ⟨pos.turn, .king⟩) ∧
     next.inCheck pos.turn = false ∧ next.turn = pos.turn.opponent ∧
     (pos.castling = {} → next.castling = {}) := by
@@ -217,7 +217,7 @@ private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Squa
           by_cases castling : fileGap m.source m.to = 2
           · simp [playCore, source, target, promotion, castling, noCastle] at played
             contradiction
-          · cases step : (Piece.mk pos.turn .king).attacks m.source m.to
+          · cases step : (Piece.mk pos.turn .king).attacksOnEmptyBoard m.source m.to
             · simp [playCore, source, target, promotion, castling, step] at played
               contradiction
             · refine ⟨rfl, rfl, rfl, ?_⟩
@@ -241,7 +241,7 @@ theorem Position.loneKing_step_with_state {pos next : Position} {m : Move} {king
       s = king ∧ pc.kind = .king)
     (rights : ∀ wing, pos.castling.has pos.turn wing = false)
     (played : pos.play m = .ok next) :
-    m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacks king m.to = true ∧
+    m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacksOnEmptyBoard king m.to = true ∧
     next.board = (pos.board.place king none).place m.to (some ⟨pos.turn, .king⟩) ∧
     next.inCheck pos.turn = false ∧ next.turn = pos.turn.opponent ∧
     (pos.castling = {} → next.castling = {}) := by
@@ -259,7 +259,7 @@ theorem Position.loneKing_step {pos next : Position} {m : Move} {king : Square}
       s = king ∧ pc.kind = .king)
     (rights : ∀ wing, pos.castling.has pos.turn wing = false)
     (played : pos.play m = .ok next) :
-    m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacks king m.to = true ∧
+    m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacksOnEmptyBoard king m.to = true ∧
     next.board = (pos.board.place king none).place m.to (some ⟨pos.turn, .king⟩) ∧
     next.inCheck pos.turn = false := by
   obtain ⟨src, promo, step, board, safe, _⟩ := loneKing_step_with_state onlyKing rights played
@@ -272,7 +272,7 @@ theorem Position.loneKing_hasLegalMove_false (pos : Position) (king : Square)
     (onlyKing : ∀ s pc, pos.board s = some pc → pc.color = pos.turn →
       s = king ∧ pc.kind = .king)
     (rights : ∀ wing, pos.castling.has pos.turn wing = false)
-    (covered : ∀ t, (Piece.mk pos.turn .king).attacks king t = true →
+    (covered : ∀ t, (Piece.mk pos.turn .king).attacksOnEmptyBoard king t = true →
       ({pos with board := (pos.board.place king none).place t (some ⟨pos.turn, .king⟩)}
         : Position).inCheck pos.turn = true) : pos.hasLegalMove = false := by
   unfold hasLegalMove

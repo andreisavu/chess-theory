@@ -16,7 +16,7 @@ def Board.lineClear (board : Board) (a b : Square) : Bool :=
 def Board.attacksFrom (board : Board) (source target : Square) : Bool :=
   match board source with
   | none => false
-  | some p => p.attacks source target && (!p.kind.isSlider || board.lineClear source target)
+  | some p => p.attacksOnEmptyBoard source target && (!p.kind.isSlider || board.lineClear source target)
 
 private def attacksBy (board : Board) (color : Color) (target source : Square) : Bool :=
   (board source).any (·.color == color) && board.attacksFrom source target

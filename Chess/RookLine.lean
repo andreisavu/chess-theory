@@ -37,11 +37,11 @@ theorem Board.rook_attacks_on_line (board : Board) (color : Color) (line : RookL
     have h := List.all_eq_true.mp (segment_on_line line a b aligned) s hs
     simp at h
     simp [empty s h.1.1 h.1.2 h.2]
-  suffices geom : (Piece.mk color .rook).attacks a b = true by
+  suffices geom : (Piece.mk color .rook).attacksOnEmptyBoard a b = true by
     simp [Board.attacksFrom, rook, geom, clear]
   obtain ⟨af, ar⟩ := a
   obtain ⟨bf, br⟩ := b
   cases line <;> simp only [RookLine.coord] at aligned <;> subst_vars <;>
-    simp [Piece.attacks, fileGap, rankGap] at different ⊢ <;> omega
+    simp [Piece.attacksOnEmptyBoard, fileGap, rankGap] at different ⊢ <;> omega
 
 end Chess

@@ -17,7 +17,7 @@ structure Placement (board : Board) (wk rook bk : Square) : Prop where
 /-- White's king defends its rook on any board realizing this placement when the
 two squares are a king step apart. -/
 theorem Placement.rook_defended {b wk rook bk} (place : Placement b wk rook bk)
-    (guarded : (Piece.mk .white .king).attacks wk rook = true) :
+    (guarded : (Piece.mk .white .king).attacksOnEmptyBoard wk rook = true) :
     b.attacksFrom wk rook = true := by
   simp [Board.attacksFrom, place.whiteKing, guarded, PieceKind.isSlider]
 

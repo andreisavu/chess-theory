@@ -30,7 +30,7 @@ def Position.repetitionKey (pos : Position) : RepetitionKey :=
   let ep := pos.enPassant.filter fun target =>
     Square.all.any fun source =>
       pos.board source == some ⟨pos.turn, .pawn⟩ &&
-      (Piece.attacks ⟨pos.turn, .pawn⟩ source target) &&
+      (Piece.attacksOnEmptyBoard ⟨pos.turn, .pawn⟩ source target) &&
       (pos.play ⟨source, target, none⟩).isOk
   ⟨Square.all.map pos.board, pos.turn, pos.castling, ep⟩
 

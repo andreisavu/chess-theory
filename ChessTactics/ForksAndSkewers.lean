@@ -37,7 +37,7 @@ def Board.skewers (board : Board) (source : Square) (value : PieceKind → Int) 
         let rear ← board.firstOccupied front direction
         let nearer ← board front
         let farther ← board rear
-        guard (piece.attacks source front && nearer.color == piece.color.opponent &&
+        guard (piece.attacksOnEmptyBoard source front && nearer.color == piece.color.opponent &&
           farther.color == piece.color.opponent && farther.kind != .king &&
           (nearer.kind == .king || value nearer.kind > value farther.kind))
         return ⟨source, front, rear, direction⟩

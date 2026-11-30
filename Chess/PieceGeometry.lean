@@ -15,7 +15,7 @@ def Color.forward : Color → Int
   | .black => -1
 
 /-- Attack geometry only; destination occupancy and blockers are separate. -/
-def Piece.attacks (p : Piece) (a b : Square) : Bool :=
+def Piece.attacksOnEmptyBoard (p : Piece) (a b : Square) : Bool :=
   let x := fileGap a b
   let y := rankGap a b
   match p.kind with

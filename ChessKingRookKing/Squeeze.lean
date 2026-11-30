@@ -15,8 +15,8 @@ def candidateAfterQuietWhiteRookSlide (p : Position) (src dst : Square) : Positi
 private theorem no_rook_capture {q : Position} {wk rook bk : Square}
     (place : Placement q.board wk rook bk) (turn : q.turn = .black)
     (rights : ∀ wing, q.castling.has .black wing = false)
-    (rookSafe : (Piece.mk .black .king).attacks bk rook = false ∨
-      (Piece.mk .white .king).attacks wk rook = true) :
+    (rookSafe : (Piece.mk .black .king).attacksOnEmptyBoard bk rook = false ∨
+      (Piece.mk .white .king).attacksOnEmptyBoard wk rook = true) :
     (q.play ⟨bk, rook, none⟩).isOk = false := by
   cases capture : q.play ⟨bk, rook, none⟩ with
   | error msg => rfl
@@ -63,8 +63,8 @@ theorem inwardSlide_reducesRoom_afterEveryReply {p : Position} {wk src bk dst : 
     (rights : p.castling = {}) (valid : p.LocallyConsistent)
     (slide : InwardSlide src dst bk)
     (unblocked : wk.file ≠ dst.file ∧ wk.rank ≠ dst.rank)
-    (rookSafe : (Piece.mk .black .king).attacks bk dst = false ∨
-      (Piece.mk .white .king).attacks wk dst = true)
+    (rookSafe : (Piece.mk .black .king).attacksOnEmptyBoard bk dst = false ∨
+      (Piece.mk .white .king).attacksOnEmptyBoard wk dst = true)
     (escape : Move) (flight : ((candidateAfterQuietWhiteRookSlide p src dst).play escape).isOk = true) :
     let q := candidateAfterQuietWhiteRookSlide p src dst
     p.play ⟨src, dst, none⟩ = .ok q ∧ q.status = .playable ∧

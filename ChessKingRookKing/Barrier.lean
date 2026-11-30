@@ -41,7 +41,7 @@ theorem rook_barrier {p q : Position} {m : Move} (line : RookLine) (king rook : 
     have inCheck := Position.inCheck_of_attacksFrom kingAt rookAt attack
     simp [safe] at inCheck
   refine ⟨kingAt, rookAt, ?_⟩
-  simp only [Piece.attacks, Bool.and_eq_true, decide_eq_true_eq] at step
+  simp only [Piece.attacksOnEmptyBoard, Bool.and_eq_true, decide_eq_true_eq] at step
   obtain ⟨⟨dx, dy⟩, _⟩ := step
   cases line <;> simp only [RookLine.coord] at offLine avoids ⊢ <;>
     unfold fileGap at dx <;> unfold rankGap at dy <;> omega
