@@ -31,3 +31,4 @@ import ChessKingRookKing.ExposureReply
 import ChessKingRookKing.ProgressRank
 import ChessKingRookKing.WaitingRank
 import ChessKingRookKing.TwoRoundProgress
+import ChessKingRookKing.SmallRoom

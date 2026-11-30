@@ -1,0 +1,32 @@
+import Chess
+import ChessKingRookKing
+
+namespace Chess.Tests
+
+/-- info: 'Chess.KRK.selectSqueeze_none_of_smallRoom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.selectSqueeze_none_of_smallRoom
+
+/-- info: 'Chess.KRK.smallRoom_two_king_rounds_return' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.smallRoom_two_king_rounds_return
+
+/-- info: 'Chess.KRK.smallRoom_mate_in_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.smallRoom_mate_in_two
+
+-- Kf7 leaves only ...Kh8. The rook can then deliver Rh6#.
+#guard (FEN.parse "8/7k/5KR1/8/8/8/8/8 w - - 0 1").toOption.any fun p =>
+  KRK.room (square "g6") (square "h7") == 3 && (KRK.selectSqueeze? p).isNone &&
+    (KRK.selectKingManeuver? p).any fun (_,m,q) =>
+      m.to == square "f7" && q.forcedMove.any fun (reply,next) =>
+        reply.to == square "h8" && (next.play ⟨square "g6",square "h6",none⟩).toOption.any
+          fun finish => finish.status == .checkmate .white
+
+-- One corner square leaves no flight. A nonmating king maneuver must give
+-- Black a move, so neither basic selector qualifies in this starting position.
+#guard (FEN.parse "7k/6R1/8/8/8/8/8/K7 w - - 0 1").toOption.any fun p =>
+  KRK.room (square "g7") (square "h8") == 2 &&
+    (KRK.selectSqueeze? p).isNone && (KRK.selectKingManeuver? p).isNone
+
+end Chess.Tests

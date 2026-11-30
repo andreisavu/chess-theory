@@ -16,3 +16,4 @@ import ChessKingRookKingTests.EdgeEscapeCoverage
 import ChessKingRookKingTests.Coverage
 import ChessKingRookKingTests.ProgressRank
 import ChessKingRookKingTests.TwoRoundProgress
+import ChessKingRookKingTests.SmallRoom
