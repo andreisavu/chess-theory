@@ -3,18 +3,16 @@ import Chess
 /-! Attack detection and legal moves. -/
 namespace Chess.Tests
 
-private def sq (s : String) : Square := (Square.fromAlgebraic s).getD ⟨0, 0⟩
-
-#guard !Position.initial.board.attacked .white (sq "h6")
-#guard Position.initial.board.attacked .white (sq "c3")
+#guard !Position.initial.board.attacked .white (square "h6")
+#guard Position.initial.board.attacked .white (square "c3")
 #guard Position.initial.legalMoves.length == 20
 
 #guard (Position.initial.legalMoves.map (fun (_, p) => p.legalMoves.length)).sum == 400
 
 private def kingless : Position :=
-  { board := Board.empty.place (sq "a1") (some ⟨.white, .rook⟩) }
+  { board := Board.empty.place (square "a1") (some ⟨.white, .rook⟩) }
 
-#guard !(kingless.play ⟨sq "a1", sq "a2", none⟩).isOk
+#guard !(kingless.play ⟨square "a1", square "a2", none⟩).isOk
 #guard kingless.legalMoves.isEmpty
 #guard kingless.status == .invalid
 

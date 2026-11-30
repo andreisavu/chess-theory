@@ -28,4 +28,8 @@ def Square.kingDistance (a b : Square) : Nat := max (fileGap a b) (rankGap a b)
 def Square.neighbors (s : Square) : List Square :=
   Square.all.filter fun t => s.kingDistance t == 1
 
+/-- A checked algebraic square literal. -/
+def square (text : String) (valid : (Square.fromAlgebraic text).isSome := by decide) : Square :=
+  (Square.fromAlgebraic text).get valid
+
 end Chess
