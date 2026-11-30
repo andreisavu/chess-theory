@@ -47,3 +47,6 @@ import ChessKingRookKing.SmallSqueezeMate
 import ChessKingRookKing.BasicRun
 import ChessKingRookKing.BasicKingRank
 import ChessKingRookKing.BasicExposure
+import ChessKingRookKing.EscapeHomeGeometry
+import ChessKingRookKing.HomeSelection
+import ChessKingRookKing.EscapeRecovery
