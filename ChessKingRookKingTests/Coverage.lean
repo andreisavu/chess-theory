@@ -11,6 +11,19 @@ namespace Chess.Tests
 #guard_msgs in
 #print axioms Chess.KRK.Start.strategyStep
 
+/-- info: 'Chess.KRK.Start.strategyRound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.KRK.Start.strategyRound
+
+-- The complete strategy prepares mate. Black has a move, every reply
+-- preserves the rook, and White's next selected move checkmates.
+#guard (FEN.parse "k7/8/2K5/8/8/8/8/7R w - - 0 1").toOption.any fun p =>
+  let choose := KRK.strategy (fun _ => ⟨square "a1",square "a1",none⟩)
+  (p.play (choose p)).toOption.any fun q =>
+    q.status == .playable && q.legalMoves.all fun (_,next) =>
+      next.board (square "h1") == some ⟨.white,.rook⟩ &&
+        (next.play (choose next)).toOption.any fun finish => finish.status == .checkmate .white
+
 -- The white king blocks the rook's path from h1 to a1; h8 is too close
 -- to Black. Rb1 instead reaches the neighboring b-file and Black can play Ke6.
 #guard (FEN.parse "8/8/5k2/8/8/8/8/K6R w - - 0 1").toOption.any fun p =>
