@@ -103,21 +103,13 @@ def Position.automaticDraw (pos : Position) (prior : List RepetitionKey) :
   | some rule => if pos.status == .playable then some rule else none
   | none => none
 
-private def claimThresholds (pos : Position) (prior : List RepetitionKey) : DrawClaims :=
+/-- Repetition and move-clock thresholds for an intended claim. -/
+def Position.claimThresholds (pos : Position) (prior : List RepetitionKey) : DrawClaims :=
   ⟨pos.repetitions prior ≥ 3, pos.halfmove ≥ 100⟩
 
 /-- Claims based on the current position of a live game. -/
 def Position.drawClaims (pos : Position) (prior : List RepetitionKey) : DrawClaims :=
   if pos.gameStatus prior != .noRecognizedEnding then ⟨false, false⟩
-  else claimThresholds pos prior
-
-/-- Claims a player could make before playing the specified legal move.
-The projected board determines the thresholds even if playing the move would end the game. -/
-def Position.drawClaimsAfter (pos : Position) (prior : List RepetitionKey) (move : Move) :
-    Except String DrawClaims := do
-  if pos.gameStatus prior != .noRecognizedEnding then
-    throw "draw claims require a live game"
-  let next ← pos.play move
-  return claimThresholds next (pos.repetitionKey :: prior)
+  else pos.claimThresholds prior
 
 end Chess

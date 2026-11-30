@@ -43,4 +43,15 @@ def GameStatus.resolve (status : GameStatus) (recorded : Option GameResult) :
     if recorded == some ending.result then .ok (.finished ending.result ending.reason)
     else .error s!"recorded result contradicts {repr ending}"
 
+/-- Claims a player could make before playing the specified legal move.
+The projected board determines the thresholds even if playing the move would end the game. -/
+def GameState.drawClaimsForIntendedMove (game : GameState) (move : Move) :
+    Except String DrawClaims := do
+  let pos := game.position
+  let prior := game.prior
+  if game.status != .noRecognizedEnding then
+    throw "draw claims require a live game"
+  let next ← pos.play move
+  return next.claimThresholds (pos.repetitionKey :: prior)
+
 end Chess

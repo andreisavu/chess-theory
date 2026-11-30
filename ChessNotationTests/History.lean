@@ -45,7 +45,7 @@ private def rookClock := "7k/8/8/8/8/8/8/KR6 w - - 149 76"
 #guard match FEN.parse "7k/5K2/8/6Q1/8/8/8/8 w - - 99 76" with
   | .ok pos => match SAN.play pos "Qg7#" with
     | .ok (move, next) => next.status == .checkmate .white &&
-        (pos.drawClaimsAfter [] move).toOption == some ⟨false, true⟩
+        ((GameState.mk pos []).drawClaimsForIntendedMove move).toOption == some ⟨false, true⟩
     | .error _ => false
   | .error _ => false
 
