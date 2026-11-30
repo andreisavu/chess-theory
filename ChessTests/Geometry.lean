@@ -14,7 +14,7 @@ example : BishopAligned h1 a8 := by decide
 example : ¬ BishopAligned a1 a1 := by decide
 example : ¬ BishopAligned a1 a2 := by decide
 example : a1.parity ≠ a2.parity := by decide
-example : a1.parity = h8.parity := bishop_preserves_parity _ _ (by decide)
+example : a1.parity = h8.parity := BishopAligned.parity_eq (by decide)
 example : Board.empty a1 = none := rfl
 example : (Board.empty.place a1 (some ⟨.white, .king⟩)) a1 =
     some ⟨.white, .king⟩ := by simp
@@ -22,9 +22,9 @@ example : (Board.empty.place a1 (some ⟨.white, .king⟩)) h8 = none := by
   exact Board.place_other _ _ _ _ (by decide)
 
 
-/-- info: 'Chess.bishop_preserves_parity' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Chess.BishopAligned.parity_eq' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in
-#print axioms Chess.bishop_preserves_parity
+#print axioms Chess.BishopAligned.parity_eq
 
 /-- info: 'Chess.bishop_not_aligned_of_different_parity' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in

@@ -334,7 +334,7 @@ uncommitted strategy modules; they are not claims about a published release.
 
 | Current definition or theorem | What it establishes | Boundary |
 | --- | --- | --- |
-| `bishop_preserves_parity` in `Geometry.lean` | One diagonal displacement preserves parity | Occupancy and legal play absent |
+| `BishopAligned.parity_eq` in `Geometry.lean` | One diagonal displacement preserves parity | Occupancy and legal play absent |
 | `Position.play_preserves_localConsistency` in `Move.lean` | Successful play preserves the validation predicate | Local consistency is not historical reachability |
 | `Position.mem_legalMoves_iff` in `Move.lean` | Enumeration agrees with accepted transitions | Agreement with FIDE remains a modeling obligation |
 | `GameState.checkUniqueBoardMoveLine_sound` in `GameForced.lean` | Accepted supplied lines witness uniquely legal live steps and an ending | Does not search or cover strategic choices |

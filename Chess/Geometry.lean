@@ -15,7 +15,7 @@ instance (a b : Square) : Decidable (BishopAligned a b) :=
      a.file.val + a.rank.val = b.file.val + b.rank.val)))
 
 /-- A diagonal move preserves square color. -/
-theorem bishop_preserves_parity (a b : Square) (h : BishopAligned a b) :
+theorem BishopAligned.parity_eq {a b : Square} (h : BishopAligned a b) :
     a.parity = b.parity := by
   rcases h with ⟨_, h | h⟩
   · unfold Square.parity
@@ -27,6 +27,6 @@ theorem bishop_preserves_parity (a b : Square) (h : BishopAligned a b) :
 theorem bishop_not_aligned_of_different_parity (a b : Square)
     (h : a.parity ≠ b.parity) : ¬ BishopAligned a b := by
   intro aligned
-  exact h (bishop_preserves_parity a b aligned)
+  exact h (aligned.parity_eq)
 
 end Chess
