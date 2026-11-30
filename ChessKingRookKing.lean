@@ -34,3 +34,6 @@ import ChessKingRookKing.TwoRoundProgress
 import ChessKingRookKing.SmallRoom
 import ChessKingRookKing.CornerFinish
 import ChessKingRookKing.CornerMate
+import ChessKingRookKing.RookTempo
+import ChessKingRookKing.SmallRoomContinuation
+import ChessKingRookKing.CornerShuttle

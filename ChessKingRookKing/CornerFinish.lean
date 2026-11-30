@@ -3,7 +3,9 @@ import ChessKingRookKing.MateClocks
 
 namespace Chess.KRK
 
-private theorem mate_of_no_flight {p : Position} {w r k : Square} (place : Placement p.board w r k)
+/-- With Black in check and unable to capture the rook, mate follows if
+no adjacent king destination gives an admissible White-to-move placement. -/
+theorem Placement.mate_of_no_flight {p : Position} {w r k : Square} (place : Placement p.board w r k)
     (black : p.turn = .black) (rights : p.castling = {}) (valid : p.LocallyConsistent)
     (safe : (Piece.mk .black .king).attacksOnEmptyBoard k r = false ∨
       (Piece.mk .white .king).attacksOnEmptyBoard w r = true)
@@ -56,7 +58,7 @@ theorem cornerFinish_prepares {p : Position} {w r k d t s : Square} (place : Pla
   obtain ⟨post,black,noRights⟩ := place.after_whiteKing turn rights rfl first
   obtain ⟨start,kept⟩ := post.start_after_nonExposed_reply black noRights safe reply
   obtain ⟨final,blackLast,rightsLast⟩ := kept.after_whiteRook start.whiteTurn start.noCastling rfl finish
-  have mate := mate_of_no_flight final blackLast rightsLast (Position.play_preserves_localConsistency finish)
+  have mate := final.mate_of_no_flight blackLast rightsLast (Position.play_preserves_localConsistency finish)
     rookSafe stuck checked
   have off : ¬(r.file = k.file ∨ r.rank = k.rank) := by intro aligned; simp [room,aligned] at small
   have inside {m z} (played : q.play m = .ok z) := post.sameRoom_after_dividing_reply black noRights divides safe
