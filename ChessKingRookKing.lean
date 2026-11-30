@@ -32,3 +32,5 @@ import ChessKingRookKing.ProgressRank
 import ChessKingRookKing.WaitingRank
 import ChessKingRookKing.TwoRoundProgress
 import ChessKingRookKing.SmallRoom
+import ChessKingRookKing.CornerFinish
+import ChessKingRookKing.CornerMate

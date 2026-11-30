@@ -17,3 +17,4 @@ import ChessKingRookKingTests.Coverage
 import ChessKingRookKingTests.ProgressRank
 import ChessKingRookKingTests.TwoRoundProgress
 import ChessKingRookKingTests.SmallRoom
+import ChessKingRookKingTests.CornerMate
