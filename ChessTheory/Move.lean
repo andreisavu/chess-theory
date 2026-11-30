@@ -1,65 +1,7 @@
-import ChessTheory.Position
+import ChessTheory.Validation
 
-/-! Orthodox board attacks and legal transitions. -/
+/-! Orthodox legal transitions and their enumeration. -/
 namespace ChessTheory
-
-private def slider (k : PieceKind) : Bool :=
-  k == .rook || k == .bishop || k == .queen
-
-private def distance (a b : Square) : Nat := max (fileGap a b) (rankGap a b)
-
-private def lineClear (board : Board) (a b : Square) : Bool :=
-  let n := distance a b
-  !Square.all.any fun s =>
-    distance a s != 0 && distance s b != 0 &&
-    fileGap a s + fileGap s b == fileGap a b &&
-    rankGap a s + rankGap s b == rankGap a b &&
-    distance a s + distance s b == n && (board s).isSome
-
-/-- Whether a side attacks a square, including defended pieces and attacks by pinned pieces. -/
-def Board.attacked (board : Board) (color : Color) (target : Square) : Bool :=
-  Square.all.any fun source =>
-    match board source with
-    | none => false
-    | some p => p.color == color && p.attacks source target &&
-        (!slider p.kind || lineClear board source target)
-
-/-- Whether the specified side has a king under attack. -/
-def Position.inCheck (pos : Position) (color : Color) : Bool :=
-  Square.all.any fun s =>
-    pos.board s == some ⟨color, .king⟩ && pos.board.attacked color.opponent s
-
-/-- Check local invariants required by legal play, independent of reachability. -/
-def Position.validate (pos : Position) : Except String Unit := do
-  if pos.fullmove == 0 then throw "fullmove number must be positive"
-  let elapsed := 2 * (pos.fullmove - 1) + (if pos.turn == .black then 1 else 0)
-  if pos.halfmove > elapsed then throw "halfmove clock exceeds elapsed plies"
-  for color in [Color.white, .black] do
-    let pieces := Square.all.filterMap fun s => (pos.board s).filter (·.color == color)
-    if (pieces.filter (·.kind == .king)).length != 1 then
-      throw s!"expected one {repr color} king"
-    if (pieces.filter (·.kind == .pawn)).length > 8 || pieces.length > 16 then
-      throw s!"too many pieces or pawns for {repr color}"
-    for wing in [true, false] do
-      if pos.castling.has color wing &&
-          (pos.board ⟨4, color.homeRank⟩ != some ⟨color, .king⟩ ||
-           pos.board ⟨if wing then 7 else 0, color.homeRank⟩ != some ⟨color, .rook⟩) then
-        throw "castling right requires a king and rook on their home squares"
-  if Square.all.any (fun s =>
-      (s.rank == 0 || s.rank == 7) && (pos.board s).any (·.kind == .pawn)) then
-    throw "pawn on a promotion rank"
-  if let some target := pos.enPassant then
-    let (targetRank, pawnRank, originRank) : Fin 8 × Fin 8 × Fin 8 :=
-      if pos.turn == .white then (5, 4, 6) else (2, 3, 1)
-    if target.rank != targetRank || (pos.board target).isSome ||
-        (pos.board ⟨target.file, originRank⟩).isSome ||
-        pos.board ⟨target.file, pawnRank⟩ != some ⟨pos.turn.opponent, .pawn⟩ ||
-        pos.halfmove != 0 || (pos.turn == .white && pos.fullmove == 1) then
-      throw "en passant target is inconsistent with a double pawn advance"
-  if pos.inCheck pos.turn.opponent then throw "side that just moved cannot be in check"
-
-/-- The local validity predicate used by the executable rules. -/
-def Position.Valid (pos : Position) : Prop := pos.validate = .ok ()
 
 /-- A coordinate move, with a promotion choice when required. -/
 structure Move where
@@ -83,7 +25,7 @@ private def castle (pos : Position) (m : Move) : Except String Board := do
   let king : Piece := ⟨c, .king⟩
   if m.source != home || m.to.rank != c.homeRank || (!wing && m.to.file != 2) ||
       !pos.castling.has c wing || pos.board rook != some ⟨c, .rook⟩ ||
-      !lineClear pos.board home rook then
+      !pos.board.lineClear home rook then
     throw "castling unavailable or obstructed"
   let vacated := pos.board.place home none
   if pos.inCheck c || (vacated.place cross (some king)).attacked c.opponent cross then
@@ -136,7 +78,7 @@ private def playCore (pos : Position) (m : Move) : Except String Position := do
           let passed : Square := ⟨m.source.file, if p.color == .white then 2 else 5⟩
           if (pos.board passed).isSome then throw "double pawn advance is blocked"
           enPassant := some passed
-    else if !p.attacks m.source m.to || (slider p.kind && !lineClear pos.board m.source m.to) then
+    else if !p.attacks m.source m.to || (p.kind.isSlider && !pos.board.lineClear m.source m.to) then
       throw "invalid movement or blocked path"
     board := board.place m.to (some ⟨p.color, kind⟩)
   let next := { pos with

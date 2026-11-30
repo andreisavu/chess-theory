@@ -1,4 +1,4 @@
-import ChessTheory.Move
+import ChessTheory.Validation
 
 /-! Parser for six-field orthodox Forsyth–Edwards notation. -/
 namespace ChessTheory.FEN

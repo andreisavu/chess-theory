@@ -21,8 +21,8 @@ jobs:
           key: lean-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}
       - name: Check module structure
         run: lake lint
-      - name: Check library and examples
-        run: lake build
+      - name: Check Lean regression suite
+        run: lake test
       - name: Install Bubblewrap
         run: |
           sudo apt-get update

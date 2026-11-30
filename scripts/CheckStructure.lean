@@ -7,7 +7,7 @@ private def tests := "ChessTheoryTests.lean"
 private def maxLines := 300
 private def maxImports := 8
 
-private def checkFile (root : System.FilePath) (source : String) : IO Bool := do
+private def checkFile (root : System.FilePath) (source : String) (expected : List String) : IO Bool := do
   let mut passed := true
   let contents ← IO.FS.readFile (root / source)
   let lines := (contents.splitOn "\n").length - (if contents.endsWith "\n" || contents.isEmpty then 1 else 0)
@@ -42,6 +42,10 @@ private def checkFile (root : System.FilePath) (source : String) : IO Bool := do
         else "import the specific library modules you use"
       IO.eprintln s!"{source}: forbidden import of {dep}; {fix}."
       passed := false
+  for modulePath in expected do
+    if !imports.contains modulePath then
+      IO.eprintln s!"{source}: missing import for {modulePath}; add it to the test entry point."
+      passed := false
   return passed
 
 /-- Run the structure checks from the project root. -/
@@ -49,11 +53,14 @@ def main : IO UInt32 := do
   let root ← IO.currentDir
   let library ← System.FilePath.walkDir "ChessTheory"
   let testModules ← System.FilePath.walkDir "ChessTheoryTests"
-  let modules := library ++ testModules
+  let leanFiles := fun (paths : Array System.FilePath) =>
+    paths.toList.filterMap fun path =>
+      if path.extension == some "lean" then some path.toString else none
+  let testFiles := leanFiles testModules
   let mut passed := true
-  for file in [umbrella, tests] ++ (modules.toList.filterMap fun path =>
-      if path.extension == some "lean" then some path.toString else none) do
-    passed := (← checkFile root file) && passed
+  for file in [umbrella, tests] ++ leanFiles library ++ testFiles do
+    let expected := if file == tests then testFiles else []
+    passed := (← checkFile root file expected) && passed
   if passed then
     IO.println "Lean module structure checks passed."
     return 0

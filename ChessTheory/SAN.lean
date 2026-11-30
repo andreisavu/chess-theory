@@ -42,7 +42,7 @@ def play (pos : Position) (token : String) : Except String (Move × Position) :=
   let [(m, next)] := legal.filter (fun (m, _) => core pos legal m == body)
     | throw s!"'{token}' does not identify a unique legal SAN move"
   let check := next.inCheck next.turn
-  let expected := if check then (if next.legalMoves.isEmpty then "#" else "+") else ""
+  let expected := if check then (if !next.hasLegalMove then "#" else "+") else ""
   if suffix != expected then
     throw s!"'{token}' has incorrect check or mate suffix; expected '{body}{expected}'"
   return (m, next)

@@ -1,4 +1,4 @@
-import ChessTheory.PieceGeometry
+import ChessTheory.Basic
 
 /-! Position state for orthodox chess. -/
 namespace ChessTheory

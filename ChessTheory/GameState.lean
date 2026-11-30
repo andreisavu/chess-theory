@@ -1,39 +1,7 @@
 import ChessTheory.History
-import ChessTheory.SAN
 
 /-! Live play and terminal states under the implemented rules. -/
 namespace ChessTheory
-
-/-- An ending established by the board or observed history. -/
-inductive GameEnding where
-  /-- The given side delivered checkmate. -/
-  | checkmate (winner : Color)
-  /-- The side to move has no legal move and is outside check. -/
-  | stalemate
-  /-- An automatic draw rule has taken effect. -/
-  | automaticDraw (rule : AutomaticDraw)
-  deriving Repr, DecidableEq
-
-/-- The game result implied by an established ending. -/
-def GameEnding.result : GameEnding → GameResult
-  | .checkmate winner => .win winner
-  | .stalemate | .automaticDraw _ => .draw
-
-/-- The record's end reason implied by an established ending. -/
-def GameEnding.reason : GameEnding → EndReason
-  | .checkmate _ => .checkmate
-  | .stalemate => .stalemate
-  | .automaticDraw rule => .automaticDraw rule
-
-/-- The status of a game under rules decidable from the board and observed history. -/
-inductive GameStatus where
-  /-- The position violates the local validity contract. -/
-  | invalid
-  /-- The game can continue. -/
-  | live
-  /-- The board or observed history determines the result. -/
-  | ended (ending : GameEnding)
-  deriving Repr, DecidableEq
 
 /-- A position with the repetition history observed before it. -/
 structure GameState where
@@ -44,14 +12,7 @@ structure GameState where
 
 /-- Check which board or history rule, if any, ends this game. -/
 def GameState.status (game : GameState) : GameStatus :=
-  match game.position.status with
-  | .invalid => .invalid
-  | .checkmate winner => .ended (.checkmate winner)
-  | .stalemate => .ended .stalemate
-  | .playable =>
-    match game.position.automaticDraw game.prior with
-    | some rule => .ended (.automaticDraw rule)
-    | none => .live
+  game.position.gameStatus game.prior
 
 /-- Reject moves on invalid boards and after recognized endings. -/
 def GameState.requireLive (game : GameState) : Except String Unit :=
@@ -68,12 +29,6 @@ def GameState.play (game : GameState) (move : Move) : Except String GameState :=
   game.requireLive
   let position ← game.position.play move
   return advance game position
-
-/-- Resolve and apply SAN in a live game, recording the previous position. -/
-def GameState.playSAN (game : GameState) (token : String) : Except String (Move × GameState) := do
-  game.requireLive
-  let (move, position) ← SAN.play game.position token
-  return (move, advance game position)
 
 /-- Reconcile the observed status with a result from a game record. -/
 def GameStatus.resolve (status : GameStatus) (recorded : Option GameResult) :

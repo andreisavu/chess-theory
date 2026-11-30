@@ -3,6 +3,37 @@ import ChessTheory.Outcome
 /-! History-dependent draw conditions for orthodox chess. -/
 namespace ChessTheory
 
+/-- An ending established by the board or observed history. -/
+inductive GameEnding where
+  /-- The given side delivered checkmate. -/
+  | checkmate (winner : Color)
+  /-- The side to move has no legal move and is outside check. -/
+  | stalemate
+  /-- An automatic draw rule has taken effect. -/
+  | automaticDraw (rule : AutomaticDraw)
+  deriving Repr, DecidableEq
+
+/-- The game result implied by an established ending. -/
+def GameEnding.result : GameEnding → GameResult
+  | .checkmate winner => .win winner
+  | .stalemate | .automaticDraw _ => .draw
+
+/-- The record's end reason implied by an established ending. -/
+def GameEnding.reason : GameEnding → EndReason
+  | .checkmate _ => .checkmate
+  | .stalemate => .stalemate
+  | .automaticDraw rule => .automaticDraw rule
+
+/-- The status of a game under rules decidable from the board and observed history. -/
+inductive GameStatus where
+  /-- The position violates the local validity contract. -/
+  | invalid
+  /-- The game can continue. -/
+  | live
+  /-- The board or observed history determines the result. -/
+  | ended (ending : GameEnding)
+  deriving Repr, DecidableEq
+
 /-- An identity for repetition: placement, side to move, and legal move rights. -/
 structure RepetitionKey where
   /-- Piece placement in rank-major order. -/
@@ -48,29 +79,43 @@ structure DrawClaims where
   fiftyMoves : Bool
   deriving Repr, DecidableEq
 
-/-- Detect an automatic draw. Checkmate on the last move takes precedence. -/
+private def drawRule (pos : Position) (prior : List RepetitionKey) : Option AutomaticDraw :=
+  if pos.deadByMaterial then some .deadPosition
+  else if pos.halfmove ≥ 150 then some .seventyFiveMoves
+  else if pos.repetitions prior ≥ 5 then some .fivefoldRepetition
+  else none
+
+/-- Classify a position with the history observed before it. Board endings take precedence. -/
+def Position.gameStatus (pos : Position) (prior : List RepetitionKey) : GameStatus :=
+  match pos.status with
+  | .invalid => .invalid
+  | .checkmate winner => .ended (.checkmate winner)
+  | .stalemate => .ended .stalemate
+  | .playable =>
+    match drawRule pos prior with
+    | some rule => .ended (.automaticDraw rule)
+    | none => .live
+
+/-- Detect an automatic draw, giving mate and stalemate precedence. -/
 def Position.automaticDraw (pos : Position) (prior : List RepetitionKey) :
     Option AutomaticDraw :=
-  let candidate :=
-    if pos.deadByMaterial then some .deadPosition
-    else if pos.halfmove ≥ 150 then some .seventyFiveMoves
-    else if pos.repetitions prior ≥ 5 then some .fivefoldRepetition
-    else none
-  candidate.filter fun _ => pos.status == .playable
+  match drawRule pos prior with
+  | some rule => if pos.status == .playable then some rule else none
+  | none => none
 
 private def claimThresholds (pos : Position) (prior : List RepetitionKey) : DrawClaims :=
   ⟨pos.repetitions prior ≥ 3, pos.halfmove ≥ 100⟩
 
 /-- Claims based on the current position of a live game. -/
 def Position.drawClaims (pos : Position) (prior : List RepetitionKey) : DrawClaims :=
-  if pos.status != .playable || (pos.automaticDraw prior).isSome then ⟨false, false⟩
+  if pos.gameStatus prior != .live then ⟨false, false⟩
   else claimThresholds pos prior
 
 /-- Claims a player could make before playing the specified legal move.
 The projected board determines the thresholds even if playing the move would end the game. -/
 def Position.drawClaimsAfter (pos : Position) (prior : List RepetitionKey) (move : Move) :
     Except String DrawClaims := do
-  if pos.status != .playable || (pos.automaticDraw prior).isSome then
+  if pos.gameStatus prior != .live then
     throw "draw claims require a live game"
   let next ← pos.play move
   return claimThresholds next (pos.repetitionKey :: prior)

@@ -3,6 +3,7 @@ import Lake
 open Lake DSL
 
 package chessTheory where
+  testDriver := "ChessTheoryTests"
   version := v!"0.1.0"
   leanOptions := #[
     ⟨`warningAsError, true⟩,
@@ -22,6 +23,6 @@ lean_lib ChessTheoryTests where
 script checkStructure do
   let child ← IO.Process.spawn {
     cmd := "lean"
-    args := #["--run", "scripts/CheckStructure.lean"]
+    args := #["-DwarningAsError=true", "-Dlinter.all=true", "--run", "scripts/CheckStructure.lean"]
   }
   child.wait

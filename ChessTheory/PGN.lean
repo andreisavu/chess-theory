@@ -1,5 +1,5 @@
 import ChessTheory.FEN
-import ChessTheory.GameState
+import ChessTheory.GameSAN
 
 /-! Loading and stepping the main line of an orthodox PGN game. -/
 namespace ChessTheory.PGN

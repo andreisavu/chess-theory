@@ -33,6 +33,18 @@ represented by coordinate-sum parity. A board is a function from squares to
 optional pieces; it need not represent a reachable or legal chess position.
 `BishopAligned` excludes staying still but does not check occupancy or king safety.
 
+## Module dependencies
+
+`Basic`, `Position`, and piece geometry define the data and movement patterns.
+`Attack` checks occupancy and blockers, and `Validation` builds on attack
+queries to check local position invariants. FEN uses `Validation` directly.
+`Move` adds legal transitions and enumeration. `Outcome`, `History`, and
+`GameState` build on those rules to adjudicate observed play. SAN and PGN are
+notation adapters. The forced-line modules use the rules directly.
+
+Run `lake test` to check the Lean regression suite. `lake lint` also verifies
+that each test file is imported by the test entry point.
+
 ## Positions and game replay
 
 - `PieceGeometry` defines empty-board attack patterns and a separate pawn advance.

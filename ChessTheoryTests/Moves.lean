@@ -44,3 +44,11 @@ private def kingless : Position :=
 #guard kingless.status == .invalid
 
 end ChessTheory.Tests
+
+/-- info: 'ChessTheory.Position.play_preserves_valid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ChessTheory.Position.play_preserves_valid
+
+/-- info: 'ChessTheory.Position.mem_legalMoves_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ChessTheory.Position.mem_legalMoves_iff
