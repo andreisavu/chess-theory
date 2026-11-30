@@ -68,7 +68,15 @@ namespace Chess.Tests
 #guard KRK.lPattern (square "c5") (square "c4") (square "e5")
 #guard !KRK.lPattern (square "c5") (square "b5") (square "e5")
 
--- With Black confined near h8, stepping onto the edge is disallowed.
+-- White cannot join Black on the h-file edge.
 #guard !KRK.smallRoomKingStep (square "g6") (square "h6") (square "g7") (square "h8")
+
+-- The reference back-move test uses the starting king distance and the
+-- rook's distance from the particular edge toward which White steps.
+#guard KRK.smallRoomKingStep (square "e4") (square "f5") (square "g6") (square "h7")
+#guard KRK.smallRoomKingStep (square "f6") (square "f7") (square "g6") (square "h8")
+#guard !KRK.smallRoomKingStep (square "f6") (square "g5") (square "g6") (square "h7")
+-- White can reach the eighth rank when Black is on a different edge.
+#guard KRK.smallRoomKingStep (square "e7") (square "f8") (square "g6") (square "h7")
 
 end Chess.Tests

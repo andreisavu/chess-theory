@@ -22,4 +22,20 @@ example (fallback : Position → Move) :
   verify (square "a1") (square "a3") && !verify (square "a1") (square "b2") &&
     !verify (square "a3") (square "a4")
 
+private def followsToMate (p : Position) : List (Move × Square) → Move → Bool
+  | [], finish =>
+    let chosen := KRK.strategy (fun _ => ⟨square "a1",square "a1",none⟩) p
+    chosen == finish && (p.play chosen).toOption.any fun q => q.status == .checkmate .white
+  | (move,replyTo) :: tail, finish =>
+    let chosen := KRK.strategy (fun _ => ⟨square "a1",square "a1",none⟩) p
+    chosen == move && (p.play chosen).toOption.any fun q =>
+      q.forcedMove.any fun (reply,next) => reply.to == replyTo && followsToMate next tail finish
+
+-- The earlier edge test sent the king from f6 back to f5 and repeated
+-- the initial board. The full selector now mates against every reply.
+#guard (FEN.parse "8/7k/6R1/5K2/8/8/8/8 w - - 0 1").toOption.any fun p =>
+  followsToMate p [(⟨square "f5",square "f6",none⟩,square "h8"),
+    (⟨square "f6",square "f7",none⟩,square "h7"),(⟨square "g6",square "a6",none⟩,square "h8")]
+    ⟨square "a6",square "h6",none⟩
+
 end Chess.Tests

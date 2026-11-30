@@ -34,16 +34,22 @@ def lPattern (w r k : Square) : Bool :=
   (w.file == k.file && rankGap w k == 2 && w.rank == r.rank && fileGap w r == 1) ||
   (w.rank == k.rank && fileGap w k == 2 && w.file == r.file && rankGap w r == 1)
 
-private def towardEdge (w dst k : Fin 8) : Bool :=
-  (k == 0 && dst < w) || (k == 7 && w < dst)
+private def sharedEdge (a b : Fin 8) : Bool :=
+  (a == 0 && b == 0) || (a == 7 && b == 7)
 
-/-- In a room of score three or less, keep White's king off the edge. A king
-landing adjacent to its rook must also avoid advancing toward Black's edge. -/
+private def backStep (w dst r k : Fin 8) : Bool :=
+  (k == 0 && r == 1 && dst < w) || (k == 7 && r == 6 && w < dst)
+
+/-- In a small room, keep the two kings off a shared edge. When White
+starts adjacent to its rook, it must also avoid advancing toward an edge
+occupied by Black with the rook one line inside it. The tests follow
+`on_same_edge`, `back_move`, `approach_cond`, and `keep_room_cond` in the
+[authors' Isabelle-2015 KRKStrategy.thy](https://argo.matf.bg.ac.rs/downloads/formalizations/krk-strategy.zip). -/
 def smallRoomKingStep (w dst r k : Square) : Bool :=
   room r k > 3 ||
-    (dst.file != 0 && dst.file != 7 && dst.rank != 0 && dst.rank != 7 &&
-      (dst.kingDistance r != 1 ||
-        !(towardEdge w.file dst.file k.file || towardEdge w.rank dst.rank k.rank)))
+    (!(sharedEdge dst.file k.file || sharedEdge dst.rank k.rank) &&
+      (w.kingDistance r != 1 ||
+        !(backStep w.file dst.file r.file k.file || backStep w.rank dst.rank r.rank k.rank)))
 
 /-- Classify a legal White move using the resulting placement. Where both
 maneuvers qualify, approach has priority. -/
