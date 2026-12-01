@@ -70,7 +70,8 @@ def main : IO UInt32 := do
   let endings := ["ChessKingRookKing", "ChessKingKnightKing", "ChessKingBishopKing"]
   for name in endings do
     passed := (← checkLibrary root name ["Chess"] "Endgames/") && passed
-  let suites := ("Chess" :: extensions ++ endings).map (· ++ "Tests.lean")
+  passed := (← checkLibrary root "ChessKingPawnKing" ["Chess", "ChessKingRookKing"] "Endgames/") && passed
+  let suites := ("Chess" :: extensions ++ endings ++ ["ChessKingPawnKing"]).map (· ++ "Tests.lean")
   let driver ← checkFile root "ChessAllTests.lean" suites.contains suites
   if passed && driver then
     IO.println "Lean module structure checks passed."

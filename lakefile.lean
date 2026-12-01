@@ -71,3 +71,11 @@ lean_lib ChessKingBishopKing where
 @[default_target]
 lean_lib ChessKingBishopKingTests where
   srcDir := "Endgames"
+
+@[default_target]
+lean_lib ChessKingPawnKing where
+  srcDir := "Endgames"
+
+@[default_target]
+lean_lib ChessKingPawnKingTests where
+  srcDir := "Endgames"

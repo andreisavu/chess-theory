@@ -13,6 +13,10 @@ Install [elan](https://lean-lang.org/install/) and run `lake build`. The reposit
 | [ChessKingKnightKing](Endgames/ChessKingKnightKing.lean) | Prove that no legal continuation of king and knight versus king reaches checkmate | [Capture and near miss](Endgames/ChessKingKnightKingTests/NoMate.lean) |
 | [ChessKingBishopKing](Endgames/ChessKingBishopKing.lean) | Prove that no legal continuation of king and bishop versus king reaches checkmate | [Capture and near miss](Endgames/ChessKingBishopKingTests/NoMate.lean) |
 
+| [ChessKingPawnKing](Endgames/ChessKingPawnKing.lean) | Prove a winning rook promotion from KPK | [Promotion tests](Endgames/ChessKingPawnKingTests/RookPromotion.lean) |
+
+See the [endgame guide](Endgames/README.md) for theorem scopes, examples and conversions between material classes.
+
 ## Replay a game
 
 ```lean
