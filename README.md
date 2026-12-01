@@ -9,8 +9,9 @@ Install [elan](https://lean-lang.org/install/) and run `lake build`. The reposit
 | [Chess](Chess.lean) | Board geometry, FEN, legal moves, game rules, and strategy proofs | [Core tests](ChessTests/) |
 | [ChessNotation](ChessNotation.lean) | Resolve SAN or replay a PGN main line | [Replay tests](ChessNotationTests/PGN.lean) |
 | [ChessTactics](ChessTactics.lean) | Explain checks, evasions, pins, forks, skewers, and discovered attacks | [Tactics tests](ChessTacticsTests/) |
-| [ChessKingRookKing](ChessKingRookKing.lean) | Force checkmate with king and rook against a lone king | [Proof explained](KRK.md) · [Endgame tests](ChessKingRookKingTests/) |
-| [ChessKingKnightKing](ChessKingKnightKing.lean) | Prove that no legal continuation of king and knight versus king reaches checkmate | [Capture and near miss](ChessKingKnightKingTests/NoMate.lean) |
+| [ChessKingRookKing](Endgames/ChessKingRookKing.lean) | Force checkmate with king and rook against a lone king | [Proof explained](KRK.md) · [Endgame tests](Endgames/ChessKingRookKingTests/) |
+| [ChessKingKnightKing](Endgames/ChessKingKnightKing.lean) | Prove that no legal continuation of king and knight versus king reaches checkmate | [Capture and near miss](Endgames/ChessKingKnightKingTests/NoMate.lean) |
+| [ChessKingBishopKing](Endgames/ChessKingBishopKing.lean) | Prove that no legal continuation of king and bishop versus king reaches checkmate | [Capture and near miss](Endgames/ChessKingBishopKingTests/NoMate.lean) |
 
 ## Replay a game
 

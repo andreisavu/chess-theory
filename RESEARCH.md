@@ -1,6 +1,6 @@
 # Chess research
 
-The board-level king-and-rook winning strategy is proved for every admitted White-to-move start. [KRK explainer](KRK.md) · [Lean theorem](ChessKingRookKing/WinningStrategy.lean)
+The board-level king-and-rook winning strategy is proved for every admitted White-to-move start. [KRK explainer](KRK.md) · [Lean theorem](Endgames/ChessKingRookKing/WinningStrategy.lean)
 
 ## Open proof obligations
 

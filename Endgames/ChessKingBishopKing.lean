@@ -1,0 +1,5 @@
+import ChessKingBishopKing.Placement
+import ChessKingBishopKing.Flight
+import ChessKingBishopKing.Check
+import ChessKingBishopKing.Validation
+import ChessKingBishopKing.NoMate

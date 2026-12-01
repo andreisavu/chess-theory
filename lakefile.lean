@@ -36,10 +36,12 @@ lean_lib ChessTacticsTests where
 
 @[default_target]
 lean_lib ChessKingRookKing where
+  srcDir := "Endgames"
   globs := #[.one `ChessKingRookKing, .submodules `ChessKingRookKing]
 
 @[default_target]
 lean_lib ChessKingRookKingTests where
+  srcDir := "Endgames"
   globs := #[.one `ChessKingRookKingTests, .submodules `ChessKingRookKingTests]
 
 @[default_target]
@@ -55,7 +57,17 @@ script checkStructure do
   child.wait
 
 @[default_target]
-lean_lib ChessKingKnightKing
+lean_lib ChessKingKnightKing where
+  srcDir := "Endgames"
 
 @[default_target]
-lean_lib ChessKingKnightKingTests
+lean_lib ChessKingKnightKingTests where
+  srcDir := "Endgames"
+
+@[default_target]
+lean_lib ChessKingBishopKing where
+  srcDir := "Endgames"
+
+@[default_target]
+lean_lib ChessKingBishopKingTests where
+  srcDir := "Endgames"
