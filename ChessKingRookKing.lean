@@ -68,3 +68,6 @@ import ChessKingRookKing.RecoveryRound
 import ChessKingRookKing.EscapeLandingGeometry
 import ChessKingRookKing.EscapeContinuation
 import ChessKingRookKing.RecoveryMate
+import ChessKingRookKing.RookMateWitness
+import ChessKingRookKing.FinalRecoveryGeometry
+import ChessKingRookKing.WinningStrategy

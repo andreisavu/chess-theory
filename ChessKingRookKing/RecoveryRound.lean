@@ -19,7 +19,8 @@ structure RecoveryRound (p : Position) (rule : RookRule) (next : Position) : Pro
   /-- The selected rook maneuver and a legal Black reply lead to the endpoint. -/
   moves : ∃ m q reply, selectRookManeuver? p = some (rule,m,q) ∧ q.play reply = .ok next
 
-private theorem no_witness {p rule next w r k} (round : RecoveryRound p rule next)
+/-- Both basic selectors have declined on a recovery turn. -/
+theorem RecoveryRound.no_basic_witness {p rule next w r k} (round : RecoveryRound p rule next)
     (h : Placement p.board w r k) : hasBasicWitness w r k = false := by
   cases witness : hasBasicWitness w r k with
   | false => rfl
@@ -56,13 +57,14 @@ private theorem home_clear {p q w r k m} (s : Start p) (h : Placement p.board w 
       bind,Except.bind,pure,Except.pure] at core
   contradiction
 
-private theorem recovery_predecessor {p mid w r k m q reply} {prior : Square → Square → Bool}
+/-- A legal home round supplies backward evidence, retaining any fact about its origin. -/
+theorem RecoveryRound.home_predecessor {p mid w r k m q reply} {prior : Square → Square → Bool}
     (round : RecoveryRound p .home mid) (h : Placement p.board w r k)
     (found : selectRookManeuver? p = some (.home,m,q)) (legal : q.play reply = .ok mid)
     (past : prior r k = true) : hasRecoveryHomePredecessor w m.to reply.to prior = true := by
   obtain ⟨safe,clear⟩ := home_clear round.start h found
   apply predecessor_of_home round.start h found legal
-  simp [no_witness round h,safe,clear,past]
+  simp [round.no_basic_witness h,safe,clear,past]
 
 /-- Every two consecutive home rounds of the full strategy end in a
 large room with a basic move available. White forces board mate from
@@ -80,8 +82,8 @@ theorem RecoveryRound.two_home_mate {p mid last}
   have s' := second.start
   obtain ⟨finish,lastPlace⟩ :=
     (selectRookManeuver_survival midPlace s'.whiteTurn s'.noCastling home').2.2 defense last two
-  have past := recovery_predecessor (prior := fun _ _ => true) first h home one rfl
-  have pair := recovery_predecessor (prior := fun src prev => hasRecoveryHomePredecessor w src prev fun _ _ => true)
+  have past := RecoveryRound.home_predecessor (prior := fun _ _ => true) first h home one rfl
+  have pair := RecoveryRound.home_predecessor (prior := fun src prev => hasRecoveryHomePredecessor w src prev fun _ _ => true)
     second midPlace home' two past
   have ok := ((start_iff_admissible lastPlace finish.whiteTurn finish.noCastling finish.noEnPassant).mp finish).1
   have large : 3 < progressRank last / 15 := by
