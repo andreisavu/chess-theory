@@ -61,3 +61,5 @@ import ChessKingRookKing.KingBlockSound
 import ChessKingRookKing.KingBlockCheck
 import ChessKingRookKing.ThreeRoundRank
 import ChessKingRookKing.BasicMate
+import ChessKingRookKing.HomePairGeometry
+import ChessKingRookKing.HomePairMate

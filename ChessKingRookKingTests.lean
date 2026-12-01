@@ -27,3 +27,4 @@ import ChessKingRookKingTests.HomeRounds
 import ChessKingRookKingTests.BasicSmallRoom
 import ChessKingRookKingTests.BasicContinuation
 import ChessKingRookKingTests.ThreeRoundRank
+import ChessKingRookKingTests.HomePairMate
