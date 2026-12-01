@@ -1,0 +1,191 @@
+<div id="krk-lemma-walk">
+  <h2>How White makes progress</h2>
+  <div class="krk-layout">
+    <div class="krk-figure">
+      <div class="krk-diagram">
+        <div class="krk-ranks text-small" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+        <svg class="krk-board" viewBox="0 0 8 8" role="img" aria-labelledby="krk-board-title krk-board-description">
+          <title id="krk-board-title">King and rook versus king</title>
+          <desc id="krk-board-description"></desc>
+          <g class="krk-squares"></g><g class="krk-ink"></g>
+        </svg>
+        <div class="krk-files text-small" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
+      </div>
+      <div class="krk-proof" hidden>
+        <h3>One block of play</h3>
+        <div class="krk-trunk">
+          <div>White plays the strategy’s move.</div>
+          <div>Cover every legal Black reply.</div>
+          <div>Within the round limit, each branch ends in one of two ways.</div>
+        </div>
+        <div class="krk-fork">
+          <div><strong>White mates</strong><br><span class="text-small">This branch ends.</span></div>
+          <div><strong>White moves again at a smaller rank</strong><br><span class="text-small">Apply the same argument here.</span></div>
+        </div>
+      </div>
+      <div class="krk-readout tabular-nums"></div>
+    </div>
+    <div class="krk-rail">
+      <div role="group" aria-label="Choose a proof step" class="krk-menu"></div>
+      <label class="form-label krk-reply" hidden>Black’s reply to Kb4
+        <select class="form-select" aria-label="Black’s reply to Kb4">
+          <option value="d6">Kd6</option><option value="e6">Ke6</option><option value="e7" selected>Ke7</option><option value="d8">Kd8</option><option value="e8">Ke8</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="krk-caption" aria-live="polite" aria-atomic="true">
+    <strong class="krk-status"></strong>
+    <div class="krk-detail"></div>
+  </div>
+</div>
+<style>
+#krk-lemma-walk { --step-gap: calc(var(--font-size-base) * .65); --box-ink: var(--viz-series-1); --motion-ink: var(--viz-series-2); display: grid; gap: var(--step-gap); }
+#krk-lemma-walk .krk-diagram[hidden], #krk-lemma-walk .krk-proof[hidden], #krk-lemma-walk .krk-reply[hidden] { display: none; }
+#krk-lemma-walk .krk-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .95fr); gap: calc(var(--font-size-base) * 1.25); align-items: start; }
+#krk-lemma-walk .krk-diagram { display: grid; grid-template-columns: 1.25em minmax(0, 1fr); grid-template-rows: auto 1.4em; width: 100%; }
+#krk-lemma-walk .krk-board { display: block; width: 100%; aspect-ratio: 1; overflow: visible; }
+#krk-lemma-walk .krk-ranks, #krk-lemma-walk .krk-files { display: grid; place-items: center; color: var(--muted-foreground); }
+#krk-lemma-walk .krk-ranks { grid-template-rows: repeat(8, 1fr); }
+#krk-lemma-walk .krk-files { grid-column: 2; grid-template-columns: repeat(8, 1fr); }
+#krk-lemma-walk .krk-rail, #krk-lemma-walk .krk-menu, #krk-lemma-walk .krk-caption { display: grid; gap: calc(var(--font-size-base) * .3); }
+#krk-lemma-walk .krk-rail { gap: var(--step-gap); }
+#krk-lemma-walk .krk-item { justify-self: start; }
+#krk-lemma-walk .krk-readout { margin-top: var(--step-gap); }
+#krk-lemma-walk .krk-ink text { font-family: "Apple Symbols", "DejaVu Sans", "Segoe UI Symbol", serif; }
+#krk-lemma-walk .krk-proof { padding-block: var(--step-gap); }
+#krk-lemma-walk .krk-trunk { margin: 1em 0 0 .5em; border-inline-start: 1px solid var(--muted-foreground); }
+#krk-lemma-walk .krk-trunk > div { padding: .45em 0 .45em 1em; }
+#krk-lemma-walk .krk-fork { margin-inline-start: .5em; display: grid; grid-template-columns: 1fr 1.5fr; gap: .8em; }
+#krk-lemma-walk .krk-fork > div { border-block-start: 1px solid var(--muted-foreground); padding-top: .6em; }
+@media(max-width: 540px) {
+  #krk-lemma-walk .krk-layout { grid-template-columns: minmax(0, 1fr); gap: var(--step-gap); }
+  #krk-lemma-walk .krk-menu { display: flex; flex-wrap: wrap; }
+}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('krk-lemma-walk');
+  const get = name => root.querySelector(name);
+  const menu = get('.krk-menu');
+  const ink = get('.krk-ink');
+  const replies = ['d6', 'e6', 'e7', 'd8', 'e8'];
+  const labels = ['1 · Rook barrier', '2 · Failed squeeze', '3 · King approach', '4 · Every reply', '5 · Squeeze again?', '6 · Edge mate', '7 · Forced mate'];
+  const state = { step: 0, reply: 'e7' };
+  const files = 'abcdefgh';
+  const coord = square => [files.indexOf(square[0]) + .5, 8.5 - Number(square[1])];
+  const fg = 'var(--foreground)', box = 'var(--box-ink)', motion = 'var(--motion-ink)', bg = 'var(--background)';
+  const svgNode = (parent, tag, attrs, value) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, attr] of Object.entries(attrs)) node.setAttribute(key, attr);
+    if (value !== undefined) node.textContent = value;
+    parent.append(node);
+    return node;
+  };
+  const line = (x1, y1, x2, y2, stroke, width, dash) => svgNode(ink, 'line',
+    { x1, y1, x2, y2, stroke, 'stroke-width': width, ...(dash ? {'stroke-dasharray': dash} : {}) });
+  const circle = (square, radius, attributes) => {
+    const [cx, cy] = coord(square);
+    svgNode(ink, 'circle', {cx, cy, r: radius, ...attributes});
+  };
+  const squares = get('.krk-squares');
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    svgNode(squares, 'rect', {x,y,width:1,height:1,fill:
+      'color-mix(in srgb, var(--foreground) ' + ((x+y)%2 ? 18 : 4) + '%, var(--background))'});
+  }
+  const piece = (square, glyph) => {
+    const [x,y] = coord(square);
+    svgNode(ink, 'text', {x, y:y+.305, 'text-anchor':'middle', 'font-size':'.83', fill:fg,
+      stroke:bg, 'stroke-width':'.023', 'paint-order':'stroke'}, glyph);
+  };
+  const arrow = (from, to) => {
+    const [sx,sy] = coord(from), [ex,ey] = coord(to);
+    const len = Math.hypot(ex-sx,ey-sy), ux = (ex-sx)/len, uy = (ey-sy)/len;
+    const x = ex - ux*.37, y = ey - uy*.37;
+    line(sx+ux*.29,sy+uy*.29,x,y,motion,.068);
+    svgNode(ink,'path',{d:'M '+(x-ux*.16-uy*.11)+' '+(y-uy*.16+ux*.11)+' L '+x+' '+y+' L '+(x-ux*.16+uy*.11)+' '+(y-uy*.16-ux*.11),
+      fill:'none',stroke:motion,'stroke-width':'.068','stroke-linejoin':'round'});
+  };
+  function draw(scene) {
+    ink.replaceChildren();
+    if (scene.roomHeight) {
+      const h = scene.roomHeight;
+      svgNode(ink,'rect',{x:3,y:0,width:5,height:h,fill:box,'fill-opacity':'.18'});
+      svgNode(ink,'path',{d:'M 3 0 V '+h+' H 8',fill:'none',stroke:box,'stroke-width':'.075'});
+    }
+    if (scene.critical) {
+      const [x,y] = coord(scene.critical);
+      svgNode(ink,'rect',{x:x-.43,y:y-.43,width:.86,height:.86,rx:.07,fill:'none',stroke:fg,'stroke-dasharray':'.10 .06','stroke-width':'.038'});
+    }
+    if (scene.flights) for (const s of replies) circle(s,.08,{fill:fg});
+    if (scene.guards) {
+      const [x,y] = coord('b4'), [tx,ty] = coord('c5');
+      line(x,y,tx,ty,fg,.044,'.095 .06');
+    }
+    if (scene.mate) {
+      line(.5,.5,7.6,.5,box,.06);
+      for (const sq of ['e7','f7','g7']) circle(sq,.105,{fill:'none',stroke:fg,'stroke-width':'.045'});
+    }
+    if (scene.arrow) arrow(...scene.arrow);
+    piece(scene.wk,'♔︎'); piece(scene.wr,'♖︎'); piece(scene.bk,'♚︎');
+    get('#krk-board-description').textContent = 'White king '+scene.wk+', white rook '+scene.wr+', black king '+scene.bk+'. '+scene.facts+'. '+scene.detail;
+  }
+  function sceneFor(i,r) {
+    const base = {wk:'a3',wr:'c5',bk:'d7',roomHeight:3,critical:'d6'};
+    const approach = {...base,wk:'b4',guards:true};
+    if (i === 0) return {...base, status:'Proved · Rook barrier', facts:'Box d6–h8 · 5 × 3 · Room score 8 (width + height)',
+      detail:'The rook cuts off the c-file and fifth rank. With clear lines and a rook Black cannot take, every legal reply stays in the shaded box. The outlined square d6 is its nearest corner.'};
+    if (i === 1) return {...base,wr:'c6',roomHeight:0,critical:null,arrow:['d7','c6'],status:'Checked example · Rc6? Kxc6',
+      facts:'Black to move · Rook undefended',detail:'Rc6 is the only inward slide. Black can take the rook on c6, leaving just the kings.'};
+    if (i === 2) return {...approach,arrow:['a3','b4'],status:'Checked example · General king-approach lemma proposed',
+      facts:'Box 5 × 3 · White king to d6 in 3 → 2 steps',detail:'Return to the starting position and play Kb4. White now guards c5. The proposed lemma starts with the king two diagonal steps behind the rook and at least two squares in Black’s box. One step brings the king up to guard the rook.'};
+    if (i === 3) return {...approach,bk:r,flights:true,arrow:['d7',r],status:'Checked example · All five legal replies',
+      facts:'Room score 8 · White king to d6 in 2 steps',detail:'The black king and dots mark all five choices after Kb4. Try each reply. The rook stays guarded, and the same corner d6 stays two king steps away.'};
+    if (i === 4 && r === 'd6') return {...approach,bk:r,status:'Open branch · No inward slide',facts:'After Kd6 · Room score 8',
+      detail:'The black king is one file and one rank from the rook. There is no square between them on either axis for an inward slide. White needs another maneuver.'};
+    if (i === 4 && r === 'e6') return {...approach,bk:r,wr:'d5',guards:false,roomHeight:0,critical:null,arrow:['e6','d5'],status:'Open branch · Rd5? Kxd5',
+      facts:'After Ke6 and the attempted Rd5 · Rook undefended',detail:'The only inward slide is Rd5. Moving the rook there takes it out of its king’s protection, and Black can capture it.'};
+    if (i === 4) return {...approach,bk:r,wr:'c6',roomHeight:2,critical:'d7',guards:false,arrow:['c5','c6'],status:'Proved · Safe squeeze',facts:'After K'+r+' and Rc6 · Box 5 × 2 · Room score 8 → 7',
+      detail:'Black has a legal move and cannot capture the rook on c6. Every reply keeps all three pieces on the board and Black inside the smaller box.'};
+    if (i === 5) return {wk:'f6',wr:'a8',bk:'f8',arrow:['a1','a8'],mate:true,status:'Proved · Eighth-rank mate in one',facts:'Separate position · Ra8# · No legal Black reply',
+      detail:'From a1 the rook checks along rank eight. The king on f6 covers e7, f7 and g7. Reaching a finishing position like this from the earlier box is still a proof obligation.'};
+    return {status:'General progress theorem proved · Full KRK strategy open',facts:'One round uses one White move and, if play continues, one Black reply.',
+      detail:'For a full proof, give White a fixed strategy and a natural-number rank. Show that from every covered position, every branch mates or returns within a fixed round limit to a covered position of lower rank.'};
+  }
+  const buttons = labels.map((label,index) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'krk-item';
+    const button = document.createElement('button');
+    button.className = 'btn btn-ghost'; button.type = 'button'; button.textContent = label;
+    button.addEventListener('click', () => {state.step = index; render(); save();});
+    wrap.append(button); menu.append(wrap); return button;
+  });
+  const select = get('.krk-reply select');
+  function render() {
+    const i = state.step, r = state.reply, scene = sceneFor(i,r);
+    buttons.forEach((button,index) => button.setAttribute('aria-pressed',String(index===i)));
+    get('.krk-diagram').hidden = i===6; get('.krk-proof').hidden = i!==6;
+    get('.krk-reply').hidden = i!==3 && i!==4; select.value = r;
+    if (i!==6) draw(scene);
+    get('.krk-status').textContent = scene.status;
+    get('.krk-detail').textContent = scene.detail;
+    get('.krk-readout').textContent = scene.facts;
+  }
+  function restore(saved) {
+    const s = saved?.modelContent;
+    if (s && Number.isInteger(s.step) && s.step>=0 && s.step<labels.length && replies.includes(s.reply)) {
+      state.step = s.step; state.reply = s.reply;
+    }
+    render();
+  }
+  function save() {
+    window.openai?.setWidgetState?.({modelContent:{step:state.step,stage:labels[state.step],reply:state.reply},privateContent:null})?.catch(() => {});
+  }
+  select.addEventListener('change', () => {state.reply = select.value; render(); save();});
+  window.addEventListener('openai:set_globals',event => {
+    const globals = event.detail?.globals;
+    if (globals && 'widgetState' in globals) restore(globals.widgetState);
+  });
+  restore(window.openai?.widgetState);
+})();
+</script>

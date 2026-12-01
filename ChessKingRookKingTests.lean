@@ -29,3 +29,4 @@ import ChessKingRookKingTests.BasicContinuation
 import ChessKingRookKingTests.ThreeRoundRank
 import ChessKingRookKingTests.HomePairMate
 import ChessKingRookKingTests.WinningStrategy
+import ChessKingRookKingTests.PawnCapture
