@@ -1,12 +1,13 @@
 # Chess research
 
+The board-level king-and-rook winning strategy is proved for every admitted White-to-move start. [KRK explainer](KRK.md) · [Lean theorem](ChessKingRookKing/WinningStrategy.lean)
+
 ## Open proof obligations
 
 1. Prove shortest-path correctness for king distance and extend bishop and knight parity to paths. [Square geometry](Chess/Square.lean) · [Parity proofs](Chess/Geometry.lean)
 2. Certify finite mating strategies. Check the chosen attacker move, every defender reply, and descent to mate. [Strategy framework](Chess/Strategy.lean)
-3. Complete a KRK strategy from the existing placement, barrier, squeeze, and finishing lemmas. Prove rook survival and progress across rounds, including replies that attack the rook. [KRK modules](ChessKingRookKing.lean) · [Squeeze near misses](ChessKingRookKingTests/Squeeze.lean)
-4. Lift board strategies to games with repetition history, move clocks, and optional claims. [Game rules](Chess/GameState.lean) · [Clock and repetition examples](ChessNotationTests/History.lean)
-5. Verify a small retrograde certificate over a pawnless domain closed under legal moves and captures. Prove the winning attractor and residual draw classification. [Legal transitions](Chess/Move.lean)
+3. Lift board strategies to games with repetition history, move clocks, and optional claims. [Game rules](Chess/GameState.lean) · [Clock and repetition examples](ChessNotationTests/History.lean)
+4. Verify a small retrograde certificate over a pawnless domain closed under legal moves and captures. Prove the winning attractor and residual draw classification. [Legal transitions](Chess/Move.lean)
 
 ## Reading list
 

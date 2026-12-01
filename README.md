@@ -9,7 +9,7 @@ Install [elan](https://lean-lang.org/install/) and run `lake build`. The reposit
 | [Chess](Chess.lean) | Board geometry, FEN, legal moves, game rules, and strategy proofs | [Core tests](ChessTests/) |
 | [ChessNotation](ChessNotation.lean) | Resolve SAN or replay a PGN main line | [Replay tests](ChessNotationTests/PGN.lean) |
 | [ChessTactics](ChessTactics.lean) | Explain checks, evasions, pins, forks, skewers, and discovered attacks | [Tactics tests](ChessTacticsTests/) |
-| [ChessKingRookKing](ChessKingRookKing.lean) | Prove rook confinement, room reduction, and eighth-rank mate | [Endgame tests](ChessKingRookKingTests/) |
+| [ChessKingRookKing](ChessKingRookKing.lean) | Force checkmate with king and rook against a lone king | [Proof explained](KRK.md) · [Endgame tests](ChessKingRookKingTests/) |
 
 ## Replay a game
 
