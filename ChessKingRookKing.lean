@@ -65,3 +65,6 @@ import ChessKingRookKing.HomePairGeometry
 import ChessKingRookKing.HomePairMate
 import ChessKingRookKing.HomeRecoveryGeometry
 import ChessKingRookKing.RecoveryRound
+import ChessKingRookKing.EscapeLandingGeometry
+import ChessKingRookKing.EscapeContinuation
+import ChessKingRookKing.RecoveryMate
