@@ -72,3 +72,5 @@ import ChessKingRookKing.RookMateWitness
 import ChessKingRookKing.FinalRecoveryGeometry
 import ChessKingRookKing.WinningStrategy
 import ChessKingRookKing.PawnCapture
+import ChessKingRookKing.Conversion
+import ChessKingRookKing.RookPawnPredecessor

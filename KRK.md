@@ -42,6 +42,12 @@ The proof uses finite checks of board geometry and short sequences of moves. Ind
 
 The board is 8×8, with exactly these three pieces on distinct squares, separated kings, and White to move. Black is not already in check. There are no castling rights or en passant target, and the move counters satisfy the local validator. The theorem takes the board as given. Repetition history, optional draw claims, and automatic game endings belong to the separate game-state model. For example, a game already drawn by repetition cannot be continued just because its board position admits a mating strategy. [Starting domain](Endgames/ChessKingRookKing/StartGeometry.lean) · [Board-level forced mate](Chess/Strategy.lean) · [Game-state rules](Chess/GameState.lean)
 
+## One move before the pawn comes off
+
+Give White a king on c7 and a rook on h2. Give Black a king on a8 and a pawn on h7, with Black to move. The white king covers b6, b7 and b8. Black has exactly three moves. After **…Ka7**, White plays **Rxh7**. After **…h6**, White plays **Rxh6**. After **…h5**, White plays **Rxh5**. Each capture leaves Black a legal move and the rook out of reach. From there the KRK strategy finishes against every defense. [Four-piece theorem](Endgames/ChessKingRookKing/RookPawnPredecessor.lean) · [Strategy handoff](Endgames/ChessKingRookKing/Conversion.lean)
+
+Move the black king to g6 and the last line changes: **…h5 Rxh5 Kxh5** leaves just the kings. A rook capture that wins in the first position gives away the rook in the second. [Regression examples](Endgames/ChessKingRookKingTests/RookPawnPredecessor.lean)
+
 ## Using the theorem in Lean
 
 ```lean

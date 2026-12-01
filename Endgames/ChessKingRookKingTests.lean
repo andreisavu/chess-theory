@@ -30,3 +30,4 @@ import ChessKingRookKingTests.ThreeRoundRank
 import ChessKingRookKingTests.HomePairMate
 import ChessKingRookKingTests.WinningStrategy
 import ChessKingRookKingTests.PawnCapture
+import ChessKingRookKingTests.RookPawnPredecessor
