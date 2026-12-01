@@ -8,6 +8,7 @@ Use the [README import table](README.md) to choose a library. Public declaration
 - Keep FEN parsing and its regressions in core. Tests that use SAN or PGN belong in the notation suite, including adjudication tests.
 - Use [Outcome](Chess/Outcome.lean) for board status, [History](Chess/History.lean) for repetition and draw thresholds, and [GameState](Chess/GameState.lean) for game transitions.
 - Use [Forced](Chess/Forced.lean) and [GameForced](Chess/GameForced.lean) for unique board moves. Put proofs over all opponent replies in [Strategy](Chess/Strategy.lean) and KRK-specific progress in [ChessKingRookKing](ChessKingRookKing/).
+- Put king-and-knight versus king material, escape, and no-mate proofs in [ChessKingKnightKing](ChessKingKnightKing/).
 - Import specific modules from core or the same library. Expose new modules through their library root. Tests import public entry points and register in the matching suite root. [Structure checker](scripts/CheckStructure.lean) · [Test driver](ChessAllTests.lean)
 
 ## Proof workflow

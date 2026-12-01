@@ -2,3 +2,4 @@ import ChessTests
 import ChessNotationTests
 import ChessTacticsTests
 import ChessKingRookKingTests
+import ChessKingKnightKingTests

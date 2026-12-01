@@ -10,6 +10,7 @@ Install [elan](https://lean-lang.org/install/) and run `lake build`. The reposit
 | [ChessNotation](ChessNotation.lean) | Resolve SAN or replay a PGN main line | [Replay tests](ChessNotationTests/PGN.lean) |
 | [ChessTactics](ChessTactics.lean) | Explain checks, evasions, pins, forks, skewers, and discovered attacks | [Tactics tests](ChessTacticsTests/) |
 | [ChessKingRookKing](ChessKingRookKing.lean) | Force checkmate with king and rook against a lone king | [Proof explained](KRK.md) · [Endgame tests](ChessKingRookKingTests/) |
+| [ChessKingKnightKing](ChessKingKnightKing.lean) | Prove that no legal continuation of king and knight versus king reaches checkmate | [Capture and near miss](ChessKingKnightKingTests/NoMate.lean) |
 
 ## Replay a game
 

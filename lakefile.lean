@@ -53,3 +53,9 @@ script checkStructure do
     args := #["-DwarningAsError=true", "-Dlinter.all=true", "--run", "scripts/CheckStructure.lean"]
   }
   child.wait
+
+@[default_target]
+lean_lib ChessKingKnightKing
+
+@[default_target]
+lean_lib ChessKingKnightKingTests
