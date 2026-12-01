@@ -4,7 +4,8 @@ import ChessKingRookKing.BasicMate
 
 namespace Chess.KRK
 
-private theorem predecessor_of_home {p q next w r k m reply} {prior : Square → Square → Bool}
+/-- A selected rook-home round supplies one step of backward geometric evidence. -/
+theorem predecessor_of_home {p q next w r k m reply} {prior : Square → Square → Bool}
     (s : Start p) (h : Placement p.board w r k)
     (found : selectRookManeuver? p = some (.home,m,q)) (legal : q.play reply = .ok next)
     (past : prior r k = true) : hasHomePredecessor w m.to reply.to prior = true := by

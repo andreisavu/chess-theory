@@ -63,3 +63,5 @@ import ChessKingRookKing.ThreeRoundRank
 import ChessKingRookKing.BasicMate
 import ChessKingRookKing.HomePairGeometry
 import ChessKingRookKing.HomePairMate
+import ChessKingRookKing.HomeRecoveryGeometry
+import ChessKingRookKing.RecoveryRound
