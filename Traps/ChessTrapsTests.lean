@@ -1,0 +1,2 @@
+import ChessTrapsTests.Model
+import ChessTrapsTests.Elephant

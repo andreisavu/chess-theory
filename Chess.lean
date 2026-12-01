@@ -23,3 +23,5 @@ import Chess.MoveQueries
 import Chess.Square
 import Chess.PawnStructure
 import Chess.Material
+import Chess.BoundedStrategy
+import Chess.AnalysisMoves

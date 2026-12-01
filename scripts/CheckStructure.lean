@@ -17,14 +17,14 @@ private def checkFile (root : System.FilePath) (source : String) (allowed : Stri
     cmd := "lean"
     args := #["--src-deps", source]
     cwd := some root
-    env := #[("LEAN_SRC_PATH", some (System.SearchPath.toString [root, root / "Endgames"]))]
+    env := #[("LEAN_SRC_PATH", some (System.SearchPath.toString [root, root / "Endgames", root / "Traps"]))]
   }
   if deps.exitCode != 0 then
     IO.eprintln s!"{source}: could not read imports:\n{deps.stderr}"
     return false
   let prefixPath := root.toString ++ "/"
   let imports := ((deps.stdout.splitOn "\n").filterMap fun line =>
-    if line.startsWith prefixPath then some (((line.drop prefixPath.length).dropPrefix "Endgames/").toString)
+    if line.startsWith prefixPath then some ((((line.drop prefixPath.length).dropPrefix "Endgames/").dropPrefix "Traps/").toString)
     else none).eraseDups
   if limitImports && imports.length > maxImports then
     IO.eprintln s!"{source}: {imports.length} direct project imports (limit {maxImports}); narrow the module's responsibility."
@@ -34,7 +34,7 @@ private def checkFile (root : System.FilePath) (source : String) (allowed : Stri
       IO.eprintln s!"{source}: forbidden import of {dep}"
       passed := false
   for modulePath in expected do
-    if !imports.contains (modulePath.dropPrefix "Endgames/").toString then
+    if !imports.contains ((modulePath.dropPrefix "Endgames/").dropPrefix "Traps/").toString then
       IO.eprintln s!"{source}: missing import for {modulePath}; add it to the entry point."
       passed := false
   return passed
@@ -67,11 +67,12 @@ def main : IO UInt32 := do
   let mut passed ← checkLibrary root "Chess" []
   for name in extensions do
     passed := (← checkLibrary root name ["Chess"]) && passed
+  passed := (← checkLibrary root "ChessTraps" ["Chess"] "Traps/") && passed
   let endings := ["ChessKingRookKing", "ChessKingKnightKing", "ChessKingBishopKing"]
   for name in endings do
     passed := (← checkLibrary root name ["Chess"] "Endgames/") && passed
   passed := (← checkLibrary root "ChessKingPawnKing" ["Chess", "ChessKingRookKing"] "Endgames/") && passed
-  let suites := ("Chess" :: extensions ++ endings ++ ["ChessKingPawnKing"]).map (· ++ "Tests.lean")
+  let suites := ("Chess" :: extensions ++ endings ++ ["ChessKingPawnKing", "ChessTraps"]).map (· ++ "Tests.lean")
   let driver ← checkFile root "ChessAllTests.lean" suites.contains suites
   if passed && driver then
     IO.println "Lean module structure checks passed."

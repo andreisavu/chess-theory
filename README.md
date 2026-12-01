@@ -1,6 +1,10 @@
 # Chess theory in Lean
 
-Executable rules for orthodox chess and machine-checked proofs about legal play, tactics, and endgames.
+Chess Theory uses Lean to turn chess analysis into precise claims about legal play. The project provides executable rules for orthodox chess, tools for replaying games and identifying tactics, and machine-checked endgame proofs.
+
+The likely short- to medium-term focus is **characterizing traps in the opening, middlegame, and endgame**. For each trap, we want to know how the position arises, which reply triggers the tactic, what the attacker can force, and how long the forced effects take to play out, and when those effects become apparent. A trap can punish a mistake with mate, a lasting material swing, or conversion to a proven winning endgame. A gambit can supply the bait, and shallow analysis can help explain why taking it looks attractive.
+
+See the [trap research guide](Traps/README.md) for how we measure forcing depth and concealment. Current trap studies include [an opening pawn grab in the Elephant Trap](Traps/ChessTrapsTests/Elephant.lean) and [an endgame pawn offer that leads to king and rook versus king](Traps/ChessTrapsTests/Model.lean).
 
 Install [elan](https://lean-lang.org/install/) and run `lake build`. The repository pins its [Lean version](lean-toolchain) and uses the standard library.
 
@@ -9,6 +13,7 @@ Install [elan](https://lean-lang.org/install/) and run `lake build`. The reposit
 | [Chess](Chess.lean) | Board geometry, FEN, legal moves, game rules, and strategy proofs | [Core tests](ChessTests/) |
 | [ChessNotation](ChessNotation.lean) | Resolve SAN or replay a PGN main line | [Replay tests](ChessNotationTests/PGN.lean) |
 | [ChessTactics](ChessTactics.lean) | Explain checks, evasions, pins, forks, skewers, and discovered attacks | [Tactics tests](ChessTacticsTests/) |
+| [ChessTraps](Traps/ChessTraps.lean) | Model delayed forced material gains and defensive alternatives | [Trap tests](Traps/ChessTrapsTests/) |
 | [ChessKingRookKing](Endgames/ChessKingRookKing.lean) | Force checkmate with king and rook against a lone king | [Proof explained](KRK.md) · [Endgame tests](Endgames/ChessKingRookKingTests/) |
 | [ChessKingKnightKing](Endgames/ChessKingKnightKing.lean) | Prove that no legal continuation of king and knight versus king reaches checkmate | [Capture and near miss](Endgames/ChessKingKnightKingTests/NoMate.lean) |
 | [ChessKingBishopKing](Endgames/ChessKingBishopKing.lean) | Prove that no legal continuation of king and bishop versus king reaches checkmate | [Capture and near miss](Endgames/ChessKingBishopKingTests/NoMate.lean) |

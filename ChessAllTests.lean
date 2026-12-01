@@ -5,3 +5,4 @@ import ChessKingRookKingTests
 import ChessKingKnightKingTests
 import ChessKingBishopKingTests
 import ChessKingPawnKingTests
+import ChessTrapsTests

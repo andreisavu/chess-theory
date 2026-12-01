@@ -79,3 +79,12 @@ lean_lib ChessKingPawnKing where
 @[default_target]
 lean_lib ChessKingPawnKingTests where
   srcDir := "Endgames"
+
+@[default_target]
+lean_lib ChessTraps where
+  srcDir := "Traps"
+
+@[default_target]
+lean_lib ChessTrapsTests where
+  srcDir := "Traps"
+  precompileImports := true
