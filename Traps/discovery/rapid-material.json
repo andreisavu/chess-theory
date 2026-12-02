@@ -1,0 +1,834 @@
+{
+  "engine": "Stockfish 19",
+  "samples": 4821,
+  "traps": [
+    {
+      "opening": "King's Indian Defense: Petrosian Variation, Stein Defense",
+      "prefix": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Be2 O-O Nf3 e5 d5 a5 Bg5 h6 Bh4 Na6 Nd2 Qe8 a3 Bd7 b3 Nc5 O-O a4",
+      "offer": "b4",
+      "bait": "Ncxe4",
+      "escape": "g5",
+      "baseline": 0,
+      "after_bait": -1,
+      "after_escape": 0,
+      "threshold": 2,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "g5",
+          "bait": "-248",
+          "escape": "-97"
+        },
+        {
+          "nodes": 1000,
+          "best": "g5",
+          "bait": "-114",
+          "escape": "-178"
+        },
+        {
+          "nodes": 10000,
+          "best": "Ncxe4",
+          "bait": "-48",
+          "escape": "-145"
+        }
+      ],
+      "first": "Ncxe4",
+      "replies": [
+        [
+          "Nxe4",
+          "Nxe4"
+        ],
+        [
+          "Nxd5",
+          "cxd5"
+        ],
+        [
+          "Kh8",
+          "Bxf6"
+        ],
+        [
+          "Kh7",
+          "Bxf6"
+        ],
+        [
+          "Qd8",
+          "Bxf6"
+        ],
+        [
+          "Qc8",
+          "Bxf6"
+        ],
+        [
+          "Qb8",
+          "Bxf6"
+        ],
+        [
+          "Qe7",
+          "Bxf6"
+        ],
+        [
+          "Qe6",
+          "Bxf6"
+        ],
+        [
+          "Rd8",
+          "Bxf6"
+        ],
+        [
+          "Rc8",
+          "Bxf6"
+        ],
+        [
+          "Rb8",
+          "Bxf6"
+        ],
+        [
+          "Ra7",
+          "Bxf6"
+        ],
+        [
+          "Ra6",
+          "Bxf6"
+        ],
+        [
+          "Ra5",
+          "Bxf6"
+        ],
+        [
+          "Bh8",
+          "Bxf6"
+        ],
+        [
+          "Bc8",
+          "Bxf6"
+        ],
+        [
+          "Be6",
+          "Bxf6"
+        ],
+        [
+          "Bc6",
+          "Bxf6"
+        ],
+        [
+          "Bf5",
+          "Bxf6"
+        ],
+        [
+          "Bb5",
+          "Bxf6"
+        ],
+        [
+          "Bg4",
+          "Bxf6"
+        ],
+        [
+          "Bh3",
+          "Bxf6"
+        ],
+        [
+          "Nh7",
+          "Bg3"
+        ],
+        [
+          "Nh5",
+          "Nc3"
+        ],
+        [
+          "Ng4",
+          "Bxg4"
+        ],
+        [
+          "c6",
+          "Bxf6"
+        ],
+        [
+          "b6",
+          "Bxf6"
+        ],
+        [
+          "h5",
+          "Bxf6"
+        ],
+        [
+          "g5",
+          "Nxf6+"
+        ],
+        [
+          "c5",
+          "Bxf6"
+        ],
+        [
+          "b5",
+          "Bxf6"
+        ]
+      ],
+      "game": "https://lichess.org/4w3S693v",
+      "ratings": [
+        "2535",
+        "2658"
+      ],
+      "time_control": "600+0",
+      "played_line": "14...Ncxe4 15. Ndxe4 Nxe4 16. Nxe4 f5"
+    },
+    {
+      "opening": "Queen's Gambit Declined: Tartakower Defense",
+      "prefix": "d4 Nf6 Nf3 e6 c4 d5 Nc3 Be7 Bg5 h6 Bh4 O-O e3 b6 Qc2 Bb7 Bxf6 Bxf6 cxd5 exd5 O-O-O c5 dxc5 bxc5 Nxd5 Bxd5",
+      "offer": "Bc4",
+      "bait": "Bxc4",
+      "escape": "Nc6",
+      "baseline": -2,
+      "after_bait": -5,
+      "after_escape": -2,
+      "threshold": 1,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "Bxf3",
+          "bait": "-427",
+          "escape": "-110"
+        },
+        {
+          "nodes": 1000,
+          "best": "Bd4",
+          "bait": "-418",
+          "escape": "-34"
+        },
+        {
+          "nodes": 10000,
+          "best": "Nc6",
+          "bait": "-174",
+          "escape": "-8"
+        }
+      ],
+      "first": "Rxd8",
+      "replies": [
+        [
+          "Rxd8",
+          "Qxc4"
+        ],
+        [
+          "Bxd8",
+          "Qxc4"
+        ],
+        [
+          "Bxb2+",
+          "Kxb2"
+        ],
+        [
+          "Bxa2",
+          "Rxf8+"
+        ],
+        [
+          "Kh8",
+          "Rxb8"
+        ],
+        [
+          "Re8",
+          "Rxb8"
+        ],
+        [
+          "Nd7",
+          "Rxf8+"
+        ],
+        [
+          "Nc6",
+          "Rxf8+"
+        ],
+        [
+          "Na6",
+          "Rxf8+"
+        ],
+        [
+          "Be7",
+          "Rxf8+"
+        ],
+        [
+          "Bg5",
+          "Rxf8+"
+        ],
+        [
+          "Be5",
+          "Rxf8+"
+        ],
+        [
+          "Bh4",
+          "Rxf8+"
+        ],
+        [
+          "Bd4",
+          "Rxf8+"
+        ],
+        [
+          "Bc3",
+          "Rxf8+"
+        ],
+        [
+          "Be6",
+          "Rxf8+"
+        ],
+        [
+          "Ba6",
+          "Rxf8+"
+        ],
+        [
+          "Bd5",
+          "Rxf8+"
+        ],
+        [
+          "Bb5",
+          "Rxf8+"
+        ],
+        [
+          "Bd3",
+          "Rxf8+"
+        ],
+        [
+          "Bb3",
+          "Rxf8+"
+        ],
+        [
+          "Be2",
+          "Rxf8+"
+        ],
+        [
+          "Bf1",
+          "Rxf8+"
+        ],
+        [
+          "g6",
+          "Rxf8+"
+        ],
+        [
+          "a6",
+          "Rxf8+"
+        ],
+        [
+          "h5",
+          "Rxf8+"
+        ],
+        [
+          "g5",
+          "Rxf8+"
+        ],
+        [
+          "a5",
+          "Rxf8+"
+        ]
+      ],
+      "game": "https://lichess.org/cJM3vpVn",
+      "ratings": [
+        "2515",
+        "2563"
+      ],
+      "time_control": "600+0",
+      "played_line": "14...Bxc4 15. Rxd8 Rxd8 16. Qxc4 Nc6"
+    },
+    {
+      "opening": "Sicilian Defense: Closed",
+      "prefix": "e4 c5 Nc3 e6 Bc4 Nc6 d3 Nf6 Be3 a6 a4 d5 exd5",
+      "offer": "exd5",
+      "bait": "Nxd5",
+      "escape": "Bg5",
+      "baseline": -1,
+      "after_bait": -1,
+      "after_escape": 0,
+      "threshold": 1,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "Ba2",
+          "bait": "-595",
+          "escape": "-713"
+        },
+        {
+          "nodes": 1000,
+          "best": "Ba2",
+          "bait": "-706",
+          "escape": "-702"
+        },
+        {
+          "nodes": 10000,
+          "best": "Bb3",
+          "bait": "-714",
+          "escape": "-675"
+        }
+      ],
+      "first": "Nxd5",
+      "replies": [
+        [
+          "Bxd5",
+          "Qxd5"
+        ],
+        [
+          "Bxa6",
+          "Qa5+"
+        ],
+        [
+          "Bxc5",
+          "Bxc5"
+        ],
+        [
+          "Bb5",
+          "Qa5+"
+        ],
+        [
+          "Bb3",
+          "Qa5+"
+        ],
+        [
+          "Ba2",
+          "Qa5+"
+        ],
+        [
+          "Bh6",
+          "Qe7+"
+        ],
+        [
+          "Bg5",
+          "Qxg5"
+        ],
+        [
+          "Bf4",
+          "Qe7+"
+        ],
+        [
+          "Bd4",
+          "Qe7+"
+        ],
+        [
+          "Bd2",
+          "Qe7+"
+        ],
+        [
+          "Bc1",
+          "Qe7+"
+        ],
+        [
+          "Nh3",
+          "Qa5+"
+        ],
+        [
+          "Nf3",
+          "Qa5+"
+        ],
+        [
+          "Ne2",
+          "Qa5+"
+        ],
+        [
+          "Ke2",
+          "Bg4+"
+        ],
+        [
+          "Kd2",
+          "Qa5+"
+        ],
+        [
+          "Kf1",
+          "Nde7"
+        ],
+        [
+          "Qh5",
+          "Qa5+"
+        ],
+        [
+          "Qg4",
+          "Qa5+"
+        ],
+        [
+          "Qf3",
+          "Qa5+"
+        ],
+        [
+          "Qe2",
+          "Qa5+"
+        ],
+        [
+          "Qd2",
+          "Nde7"
+        ],
+        [
+          "Qc1",
+          "Qa5+"
+        ],
+        [
+          "Qb1",
+          "Qa5+"
+        ],
+        [
+          "Ra3",
+          "Qa5+"
+        ],
+        [
+          "Ra2",
+          "Qa5+"
+        ],
+        [
+          "Rc1",
+          "Qa5+"
+        ],
+        [
+          "Rb1",
+          "Qa5+"
+        ],
+        [
+          "a5",
+          "Nde7"
+        ],
+        [
+          "d4",
+          "Qa5+"
+        ],
+        [
+          "h3",
+          "Qa5+"
+        ],
+        [
+          "g3",
+          "Qa5+"
+        ],
+        [
+          "f3",
+          "Qa5+"
+        ],
+        [
+          "c3",
+          "Nde7"
+        ],
+        [
+          "b3",
+          "Qa5+"
+        ],
+        [
+          "h4",
+          "Qa5+"
+        ],
+        [
+          "g4",
+          "Qa5+"
+        ],
+        [
+          "f4",
+          "Qa5+"
+        ],
+        [
+          "b4",
+          "Nde7"
+        ]
+      ],
+      "game": "https://lichess.org/mOTgc9bJ",
+      "ratings": [
+        "2524",
+        "2539"
+      ],
+      "time_control": "600+0",
+      "played_line": "8. Nxd5 Nxd5 9. Qf3 Be6 10. Nh3"
+    },
+    {
+      "opening": "King's Gambit Accepted: Lolli Gambit",
+      "prefix": "e4 e5 f4 exf4 Nf3 g5 Bc4 g4 Bxf7+ Kxf7 O-O gxf3 Qxf3 Qf6 d4 Qxd4+ Be3 Qxe3+ Qxe3 Bd6 e5 Bb4 Rxf4+ Ke7 Rxb4 d6",
+      "offer": "exd6+",
+      "bait": "Kxd6",
+      "escape": "Kd7",
+      "baseline": 4,
+      "after_bait": 4,
+      "after_escape": 5,
+      "threshold": 6,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "Kd7",
+          "bait": "-1068",
+          "escape": "-898"
+        },
+        {
+          "nodes": 1000,
+          "best": "Kf7",
+          "bait": "-1082",
+          "escape": "-1078"
+        },
+        {
+          "nodes": 10000,
+          "best": "Kd8",
+          "bait": "#-4",
+          "escape": "-1031"
+        }
+      ],
+      "first": "Qd4+",
+      "replies": [
+        [
+          "Ke7",
+          "Qxh8"
+        ],
+        [
+          "Ke6",
+          "Qxh8"
+        ],
+        [
+          "Kc6",
+          "Qxh8"
+        ]
+      ],
+      "game": "https://lichess.org/vh7cZfPu",
+      "ratings": [
+        "2724",
+        "2522"
+      ],
+      "time_control": "600+0",
+      "played_line": "14...Kxd6 15. Rd4+ Kc6 16. Qc3+ Kb6"
+    },
+    {
+      "opening": "Caro-Kann Defense: Accelerated Panov Attack, Modern Variation",
+      "prefix": "e4 c6 c4 d5 cxd5 cxd5 exd5 Nf6 Nc3 Nxd5 Nf3 Nc6 Bb5 Bg4 Qa4 Nxc3",
+      "offer": "Bxc6+",
+      "bait": "bxc6",
+      "escape": "Bd7",
+      "baseline": -3,
+      "after_bait": -3,
+      "after_escape": 0,
+      "threshold": 1,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "bxc6",
+          "bait": "-56",
+          "escape": "-770"
+        },
+        {
+          "nodes": 1000,
+          "best": "bxc6",
+          "bait": "-46",
+          "escape": "-752"
+        },
+        {
+          "nodes": 10000,
+          "best": "bxc6",
+          "bait": "-71",
+          "escape": "-730"
+        }
+      ],
+      "first": "Qxc6+",
+      "replies": [
+        [
+          "Qd7",
+          "Qxa8+"
+        ],
+        [
+          "Bd7",
+          "Qxc3"
+        ]
+      ],
+      "game": "https://lichess.org/2zEoj1iD",
+      "ratings": [
+        "2537",
+        "2527"
+      ],
+      "time_control": "600+0",
+      "played_line": "9...bxc6 10. Qxc6+ Bd7 11. Qxc3 Bb5"
+    },
+    {
+      "opening": "King's Indian Defense: Karpov System",
+      "prefix": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 h3 O-O Be3 e5 d5 Nbd7 g4 Nc5 f3 a5 Nge2 a4 Ng3 c6 h4 Qa5 Qd2 cxd5",
+      "offer": "cxd5",
+      "bait": "Bxg4",
+      "escape": "Bd7",
+      "baseline": -1,
+      "after_bait": -1,
+      "after_escape": 0,
+      "threshold": 1,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "Bd7",
+          "bait": "-155",
+          "escape": "-151"
+        },
+        {
+          "nodes": 1000,
+          "best": "a3",
+          "bait": "-92",
+          "escape": "-103"
+        },
+        {
+          "nodes": 10000,
+          "best": "Bd7",
+          "bait": "-94",
+          "escape": "-73"
+        }
+      ],
+      "first": "fxg4",
+      "replies": [
+        [
+          "Qxc3",
+          "Qxc3"
+        ],
+        [
+          "Nxd5",
+          "Bxc5"
+        ],
+        [
+          "Nxg4",
+          "Bxc5"
+        ],
+        [
+          "Nfxe4",
+          "Ngxe4"
+        ],
+        [
+          "Ncxe4",
+          "Ngxe4"
+        ],
+        [
+          "Kh8",
+          "Bxc5"
+        ],
+        [
+          "Rfe8",
+          "Bxc5"
+        ],
+        [
+          "Rfd8",
+          "Bxc5"
+        ],
+        [
+          "Rfc8",
+          "Bxc5"
+        ],
+        [
+          "Rfb8",
+          "Bxc5"
+        ],
+        [
+          "Rae8",
+          "Bxc5"
+        ],
+        [
+          "Rad8",
+          "Bxc5"
+        ],
+        [
+          "Rac8",
+          "Bxc5"
+        ],
+        [
+          "Rab8",
+          "Bxc5"
+        ],
+        [
+          "Ra7",
+          "Bxc5"
+        ],
+        [
+          "Ra6",
+          "Bxc5"
+        ],
+        [
+          "Bh8",
+          "Bxc5"
+        ],
+        [
+          "Bh6",
+          "Bxh6"
+        ],
+        [
+          "Ne8",
+          "Bxc5"
+        ],
+        [
+          "Nfd7",
+          "Bxc5"
+        ],
+        [
+          "Nh5",
+          "Nxh5"
+        ],
+        [
+          "Ncd7",
+          "b4"
+        ],
+        [
+          "Ne6",
+          "dxe6"
+        ],
+        [
+          "Na6",
+          "Bxa6"
+        ],
+        [
+          "Nd3+",
+          "Qxd3"
+        ],
+        [
+          "Nb3",
+          "axb3"
+        ],
+        [
+          "Qd8",
+          "Nge2"
+        ],
+        [
+          "Qc7",
+          "Nge2"
+        ],
+        [
+          "Qa7",
+          "Nge2"
+        ],
+        [
+          "Qb6",
+          "Nge2"
+        ],
+        [
+          "Qa6",
+          "Bxc5"
+        ],
+        [
+          "Qb5",
+          "Bxc5"
+        ],
+        [
+          "Qb4",
+          "Bxc5"
+        ],
+        [
+          "h6",
+          "Bxc5"
+        ],
+        [
+          "b6",
+          "Bxc5"
+        ],
+        [
+          "g5",
+          "Bxc5"
+        ],
+        [
+          "a3",
+          "Bxc5"
+        ],
+        [
+          "h5",
+          "Bxc5"
+        ],
+        [
+          "b5",
+          "Bxc5"
+        ]
+      ],
+      "game": "https://lichess.org/1auw28Xn",
+      "ratings": [
+        "2510",
+        "2574"
+      ],
+      "time_control": "600+0",
+      "played_line": "14...Bxg4 15. fxg4 Nxg4 16. Bg1 Bh6"
+    }
+  ]
+}

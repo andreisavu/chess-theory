@@ -1,0 +1,1126 @@
+{
+  "engine": "Stockfish 19",
+  "samples": 425,
+  "traps": [
+    {
+      "opening": "Blackburne Shilling",
+      "prefix": "e4 e5 Nf3 Nc6 Bc4",
+      "offer": "Nf6",
+      "bait": "Nxe5",
+      "escape": "d4",
+      "baseline": 0,
+      "after_bait": -1,
+      "after_escape": 0,
+      "threshold": 2,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "Ng5",
+          "bait": "-713",
+          "escape": "-18"
+        },
+        {
+          "nodes": 1000,
+          "best": "d4",
+          "bait": "-485",
+          "escape": "-29"
+        },
+        {
+          "nodes": 10000,
+          "best": "d3",
+          "bait": "-437",
+          "escape": "-8"
+        }
+      ],
+      "first": "Nxe5",
+      "replies": [
+        [
+          "Bxf7+",
+          "Kxf7"
+        ],
+        [
+          "Be6",
+          "Nxe4"
+        ],
+        [
+          "Ba6",
+          "Nxe4"
+        ],
+        [
+          "Bd5",
+          "Nxd5"
+        ],
+        [
+          "Bb5",
+          "Nxe4"
+        ],
+        [
+          "Bd3",
+          "Rg8"
+        ],
+        [
+          "Bb3",
+          "Nxe4"
+        ],
+        [
+          "Be2",
+          "Rg8"
+        ],
+        [
+          "Bf1",
+          "Rg8"
+        ],
+        [
+          "Rg1",
+          "Nxe4"
+        ],
+        [
+          "Rf1",
+          "Nxe4"
+        ],
+        [
+          "Ke2",
+          "Nxe4"
+        ],
+        [
+          "Kf1",
+          "Nxe4"
+        ],
+        [
+          "Qh5",
+          "Nxh5"
+        ],
+        [
+          "Qg4",
+          "Nfxg4"
+        ],
+        [
+          "Qf3",
+          "Nxc4"
+        ],
+        [
+          "Qe2",
+          "Nxc4"
+        ],
+        [
+          "Nc3",
+          "Nxc4"
+        ],
+        [
+          "Na3",
+          "Bxa3"
+        ],
+        [
+          "O-O",
+          "Nxe4"
+        ],
+        [
+          "h3",
+          "Nxe4"
+        ],
+        [
+          "g3",
+          "Nxe4"
+        ],
+        [
+          "f3",
+          "Nxc4"
+        ],
+        [
+          "d3",
+          "Bb4+"
+        ],
+        [
+          "c3",
+          "Nxe4"
+        ],
+        [
+          "b3",
+          "Nxe4"
+        ],
+        [
+          "a3",
+          "Nxe4"
+        ],
+        [
+          "h4",
+          "Nxe4"
+        ],
+        [
+          "g4",
+          "Nxe4"
+        ],
+        [
+          "f4",
+          "Nxc4"
+        ],
+        [
+          "d4",
+          "Bb4+"
+        ],
+        [
+          "b4",
+          "Bxb4"
+        ],
+        [
+          "a4",
+          "Nxe4"
+        ]
+      ]
+    },
+    {
+      "opening": "Blackburne Shilling",
+      "prefix": "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5",
+      "offer": "Qe7",
+      "bait": "Nxd7",
+      "escape": "f4",
+      "baseline": -1,
+      "after_bait": -2,
+      "after_escape": -1,
+      "threshold": 1,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "Bxf7+",
+          "bait": "-607",
+          "escape": "+11"
+        },
+        {
+          "nodes": 1000,
+          "best": "f4",
+          "bait": "-725",
+          "escape": "+8"
+        },
+        {
+          "nodes": 10000,
+          "best": "f4",
+          "bait": "-688",
+          "escape": "+82"
+        }
+      ],
+      "first": "Qxe4+",
+      "replies": [
+        [
+          "Kf1",
+          "Kxd7"
+        ],
+        [
+          "Be2",
+          "Kxd7"
+        ],
+        [
+          "Qe2",
+          "Nxe2"
+        ]
+      ]
+    },
+    {
+      "opening": "Italian Game",
+      "prefix": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3",
+      "offer": "Nf6",
+      "bait": "Nxe5",
+      "escape": "d4",
+      "baseline": 0,
+      "after_bait": -1,
+      "after_escape": 0,
+      "threshold": 2,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "d4",
+          "bait": "-577",
+          "escape": "+80"
+        },
+        {
+          "nodes": 1000,
+          "best": "O-O",
+          "bait": "-328",
+          "escape": "+37"
+        },
+        {
+          "nodes": 10000,
+          "best": "d4",
+          "bait": "-466",
+          "escape": "0"
+        }
+      ],
+      "first": "Nxe5",
+      "replies": [
+        [
+          "Bxf7+",
+          "Kxf7"
+        ],
+        [
+          "Be6",
+          "Nxe4"
+        ],
+        [
+          "Ba6",
+          "Nxe4"
+        ],
+        [
+          "Bd5",
+          "Nxd5"
+        ],
+        [
+          "Bb5",
+          "Nxe4"
+        ],
+        [
+          "Bd3",
+          "Rg8"
+        ],
+        [
+          "Bb3",
+          "Nxe4"
+        ],
+        [
+          "Be2",
+          "Rg8"
+        ],
+        [
+          "Bf1",
+          "Rg8"
+        ],
+        [
+          "Rg1",
+          "Nxe4"
+        ],
+        [
+          "Rf1",
+          "Nxe4"
+        ],
+        [
+          "Ke2",
+          "Nxe4"
+        ],
+        [
+          "Kf1",
+          "Nxe4"
+        ],
+        [
+          "Qh5",
+          "Nxh5"
+        ],
+        [
+          "Qg4",
+          "Nfxg4"
+        ],
+        [
+          "Qa4",
+          "Nxe4"
+        ],
+        [
+          "Qf3",
+          "Nxc4"
+        ],
+        [
+          "Qb3",
+          "Nxe4"
+        ],
+        [
+          "Qe2",
+          "Nxc4"
+        ],
+        [
+          "Qc2",
+          "Nxc4"
+        ],
+        [
+          "Na3",
+          "Nxe4"
+        ],
+        [
+          "O-O",
+          "Nxe4"
+        ],
+        [
+          "h3",
+          "Nxe4"
+        ],
+        [
+          "g3",
+          "Nxe4"
+        ],
+        [
+          "f3",
+          "Nxc4"
+        ],
+        [
+          "d3",
+          "Nxc4"
+        ],
+        [
+          "b3",
+          "Nxe4"
+        ],
+        [
+          "a3",
+          "Nxe4"
+        ],
+        [
+          "h4",
+          "Nxe4"
+        ],
+        [
+          "g4",
+          "Nxe4"
+        ],
+        [
+          "f4",
+          "Nxc4"
+        ],
+        [
+          "d4",
+          "Nxc4"
+        ],
+        [
+          "b4",
+          "Nxc4"
+        ],
+        [
+          "a4",
+          "Nxe4"
+        ]
+      ]
+    },
+    {
+      "opening": "Italian Game",
+      "prefix": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3",
+      "offer": "a6",
+      "bait": "Nxe5",
+      "escape": "d4",
+      "baseline": 0,
+      "after_bait": -1,
+      "after_escape": 0,
+      "threshold": 2,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "d4",
+          "bait": "-443",
+          "escape": "+101"
+        },
+        {
+          "nodes": 1000,
+          "best": "d4",
+          "bait": "-301",
+          "escape": "+176"
+        },
+        {
+          "nodes": 10000,
+          "best": "d4",
+          "bait": "-463",
+          "escape": "+122"
+        }
+      ],
+      "first": "Nxe5",
+      "replies": [
+        [
+          "Bxf7+",
+          "Kxf7"
+        ],
+        [
+          "Bxa6",
+          "Rxa6"
+        ],
+        [
+          "Be6",
+          "Nd3+"
+        ],
+        [
+          "Bd5",
+          "Nd3+"
+        ],
+        [
+          "Bb5",
+          "axb5"
+        ],
+        [
+          "Bd3",
+          "Nxd3+"
+        ],
+        [
+          "Bb3",
+          "Nd3+"
+        ],
+        [
+          "Be2",
+          "a5"
+        ],
+        [
+          "Bf1",
+          "a5"
+        ],
+        [
+          "Rg1",
+          "Nxc4"
+        ],
+        [
+          "Rf1",
+          "Nxc4"
+        ],
+        [
+          "Ke2",
+          "Nxc4"
+        ],
+        [
+          "Kf1",
+          "Nxc4"
+        ],
+        [
+          "Qh5",
+          "Nxc4"
+        ],
+        [
+          "Qg4",
+          "Nxg4"
+        ],
+        [
+          "Qa4",
+          "Nxc4"
+        ],
+        [
+          "Qf3",
+          "Nxc4"
+        ],
+        [
+          "Qb3",
+          "Nxc4"
+        ],
+        [
+          "Qe2",
+          "Nxc4"
+        ],
+        [
+          "Qc2",
+          "Nxc4"
+        ],
+        [
+          "Na3",
+          "Nxc4"
+        ],
+        [
+          "O-O",
+          "Nxc4"
+        ],
+        [
+          "h3",
+          "Nxc4"
+        ],
+        [
+          "g3",
+          "Nxc4"
+        ],
+        [
+          "f3",
+          "Qh4+"
+        ],
+        [
+          "d3",
+          "Nxc4"
+        ],
+        [
+          "b3",
+          "Nxc4"
+        ],
+        [
+          "a3",
+          "Nxc4"
+        ],
+        [
+          "h4",
+          "Nxc4"
+        ],
+        [
+          "g4",
+          "Nxc4"
+        ],
+        [
+          "f4",
+          "Qh4+"
+        ],
+        [
+          "d4",
+          "Nxc4"
+        ],
+        [
+          "b4",
+          "Nxc4"
+        ],
+        [
+          "a4",
+          "Nxc4"
+        ]
+      ]
+    },
+    {
+      "opening": "Opera Game",
+      "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4",
+      "offer": "Qe7",
+      "bait": "Qxf7+",
+      "escape": "Nc3",
+      "baseline": 0,
+      "after_bait": -1,
+      "after_escape": 0,
+      "threshold": 2,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "Qb3",
+          "bait": "-575",
+          "escape": "+234"
+        },
+        {
+          "nodes": 1000,
+          "best": "Bg5",
+          "bait": "-529",
+          "escape": "+192"
+        },
+        {
+          "nodes": 10000,
+          "best": "Bg5",
+          "bait": "-547",
+          "escape": "+194"
+        }
+      ],
+      "first": "Qxf7",
+      "replies": [
+        [
+          "Bxf7+",
+          "Kxf7"
+        ],
+        [
+          "Be6",
+          "Bb4+"
+        ],
+        [
+          "Ba6",
+          "Ne7"
+        ],
+        [
+          "Bd5",
+          "Bb4+"
+        ],
+        [
+          "Bb5+",
+          "Kd8"
+        ],
+        [
+          "Bd3",
+          "Ne7"
+        ],
+        [
+          "Bb3",
+          "Bb4+"
+        ],
+        [
+          "Be2",
+          "Ne7"
+        ],
+        [
+          "Bf1",
+          "Ne7"
+        ],
+        [
+          "Rg1",
+          "Bb4+"
+        ],
+        [
+          "Rf1",
+          "Bb4+"
+        ],
+        [
+          "Ke2",
+          "Qe7"
+        ],
+        [
+          "Kd2",
+          "Bb4+"
+        ],
+        [
+          "Kf1",
+          "Qe7"
+        ],
+        [
+          "Kd1",
+          "Qe7"
+        ],
+        [
+          "Bh6",
+          "Nxh6"
+        ],
+        [
+          "Bg5",
+          "Bb4+"
+        ],
+        [
+          "Bf4",
+          "Bb4+"
+        ],
+        [
+          "Be3",
+          "Bb4+"
+        ],
+        [
+          "Bd2",
+          "Qe7"
+        ],
+        [
+          "Nc3",
+          "Qe7"
+        ],
+        [
+          "Na3",
+          "Bb4+"
+        ],
+        [
+          "Nd2",
+          "Qe7"
+        ],
+        [
+          "O-O",
+          "Qe7"
+        ],
+        [
+          "h3",
+          "Bb4+"
+        ],
+        [
+          "g3",
+          "Bb4+"
+        ],
+        [
+          "f3",
+          "Bb4+"
+        ],
+        [
+          "c3",
+          "Qe7"
+        ],
+        [
+          "b3",
+          "Bb4+"
+        ],
+        [
+          "a3",
+          "Bb4+"
+        ],
+        [
+          "h4",
+          "Bb4+"
+        ],
+        [
+          "g4",
+          "Bb4+"
+        ],
+        [
+          "f4",
+          "Bb4+"
+        ],
+        [
+          "b4",
+          "Bxb4+"
+        ],
+        [
+          "a4",
+          "Bb4+"
+        ]
+      ]
+    },
+    {
+      "opening": "Opera Game",
+      "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7",
+      "offer": "O-O",
+      "bait": "Nxe4",
+      "escape": "c6",
+      "baseline": 0,
+      "after_bait": -1,
+      "after_escape": 0,
+      "threshold": 2,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "c6",
+          "bait": "-772",
+          "escape": "-105"
+        },
+        {
+          "nodes": 1000,
+          "best": "c6",
+          "bait": "-929",
+          "escape": "-132"
+        },
+        {
+          "nodes": 10000,
+          "best": "c6",
+          "bait": "-872",
+          "escape": "-166"
+        }
+      ],
+      "first": "Qxb7",
+      "replies": [
+        [
+          "Nxf2",
+          "Qxa8"
+        ],
+        [
+          "Rg8",
+          "Qxa8"
+        ],
+        [
+          "Kd8",
+          "Qxa8"
+        ],
+        [
+          "Kd7",
+          "Qxa8"
+        ],
+        [
+          "Nd7",
+          "Qxa8+"
+        ],
+        [
+          "Nc6",
+          "Qxa8+"
+        ],
+        [
+          "Na6",
+          "Qxa8+"
+        ],
+        [
+          "Qd8",
+          "Qxa8"
+        ],
+        [
+          "Qd7",
+          "Qxa8"
+        ],
+        [
+          "Qf6",
+          "Qxa8"
+        ],
+        [
+          "Qe6",
+          "Qxa8"
+        ],
+        [
+          "Qd6",
+          "Qxa8"
+        ],
+        [
+          "Qg5",
+          "Qxa8"
+        ],
+        [
+          "Qc5",
+          "Qxa8"
+        ],
+        [
+          "Qh4",
+          "Qxa8"
+        ],
+        [
+          "Qb4",
+          "Qxa8"
+        ],
+        [
+          "Qa3",
+          "Qxa8"
+        ],
+        [
+          "Nf6",
+          "Qxa8"
+        ],
+        [
+          "Nd6",
+          "Qxa8"
+        ],
+        [
+          "Ng5",
+          "Qxa8"
+        ],
+        [
+          "Nc5",
+          "Qxa8"
+        ],
+        [
+          "Ng3",
+          "hxg3"
+        ],
+        [
+          "Nc3",
+          "Qxa8"
+        ],
+        [
+          "Nd2",
+          "Bxd2"
+        ],
+        [
+          "h6",
+          "Qxa8"
+        ],
+        [
+          "g6",
+          "Qxa8"
+        ],
+        [
+          "f6",
+          "Qxa8"
+        ],
+        [
+          "c6",
+          "Qxa8"
+        ],
+        [
+          "a6",
+          "Qxa8"
+        ],
+        [
+          "h5",
+          "Qxa8"
+        ],
+        [
+          "g5",
+          "Qxa8"
+        ],
+        [
+          "f5",
+          "Qxa8"
+        ],
+        [
+          "c5",
+          "Qxa8"
+        ],
+        [
+          "a5",
+          "Qxa8"
+        ]
+      ]
+    },
+    {
+      "opening": "Opera Game",
+      "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+",
+      "offer": "Qd7",
+      "bait": "Qxf7+",
+      "escape": "Rd1",
+      "baseline": 1,
+      "after_bait": 0,
+      "after_escape": 1,
+      "threshold": 3,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "Bxd7+",
+          "bait": "-691",
+          "escape": "+885"
+        },
+        {
+          "nodes": 1000,
+          "best": "Bxd7+",
+          "bait": "-703",
+          "escape": "+717"
+        },
+        {
+          "nodes": 10000,
+          "best": "Bxd7+",
+          "bait": "-758",
+          "escape": "+779"
+        }
+      ],
+      "first": "Kxf7",
+      "replies": [
+        [
+          "Bxd7",
+          "Nfxd7"
+        ],
+        [
+          "Bxf6",
+          "Bb4+"
+        ],
+        [
+          "Bh6",
+          "Bb4+"
+        ],
+        [
+          "Bh4",
+          "Bb4+"
+        ],
+        [
+          "Bf4",
+          "Bb4+"
+        ],
+        [
+          "Be3",
+          "Bb4+"
+        ],
+        [
+          "Bd2",
+          "Nc6"
+        ],
+        [
+          "Bc1",
+          "Bb4+"
+        ],
+        [
+          "Bc6",
+          "Bb4+"
+        ],
+        [
+          "Ba6",
+          "Rg8"
+        ],
+        [
+          "Bc4+",
+          "Ke8"
+        ],
+        [
+          "Ba4",
+          "Bb4+"
+        ],
+        [
+          "Bd3",
+          "Rg8"
+        ],
+        [
+          "Be2",
+          "Rg8"
+        ],
+        [
+          "Bf1",
+          "Rg8"
+        ],
+        [
+          "Rg1",
+          "Bb4+"
+        ],
+        [
+          "Rf1",
+          "Bb4+"
+        ],
+        [
+          "Ke2",
+          "Nc6"
+        ],
+        [
+          "Kf1",
+          "Nc6"
+        ],
+        [
+          "Rd1",
+          "Bb4+"
+        ],
+        [
+          "Rc1",
+          "Bb4+"
+        ],
+        [
+          "Rb1",
+          "Bb4+"
+        ],
+        [
+          "O-O",
+          "Nc6"
+        ],
+        [
+          "h3",
+          "Bb4+"
+        ],
+        [
+          "g3",
+          "Bb4+"
+        ],
+        [
+          "f3",
+          "Bb4+"
+        ],
+        [
+          "c3",
+          "Nc6"
+        ],
+        [
+          "b3",
+          "Bb4+"
+        ],
+        [
+          "a3",
+          "Bb4+"
+        ],
+        [
+          "h4",
+          "Bb4+"
+        ],
+        [
+          "g4",
+          "Bb4+"
+        ],
+        [
+          "f4",
+          "Bb4+"
+        ],
+        [
+          "c4",
+          "Bb4+"
+        ],
+        [
+          "b4",
+          "Bxb4+"
+        ],
+        [
+          "a4",
+          "Bb4+"
+        ]
+      ]
+    },
+    {
+      "opening": "Evans Gambit",
+      "prefix": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O d3",
+      "offer": "Qb3",
+      "bait": "Bxc3",
+      "escape": "Qf6",
+      "baseline": -2,
+      "after_bait": -3,
+      "after_escape": -2,
+      "threshold": 1,
+      "gain": 2,
+      "observer": [
+        {
+          "nodes": 100,
+          "best": "Qf6",
+          "bait": "-734",
+          "escape": "-13"
+        },
+        {
+          "nodes": 1000,
+          "best": "Qf6",
+          "bait": "-914",
+          "escape": "-25"
+        },
+        {
+          "nodes": 10000,
+          "best": "Qf6",
+          "bait": "-799",
+          "escape": "-16"
+        }
+      ],
+      "first": "Bxf7+",
+      "replies": [
+        [
+          "Kf8",
+          "Nxc3"
+        ],
+        [
+          "Ke7",
+          "Nxc3"
+        ]
+      ]
+    }
+  ]
+}

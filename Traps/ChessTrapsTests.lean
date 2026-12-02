@@ -1,3 +1,4 @@
 import ChessTrapsTests.Model
 import ChessTrapsTests.Elephant
 import ChessTrapsTests.Fork
+import ChessTrapsTests.OpeningMaterial

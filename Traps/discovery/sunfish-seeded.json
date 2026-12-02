@@ -1,0 +1,647 @@
+{
+  "engine": "sunfish 2026",
+  "sha256": "5d9ba12a615e6394b634b22ca2ad33fd4720bb6ca38e327717be7891060e2819",
+  "plies_after_reply": 4,
+  "records": [
+    {
+      "prefix": "e4 e5 Nf3 Nc6 Bc4",
+      "offer": "Nf6",
+      "bait": "Nxe5",
+      "escape": "d4",
+      "scores": {
+        "bait": {
+          "fixed": [
+            119,
+            -200,
+            -93,
+            -322,
+            -189
+          ],
+          "native": [
+            [
+              -200,
+              -200
+            ],
+            [
+              -235,
+              -223
+            ],
+            [
+              -241,
+              -231
+            ],
+            [
+              -235,
+              -223
+            ]
+          ]
+        },
+        "escape": {
+          "fixed": [
+            38,
+            -92,
+            35,
+            -158,
+            28
+          ],
+          "native": [
+            [
+              -72,
+              -57
+            ],
+            [
+              -47,
+              -46
+            ],
+            [
+              -77,
+              -70
+            ],
+            [
+              -73,
+              -61
+            ]
+          ]
+        },
+        "free_choice": [
+          {
+            "move": "Nc3",
+            "avoids": true
+          },
+          {
+            "move": "Nc3",
+            "avoids": true
+          },
+          {
+            "move": "Nc3",
+            "avoids": true
+          },
+          {
+            "move": "Nc3",
+            "avoids": true
+          }
+        ]
+      }
+    },
+    {
+      "prefix": "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5",
+      "offer": "Qe7",
+      "bait": "Nxd7",
+      "escape": "f4",
+      "scores": {
+        "bait": {
+          "fixed": [
+            120,
+            -146,
+            -39,
+            -295,
+            -188
+          ],
+          "native": [
+            [
+              -146,
+              -133
+            ],
+            [
+              -202,
+              -188
+            ],
+            [
+              -295,
+              -295
+            ],
+            [
+              -278,
+              -269
+            ]
+          ]
+        },
+        "escape": {
+          "fixed": [
+            140,
+            -187,
+            120,
+            -106,
+            201
+          ],
+          "native": [
+            [
+              111,
+              120
+            ],
+            [
+              116,
+              125
+            ],
+            [
+              121,
+              131
+            ],
+            [
+              83,
+              93
+            ]
+          ]
+        },
+        "free_choice": [
+          {
+            "move": "Bxf7+",
+            "avoids": true
+          },
+          {
+            "move": "Bxf7+",
+            "avoids": true
+          },
+          {
+            "move": "Bxf7+",
+            "avoids": true
+          },
+          {
+            "move": "Bxf7+",
+            "avoids": true
+          }
+        ]
+      }
+    },
+    {
+      "prefix": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3",
+      "offer": "Nf6",
+      "bait": "Nxe5",
+      "escape": "d4",
+      "scores": {
+        "bait": {
+          "fixed": [
+            100,
+            -219,
+            -112,
+            -341,
+            -205
+          ],
+          "native": [
+            [
+              -219,
+              -205
+            ],
+            [
+              -254,
+              -254
+            ],
+            [
+              -265,
+              -254
+            ],
+            [
+              -258,
+              -250
+            ]
+          ]
+        },
+        "escape": {
+          "fixed": [
+            19,
+            -111,
+            27,
+            -107,
+            81
+          ],
+          "native": [
+            [
+              6,
+              15
+            ],
+            [
+              21,
+              27
+            ],
+            [
+              11,
+              24
+            ],
+            [
+              -2,
+              7
+            ]
+          ]
+        },
+        "free_choice": [
+          {
+            "move": "d4",
+            "avoids": true
+          },
+          {
+            "move": "d4",
+            "avoids": true
+          },
+          {
+            "move": "d4",
+            "avoids": true
+          },
+          {
+            "move": "d4",
+            "avoids": true
+          }
+        ]
+      }
+    },
+    {
+      "prefix": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3",
+      "offer": "a6",
+      "bait": "Nxe5",
+      "escape": "d4",
+      "scores": {
+        "bait": {
+          "fixed": [
+            124,
+            -195,
+            -88,
+            -283,
+            -176
+          ],
+          "native": [
+            [
+              -195,
+              -181
+            ],
+            [
+              -205,
+              -197
+            ],
+            [
+              -216,
+              -201
+            ],
+            [
+              -208,
+              -194
+            ]
+          ]
+        },
+        "escape": {
+          "fixed": [
+            43,
+            -84,
+            51,
+            -80,
+            150
+          ],
+          "native": [
+            [
+              40,
+              51
+            ],
+            [
+              46,
+              51
+            ],
+            [
+              37,
+              48
+            ],
+            [
+              43,
+              51
+            ]
+          ]
+        },
+        "free_choice": [
+          {
+            "move": "O-O",
+            "avoids": true
+          },
+          {
+            "move": "d4",
+            "avoids": true
+          },
+          {
+            "move": "d4",
+            "avoids": true
+          },
+          {
+            "move": "d4",
+            "avoids": true
+          }
+        ]
+      }
+    },
+    {
+      "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4",
+      "offer": "Qe7",
+      "bait": "Qxf7+",
+      "escape": "Nc3",
+      "scores": {
+        "bait": {
+          "fixed": [
+            246,
+            -778,
+            165,
+            -186,
+            -138
+          ],
+          "native": [
+            [
+              -186,
+              -175
+            ],
+            [
+              -175,
+              -175
+            ],
+            [
+              -186,
+              -175
+            ],
+            [
+              -175,
+              -166
+            ]
+          ]
+        },
+        "escape": {
+          "fixed": [
+            102,
+            65,
+            245,
+            29,
+            304
+          ],
+          "native": [
+            [
+              65,
+              77
+            ],
+            [
+              90,
+              100
+            ],
+            [
+              75,
+              84
+            ],
+            [
+              70,
+              79
+            ]
+          ]
+        },
+        "free_choice": [
+          {
+            "move": "Qf5",
+            "avoids": true
+          },
+          {
+            "move": "Qf5",
+            "avoids": true
+          },
+          {
+            "move": "O-O",
+            "avoids": true
+          },
+          {
+            "move": "O-O",
+            "avoids": true
+          }
+        ]
+      }
+    },
+    {
+      "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7",
+      "offer": "O-O",
+      "bait": "Nxe4",
+      "escape": "c6",
+      "scores": {
+        "bait": {
+          "fixed": [
+            47,
+            -94,
+            55,
+            -366,
+            -139
+          ],
+          "native": [
+            [
+              -94,
+              -94
+            ],
+            [
+              -274,
+              -270
+            ],
+            [
+              -366,
+              -366
+            ],
+            [
+              -392,
+              -392
+            ]
+          ]
+        },
+        "escape": {
+          "fixed": [
+            -71,
+            -212,
+            23,
+            -345,
+            -35
+          ],
+          "native": [
+            [
+              -120,
+              -107
+            ],
+            [
+              -97,
+              -83
+            ],
+            [
+              -89,
+              -83
+            ],
+            [
+              -85,
+              -77
+            ]
+          ]
+        },
+        "free_choice": [
+          {
+            "move": "c5",
+            "avoids": true
+          },
+          {
+            "move": "c5",
+            "avoids": true
+          },
+          {
+            "move": "c5",
+            "avoids": true
+          },
+          {
+            "move": "c6",
+            "avoids": true
+          }
+        ]
+      }
+    },
+    {
+      "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+",
+      "offer": "Qd7",
+      "bait": "Qxf7+",
+      "escape": "Rd1",
+      "scores": {
+        "bait": {
+          "fixed": [
+            168,
+            -837,
+            18,
+            -284,
+            -201
+          ],
+          "native": [
+            [
+              -284,
+              -284
+            ],
+            [
+              -284,
+              -284
+            ],
+            [
+              -284,
+              -284
+            ],
+            [
+              -293,
+              -284
+            ]
+          ]
+        },
+        "escape": {
+          "fixed": [
+            28,
+            -304,
+            324,
+            -8,
+            678
+          ],
+          "native": [
+            [
+              324,
+              324
+            ],
+            [
+              318,
+              324
+            ],
+            [
+              396,
+              396
+            ],
+            [
+              388,
+              396
+            ]
+          ]
+        },
+        "free_choice": [
+          {
+            "move": "Bxd7+",
+            "avoids": true
+          },
+          {
+            "move": "Bxd7+",
+            "avoids": true
+          },
+          {
+            "move": "Bxd7+",
+            "avoids": true
+          },
+          {
+            "move": "Bxd7+",
+            "avoids": true
+          }
+        ]
+      }
+    },
+    {
+      "prefix": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O d3",
+      "offer": "Qb3",
+      "bait": "Bxc3",
+      "escape": "Qf6",
+      "scores": {
+        "bait": {
+          "fixed": [
+            217,
+            -129,
+            -67,
+            -228,
+            -163
+          ],
+          "native": [
+            [
+              -129,
+              -129
+            ],
+            [
+              -200,
+              -198
+            ],
+            [
+              -200,
+              -200
+            ],
+            [
+              -212,
+              -200
+            ]
+          ]
+        },
+        "escape": {
+          "fixed": [
+            147,
+            6,
+            343,
+            -129,
+            247
+          ],
+          "native": [
+            [
+              6,
+              10
+            ],
+            [
+              20,
+              28
+            ],
+            [
+              14,
+              22
+            ],
+            [
+              5,
+              18
+            ]
+          ]
+        },
+        "free_choice": [
+          {
+            "move": "Nf6",
+            "avoids": true
+          },
+          {
+            "move": "Nf6",
+            "avoids": true
+          },
+          {
+            "move": "Nf6",
+            "avoids": true
+          },
+          {
+            "move": "d6",
+            "avoids": true
+          }
+        ]
+      }
+    }
+  ]
+}
