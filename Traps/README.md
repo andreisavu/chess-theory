@@ -81,3 +81,5 @@ To reproduce the profiles, use upstream Sunfish at revision `e396948acbd80cdcbad
 python Traps/discovery/sunfish_depth.py /path/to/sunfish.py rapid.json sunfish.json
 python Traps/discovery/calculation_drill.py --practical --moves 2 --count 1 --log trials.jsonl
 ```
+
+[Opening piece-sacrifice screen and replayable examples](discovery/piece-sacrifices.md)

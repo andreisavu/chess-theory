@@ -103,3 +103,8 @@ lean_exe promotionTable where
 lean_exe checkTrapFork where
   root := `CheckTrapFork
   srcDir := "scripts"
+
+/-- Verify a nominated sacrifice continuation against every legal defense. -/
+lean_exe checkSacrifice where
+  root := `CheckSacrifice
+  srcDir := "scripts"

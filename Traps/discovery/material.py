@@ -102,7 +102,7 @@ def corpus(engine):
             board.push_san(san)
 
 
-def observed_games(path, limit):
+def observed_games(path, limit, continuation_plies=5):
     """Emit only captures actually played on moves 1–15 in standard-start games."""
     seen = set()
     with path.open() as stream:
@@ -116,7 +116,7 @@ def observed_games(path, limit):
             if not all(r.isdecimal() and int(r) >= 2500 for r in ratings):
                 continue
             history = []
-            opening = list(islice(game.mainline_moves(), 34))
+            opening = list(islice(game.mainline_moves(), 29 + continuation_plies))
             for ply, move in enumerate(opening[:30]):
                 san = board.san(move)
                 if history and board.is_capture(move):
@@ -127,7 +127,7 @@ def observed_games(path, limit):
                         seen.add(key)
                         witness = dict(game=game.headers.get('Site'), ratings=ratings,
                                        time_control=game.headers.get('TimeControl'),
-                                       played_line=board.variation_san(opening[ply:ply+5]))
+                                       played_line=board.variation_san(opening[ply:ply+continuation_plies]))
                         yield (game.headers.get('Opening', 'Game'), before, ' '.join(history[:-1]),
                                history[-1], san, witness)
                 history.append(san)
