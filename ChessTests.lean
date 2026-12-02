@@ -10,3 +10,5 @@ import ChessTests.Lines
 import ChessTests.MoveQueries
 import ChessTests.KingPawn
 import ChessTests.Material
+import ChessTests.Retrograde
+import ChessTests.RetrogradeTable

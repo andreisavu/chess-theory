@@ -31,3 +31,4 @@ import ChessKingRookKingTests.HomePairMate
 import ChessKingRookKingTests.WinningStrategy
 import ChessKingRookKingTests.PawnCapture
 import ChessKingRookKingTests.RookPawnPredecessor
+import ChessKingRookKingTests.Retrograde

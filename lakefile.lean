@@ -88,3 +88,13 @@ lean_lib ChessTraps where
 lean_lib ChessTrapsTests where
   srcDir := "Traps"
   precompileImports := true
+
+/-- Native executable for the exhaustive KRK selector comparison. -/
+lean_exe compareKRK where
+  root := `CompareKRK
+  srcDir := "scripts"
+
+/-- Query forced promotion on the seventh rank. -/
+lean_exe promotionTable where
+  root := `PromotionTable
+  srcDir := "scripts"

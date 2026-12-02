@@ -83,7 +83,7 @@ theorem smallSqueeze_mate_in_six {p q : Position} {w src k : Square} {m : Move}
   intro mate prep
   obtain ⟨played,black,live,_⟩ := selectSqueeze_progress place s.whiteTurn s.noCastling found
   obtain ⟨_,cond,_⟩ := selectSqueeze_optimal place s.whiteTurn found
-  simp only [squeezeCondition,Bool.and_eq_true,beq_iff_eq,Bool.not_eq_true',decide_eq_false_iff_not] at cond
+  simp only [squeezeCondition, squeezeConditionForStatus,Bool.and_eq_true,beq_iff_eq,Bool.not_eq_true',decide_eq_false_iff_not] at cond
   obtain ⟨⟨⟨⟨origin,_⟩,divides⟩,safe⟩,_⟩ := cond
   obtain ⟨post,_,rights⟩ := place.after_whiteRook s.whiteTurn s.noCastling origin played
   have choice : strategy fallback p = m := by

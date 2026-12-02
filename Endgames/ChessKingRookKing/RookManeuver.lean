@@ -28,13 +28,17 @@ def newEdge (src dst : Square) : Bool :=
 
 /-- Both maneuvers require a live successor and rule out an immediate rook
 capture. RookSafe also needs an extra square of clearance for a distant rook. -/
-def rookRule? (w r k : Square) (m : Move) (q : Position) : Option RookRule := do
+def rookRuleForStatus? (w r k : Square) (m : Move) (status : BoardStatus) : Option RookRule := do
   let guarded := (Piece.mk .white .king).attacksOnEmptyBoard w m.to
   let attacked := (Piece.mk .black .king).attacksOnEmptyBoard k m.to
-  guard (m.source == r && (!attacked || guarded) && q.status == .playable)
+  guard (m.source == r && (!attacked || guarded) && status == .playable)
   if rookHomeSquare w r k m.to then return .home
   guard (newEdge r m.to && ((attacked && guarded) || 2 < k.kingDistance m.to))
   return .safe
+
+/-- Classify the move using the status of its actual successor. -/
+def rookRule? (w r k : Square) (m : Move) (q : Position) : Option RookRule :=
+  rookRuleForStatus? w r k m q.status
 
 /-- Moving to a new edge at distance greater than two qualifies for at least
 one rook rule. A home move to that edge retains its higher priority. -/
@@ -45,7 +49,7 @@ theorem rookRule_isSome_of_farEdge {w r k d : Square} {q : Position}
     simp [Piece.attacksOnEmptyBoard]
     change 2 < max (fileGap k d) (rankGap k d) at far
     omega
-  simp [rookRule?, quiet, live, edge, far, guard]
+  simp [rookRule?, rookRuleForStatus?, quiet, live, edge, far, guard]
   split <;> rfl
 
 /-- Home destinations minimize Manhattan distance to Black. All safe-edge
@@ -130,7 +134,7 @@ theorem selectRookManeuver_survival {p q : Position} {w r k rule m}
       (Piece.mk .white .king).attacksOnEmptyBoard w m.to) && q.status == .playable) = true := by
     apply Classical.byContradiction
     intro absent
-    simp [rookRule?, guard, absent] at classified
+    simp [rookRule?, rookRuleForStatus?, guard, absent] at classified
     contradiction
   simp only [Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, Bool.not_eq_true'] at guards
   obtain ⟨⟨origin, safe⟩, live⟩ := guards

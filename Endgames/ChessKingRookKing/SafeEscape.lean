@@ -32,14 +32,14 @@ theorem selectSafe_after_reply {p q : Position} {w r k m} (h : Placement p.board
       (Piece.mk .white .king).attacksOnEmptyBoard w m.to) && q.status == .playable) = true := by
     apply Classical.byContradiction
     intro absent
-    simp [rookRule?, guard, absent] at classified
+    simp [rookRule?, rookRuleForStatus?, guard, absent] at classified
     contradiction
   have escapes : (newEdge r m.to && (((Piece.mk .black .king).attacksOnEmptyBoard k m.to &&
       (Piece.mk .white .king).attacksOnEmptyBoard w m.to) || 2 < k.kingDistance m.to)) = true := by
     apply Classical.byContradiction
     intro absent
     cases home : rookHomeSquare w r k m.to <;>
-      simp [rookRule?, guard, eligible, home, absent] at classified
+      simp [rookRule?, rookRuleForStatus?, guard, eligible, home, absent] at classified
     contradiction
   simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at escapes
   simp only [Bool.and_eq_true, beq_iff_eq] at eligible

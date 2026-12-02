@@ -24,7 +24,7 @@ private theorem rule_shape {w r k rule m q} (classified : kingRule? w r k m q = 
     cases approach : ((rookDivides m.to r k || lPattern m.to r k) &&
       decide (manhattanDistance m.to (criticalSquare r k) < manhattanDistance w (criticalSquare r k))) <;>
     cases keep : (rookDivides m.to r k && decide (m.to.kingDistance r ≤ w.kingDistance r)) <;>
-    simp [kingRule?,origin,safe,small,live,guard,approach,keep,direction] at classified <;>
+    simp [kingRule?, kingRuleForStatus?,origin,safe,small,live,guard,approach,keep,direction] at classified <;>
     first | contradiction | (subst rule; simp)
 
 private theorem axis_delta (a b t : Fin 8) (step : a.val - b.val + (b.val - a.val) ≤ 1)

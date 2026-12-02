@@ -1,1 +1,5 @@
 import ChessKingPawnKing.RookPromotion
+import ChessKingPawnKing.PromotionTable
+import ChessKingPawnKing.PromotionClocks
+import ChessKingPawnKing.SeventhRankMove
+import ChessKingPawnKing.PromotionDomain

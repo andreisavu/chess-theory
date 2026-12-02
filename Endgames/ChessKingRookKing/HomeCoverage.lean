@@ -30,7 +30,7 @@ theorem home_candidate_of_geometry {p : Position} {w r k} (h : Placement p.board
   let q := candidateAfterQuietWhiteRookSlide p r d
   have post : Placement q.board w d k := h.rookStep dw dk
   have live := post.playable_of_flight rfl start.noCastling (Position.play_preserves_localConsistency played) flight lands
-  exact ⟨_,q,played,by simp [rookRule?,dest,safe,live,guard]⟩
+  exact ⟨_,q,played,by simp [rookRule?, rookRuleForStatus?,dest,safe,live,guard]⟩
 
 /-- A certified rook-home candidate suffices for strategy coverage. -/
 theorem coverage_of_rookHome {p : Position} {w r k} (h : Placement p.board w r k)

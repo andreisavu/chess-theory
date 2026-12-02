@@ -7,7 +7,7 @@ namespace Chess.KRK
 private theorem classify_large {w r k m} {q : Position} (large : 3 < room r k)
     (origin : m.source = w) (live : q.status = .playable) :
     kingRule? w r k m q = largeKingRule w r k m.to := by
-  simp [kingRule?,largeKingRule,smallRoomKingStep,large,origin,live]
+  simp [kingRule?, kingRuleForStatus?,largeKingRule,smallRoomKingStep,large,origin,live]
 
 private theorem candidate_iff {w r k d rule} : (rule,d) ∈ largeKingCandidates w r k ↔
     d ∈ w.neighbors ∧ largeKingRule w r k d = some rule ∧ admissible d r k = true ∧

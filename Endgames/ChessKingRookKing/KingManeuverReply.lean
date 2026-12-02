@@ -14,7 +14,7 @@ theorem kingRule_guards {w r k rule m q} (classified : kingRule? w r k m q = som
       smallRoomKingStep w m.to r k && q.status == .playable) = true := by
     apply Classical.byContradiction
     intro absent
-    simp [kingRule?, guard, absent] at classified
+    simp [kingRule?, kingRuleForStatus?, guard, absent] at classified
     contradiction
   simp only [Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', decide_eq_false_iff_not] at guards
   exact ⟨guards.1.1.1, guards.1.1.2, guards.1.2, guards.2⟩
@@ -50,7 +50,7 @@ theorem selectKingManeuver_replyGeometry {p q : Position} {w r k rule m}
   | false =>
     cases pattern : lPattern m.to r k with
     | false =>
-      simp [kingRule?, guard, origin, safe, small, live, divides, pattern] at classified
+      simp [kingRule?, kingRuleForStatus?, guard, origin, safe, small, live, divides, pattern] at classified
       contradiction
     | true =>
       right
@@ -104,7 +104,7 @@ theorem selectKingManeuver_sameRoom {p q : Position} {w r k rule m}
     cases pattern : lPattern m.to r k with
     | true => exact post.sameRoom_after_lPattern black noRights pattern safe accepted
     | false =>
-      simp [kingRule?, guard, origin, safe, small, live, divides, pattern] at classified
+      simp [kingRule?, kingRuleForStatus?, guard, origin, safe, small, live, divides, pattern] at classified
       contradiction
 
 private theorem off_lines_of_admissible_divides {w r k : Square}
@@ -140,7 +140,7 @@ theorem selectKingManeuver_offLines_after_reply {p q : Position} {w r k rule m}
   | false =>
     cases pattern : lPattern m.to r k with
     | false =>
-      simp [kingRule?, guard, origin, safe, small, live, divides, pattern] at classified
+      simp [kingRule?, kingRuleForStatus?, guard, origin, safe, small, live, divides, pattern] at classified
       contradiction
     | true =>
       obtain ⟨file,rank⟩ := post.sameRoom_after_lPattern black noRights pattern safe accepted
@@ -161,7 +161,7 @@ private theorem approachProgress_of_sameRoom {p q : Position} {w r k rule m}
     apply Classical.byContradiction
     intro stayed
     rcases approach with rfl | rfl <;>
-      simp [kingRule?, origin, safe, small, live, stayed, guard] at classified <;>
+      simp [kingRule?, kingRuleForStatus?, origin, safe, small, live, stayed, guard] at classified <;>
       split at classified <;> simp_all <;> split at classified <;> contradiction
   obtain ⟨post, black, noRights⟩ := place.after_whiteKing turn rights origin played
   intro reply next accepted

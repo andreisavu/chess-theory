@@ -48,7 +48,7 @@ theorem Start.squeeze_withClocks {p : Position} (start : Start p) (half full : N
   have same : p.legalMoves.filter (qualifies ∘ reclock half full) = p.legalMoves.filter qualifies := by
     apply List.filter_congr
     rintro ⟨m,q⟩ mem
-    simp [qualifies, reclock, squeezeCondition,
+    simp [qualifies, reclock, squeezeCondition, squeezeConditionForStatus,
       start.successorStatus_withClocks (Position.mem_legalMoves_iff.mp mem) half full positive elapsed]
     rfl
   rw [same]

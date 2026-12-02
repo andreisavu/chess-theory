@@ -49,7 +49,7 @@ theorem king_available_of_dividing_step {p : Position} {w r k} (s : Start p) (h 
   | some => rfl
   | none =>
     have missing := (selectKingManeuver_none_iff h s.whiteTurn).mp selected _ _ played
-    simp [kingRule?,guard,smallRoomKingStep,large,divides,safe,live,distance] at missing
+    simp [kingRule?, kingRuleForStatus?,guard,smallRoomKingStep,large,divides,safe,live,distance] at missing
     split at missing <;> contradiction
 
 /-- A geometric squeeze certificate supplies a legal, qualifying squeeze,
@@ -74,6 +74,6 @@ theorem squeeze_available_of_slide {p : Position} {w r k} (s : Start p) (h : Pla
   | none =>
     have missing := (selectSqueeze_none_iff h s.whiteTurn).mp selected _ _ played
     change squeezeCondition w r k ⟨r,d,none⟩ q = false at missing
-    simp [squeezeCondition,small,divides,safe,live] at missing
+    simp [squeezeCondition, squeezeConditionForStatus,small,divides,safe,live] at missing
 
 end Chess.KRK

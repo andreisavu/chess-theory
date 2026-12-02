@@ -41,7 +41,7 @@ private theorem home_clear {p q w r k m} (s : Start p) (h : Placement p.board w 
       (Piece.mk .white .king).attacksOnEmptyBoard w m.to) && q.status == .playable) = true := by
     apply Classical.byContradiction
     intro absent
-    simp [rookRule?,guard,absent] at classified
+    simp [rookRule?, rookRuleForStatus?,guard,absent] at classified
     contradiction
   obtain ⟨⟨origin,safe⟩,_⟩ := Bool.and_eq_true_iff.mp guards |>.imp_left Bool.and_eq_true_iff.mp
   refine ⟨safe,?_⟩

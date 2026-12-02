@@ -42,9 +42,13 @@ def rookDivides (w r k : Square) : Bool :=
 
 /-- Position and geometry tests for a quiet squeeze. The mating branches already
 handle a terminal win. A playable successor positively excludes stalemate. -/
-def squeezeCondition (w r k : Square) (m : Move) (q : Position) : Bool :=
+def squeezeConditionForStatus (w r k : Square) (m : Move) (status : BoardStatus) : Bool :=
   m.source == r && decide (room m.to k < room r k) && rookDivides w m.to k &&
-    !decide (rookExposed .black w m.to k) && q.status == .playable
+    !decide (rookExposed .black w m.to k) && status == .playable
+
+/-- Classify the move using the status of its actual successor. -/
+def squeezeCondition (w r k : Square) (m : Move) (q : Position) : Bool :=
+  squeezeConditionForStatus w r k m q.status
 
 private def candidates (p : Position) (w r k : Square) :=
   p.legalMoves.filter fun entry => squeezeCondition w r k entry.1 entry.2

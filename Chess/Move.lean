@@ -195,9 +195,9 @@ theorem Position.play_target_ne_king {p q : Position} {m : Move} {c : Color}
   | some pc =>
     by_cases side : pc.color = p.turn <;> simp [Position.moveCore, source, side, king] at core <;> contradiction
 
-private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Square}
-    (onlyKing : ∀ s pc, pos.board s = some pc → pc.color = pos.turn →
-      s = king ∧ pc.kind = .king)
+private theorem king_core_step {pos next : Position} {m : Move} {king : Square}
+    (onlyKing : ∀ pc, pos.board m.source = some pc → pc.color = pos.turn →
+      m.source = king ∧ pc.kind = .king)
     (rights : ∀ wing, pos.castling.has pos.turn wing = false)
     (played : Position.moveCore pos m = .ok next) :
     m.source = king ∧ m.promotion = none ∧ (Piece.mk pos.turn .king).attacksOnEmptyBoard king m.to = true ∧
@@ -208,7 +208,7 @@ private theorem loneKing_core_step {pos next : Position} {m : Move} {king : Squa
   | none => simp [Position.moveCore, source] at played
   | some pc =>
     by_cases side : pc.color = pos.turn
-    · obtain ⟨origin, kind⟩ := onlyKing _ _ source side
+    · obtain ⟨origin, kind⟩ := onlyKing _ source side
       have piece : pc = ⟨pos.turn, .king⟩ := by cases pc; simp_all
       subst pc
       subst king
@@ -252,8 +252,18 @@ theorem Position.loneKing_step {pos next : Position} {m : Move} {king : Square}
   split at played <;> try contradiction
   split at played <;> try contradiction
   cases played
-  obtain ⟨origin, promo, step, board, safe, turn, rightsKept, noEP⟩ := loneKing_core_step onlyKing rights (by assumption)
+  obtain ⟨origin, promo, step, board, safe, turn, rightsKept, noEP⟩ := king_core_step (onlyKing _) rights (by assumption)
   exact ⟨origin, promo, step, board, safe, turn, rightsKept, noEP⟩
+
+/-- Ordinary king transition even when the mover also owns other material. -/
+theorem Position.king_step_of_play {p q : Position} {m : Move}
+    (source : p.board m.source = some ⟨p.turn,.king⟩) (rights : p.castling = {})
+    (played : p.play m = .ok q) : LoneKingTransition p q m m.source := by
+  obtain ⟨a,b,c,d,e,f,g,h⟩ := king_core_step (king := m.source)
+    (fun pc occ _ => by rw [source] at occ; cases occ; exact ⟨rfl,rfl⟩)
+    (fun wing => by cases wing <;> cases t : p.turn <;> simp [rights,CastlingRights.has])
+    (Position.moveCore_of_play played)
+  exact ⟨a,b,c,d,e,f,g,h⟩
 
 theorem Position.exists_play_of_hasLegalMove {pos : Position} (available : pos.hasLegalMove = true) :
     ∃ m next, pos.play m = .ok next := by

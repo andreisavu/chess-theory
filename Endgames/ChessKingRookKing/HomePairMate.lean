@@ -19,7 +19,7 @@ theorem predecessor_of_home {p q next w r k m reply} {prior : Square → Square 
   cases home : rookHomeSquare w r k m.to with
   | true => rfl
   | false =>
-    simp [rookRule?,guard,home] at classified
+    simp [rookRule?, rookRuleForStatus?,guard,home] at classified
     repeat' split at classified
     all_goals contradiction
 

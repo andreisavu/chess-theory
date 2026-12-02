@@ -8,7 +8,7 @@ theorem selected_king_step {p q : Position} {w r k rule m} (h : Placement p.boar
   have origin : m.source = w := by
     by_cases atKing : m.source = w
     · exact atKing
-    · simp [kingRule?,guard,atKing] at classified; contradiction
+    · simp [kingRule?, kingRuleForStatus?,guard,atKing] at classified; contradiction
   refine ⟨origin,?_⟩
   have core := Position.moveCore_of_play played
   have castle : p.castleBoard m = .error "castling unavailable or obstructed" := by
@@ -82,7 +82,7 @@ theorem selectSqueeze_replyRank {p q : Position} {w r k m} (place : Placement p.
     (turn : p.turn = .white) (rights : p.castling = {}) (found : selectSqueeze? p = some (m,q)) :
     ∀ reply next, q.play reply = .ok next → progressRank next = progressRank q := by
   obtain ⟨played,cond,_⟩ := selectSqueeze_optimal place turn found
-  simp only [squeezeCondition, Bool.and_eq_true, beq_iff_eq] at cond
+  simp only [squeezeCondition, squeezeConditionForStatus, Bool.and_eq_true, beq_iff_eq] at cond
   have post := (place.after_whiteRook turn rights cond.1.1.1.1 played).1
   intro reply next accepted
   have result := (selectSqueeze_progress place turn rights found).2.2.2 reply next accepted

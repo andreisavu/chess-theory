@@ -71,7 +71,7 @@ theorem selectSqueeze_progress {p q : Position} {w src k : Square} {m : Move}
     p.play m = .ok q ∧ q.turn = .black ∧ q.status = .playable ∧ ∀ reply next, q.play reply = .ok next →
       SqueezeReply next w src m.to k reply.to := by
   obtain ⟨played, cond, _⟩ := selectSqueeze_optimal place turn found
-  simp only [squeezeCondition, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true',
+  simp only [squeezeCondition, squeezeConditionForStatus, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true',
     decide_eq_false_iff_not, decide_eq_true_eq] at cond
   obtain ⟨⟨⟨⟨origin, smaller⟩, divides⟩, safe⟩, live⟩ := cond
   obtain ⟨post, black, noRights⟩ := place.after_whiteRook turn rights origin played
@@ -91,7 +91,7 @@ theorem selectSqueeze_divides_nonExposed {p q : Position} {w src k : Square} {m 
     ∀ reply next, q.play reply = .ok next →
       rookDivides w m.to reply.to = true ∧ ¬rookExposed .white w m.to reply.to := by
   obtain ⟨played,cond,_⟩ := selectSqueeze_optimal place turn found
-  simp only [squeezeCondition, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true',
+  simp only [squeezeCondition, squeezeConditionForStatus, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true',
     decide_eq_false_iff_not, decide_eq_true_eq] at cond
   obtain ⟨⟨⟨⟨origin,_⟩,divides⟩,safe⟩,_⟩ := cond
   obtain ⟨post,black,noRights⟩ := place.after_whiteRook turn rights origin played

@@ -9,7 +9,7 @@ private def liveBoard := startPosition (square "a1") (square "c3") (square "h8")
 private theorem liveBoard_status : liveBoard.status = .playable := by decide +kernel
 
 private theorem live_rule {w r k m} {q : Position} (h : q.status = .playable) :
-    kingRule? w r k m liveBoard = kingRule? w r k m q := by simp [kingRule?,liveBoard_status,h]
+    kingRule? w r k m liveBoard = kingRule? w r k m q := by simp [kingRule?, kingRuleForStatus?,liveBoard_status,h]
 
 /-- Certify a unique best king destination by testing a proposed move and
 discarding rival destinations of equal or higher priority. Alternatives

@@ -34,4 +34,4 @@ open Chess
 
 Use `replay.step` to inspect a single ply. For examples involving repetition, move clocks, and draw claims, see the [history tests](ChessNotationTests/History.lean).
 
-[Research directions and references](RESEARCH.md) · [Contributor guide](AGENTS.md) · [Apache 2.0 license](LICENSE)
+[Visual guide to retrograde analysis](Retrograde.html) · [Research directions and references](RESEARCH.md) · [Contributor guide](AGENTS.md) · [Apache 2.0 license](LICENSE)

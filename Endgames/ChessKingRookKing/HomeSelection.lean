@@ -30,7 +30,7 @@ theorem selectRook_slide_and_flight {p q next : Position} {w r k rule m reply}
   have origin : m.source = r := by
     apply Classical.byContradiction
     intro different
-    simp [rookRule?,guard,different] at classified
+    simp [rookRule?, rookRuleForStatus?,guard,different] at classified
     contradiction
   obtain ⟨post,black,rights⟩ := h.after_whiteRook s.whiteTurn s.noCastling origin played
   have step := Position.loneKing_step (fun _ _ occ side => post.onlyBlack occ (side.trans black))

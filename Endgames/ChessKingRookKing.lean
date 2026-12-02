@@ -74,3 +74,4 @@ import ChessKingRookKing.WinningStrategy
 import ChessKingRookKing.PawnCapture
 import ChessKingRookKing.Conversion
 import ChessKingRookKing.RookPawnPredecessor
+import ChessKingRookKing.Retrograde

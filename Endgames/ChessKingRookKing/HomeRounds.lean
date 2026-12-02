@@ -43,7 +43,7 @@ private theorem slide_of_selected {p q next : Position} {w r k m reply}
     cases check : rookHomeSquare w r k m.to with
     | true => rfl
     | false =>
-      simp [rookRule?,guard,check] at classified
+      simp [rookRule?, rookRuleForStatus?,guard,check] at classified
       repeat' split at classified
       all_goals contradiction
   refine ⟨?_,step⟩

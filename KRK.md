@@ -60,3 +60,35 @@ example {p : Position} (start : KRK.Start p) (fallback : Position → Move) :
 ```
 
 The selector accepts a fallback to make it callable on arbitrary boards. On an admitted KRK board the strategy always finds its own move, so the theorem works for any fallback. Run `lake test` to check the examples and guarded axiom report, and `lake build` to build the repository. [Strategy coverage](Endgames/ChessKingRookKing/StrategyStep.lean) · [Axiom guard](Endgames/ChessKingRookKingTests/WinningStrategy.lean)
+
+## Retrograde comparison
+
+Run `lake exe compareKRK` for exact board-level mate distances in plies. White
+either chooses any legal move or follows the nine priorities throughout. Black
+can choose any legal defense in both runs. A rook capture exits to bare kings.
+The comparison preserves orientation and the selector's move order when moves
+tie. It does not apply history-based draws.
+
+| White king | White rook | Black king | Shortest forced mate | Selector throughout | Selector first, then optimal |
+| --- | --- | --- | --- | --- | --- |
+| a1 | h1 | a3 | 15 with Rb1 | 63 with Rh2 | 27 |
+| c1 | e4 | b3 | 9 with Kd2 | 47 with Re2 | 29 |
+| a1 | b1 | c2 | 29 with Ka2 or four rook moves | 59 with Ka2 | 29 |
+
+White moves first in each row. The first row attains the largest full-policy
+gap, 48 plies. The second attains the largest first-move cost, 20 plies.
+In the third, every extra ply comes after an optimal first move.
+
+File reflection can change the selector's distance by 28 plies. White Kb4/Rb5
+against Kb1 and its mirror Kg4/Rg5 against Kg1 both have mate in five plies
+by advancing the king. The selector plays Ra5 in the first and Rf5 in the
+second, taking 41 and 13 plies respectively.
+
+Of 175,168 winning White-to-move placements, the selector wins all and takes
+longer in 167,744. Its first move preserves the shortest forced mate in 65,487.
+The executable replays sample lines through legal play and checks the actual
+selector on both extreme lines. Run `lake exe compareKRK audit 0 524288` to
+check the compact graph against the reference move generator over the whole
+index range. The general layer equivalence is a Lean theorem. The concrete KRK
+graph correspondence and the numerical results are executable checks.
+[Layer proof](Chess/Retrograde.lean) · [Comparison](Endgames/ChessKingRookKing/Retrograde.lean)

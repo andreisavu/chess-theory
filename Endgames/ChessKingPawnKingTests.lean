@@ -1,1 +1,2 @@
 import ChessKingPawnKingTests.RookPromotion
+import ChessKingPawnKingTests.PromotionDomain

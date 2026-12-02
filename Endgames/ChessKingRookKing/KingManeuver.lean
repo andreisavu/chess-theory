@@ -53,9 +53,9 @@ def smallRoomKingStep (w dst r k : Square) : Bool :=
 
 /-- Classify a legal White move using the resulting placement. Where both
 maneuvers qualify, approach has priority. -/
-def kingRule? (w r k : Square) (m : Move) (q : Position) : Option KingRule := do
+def kingRuleForStatus? (w r k : Square) (m : Move) (status : BoardStatus) : Option KingRule := do
   guard (m.source == w && !decide (rookExposed .black m.to r k) &&
-    smallRoomKingStep w m.to r k && q.status == .playable)
+    smallRoomKingStep w m.to r k && status == .playable)
   let diagonal := w.file != m.to.file && w.rank != m.to.rank
   let divides := rookDivides m.to r k
   let corner := criticalSquare r k
@@ -63,6 +63,10 @@ def kingRule? (w r k : Square) (m : Move) (q : Position) : Option KingRule := do
     return if diagonal then .approachDiagonal else .approachStraight
   guard (divides && m.to.kingDistance r ≤ w.kingDistance r)
   return if diagonal then .keepDiagonal else .keepStraight
+
+/-- Classify the move using the status of its actual successor. -/
+def kingRule? (w r k : Square) (m : Move) (q : Position) : Option KingRule :=
+  kingRuleForStatus? w r k m q.status
 
 private def kingCandidates (p : Position) (w r k : Square) : List (KingRule × Move × Position) :=
   p.legalMoves.filterMap fun (m,q) => (kingRule? w r k m q).map fun rule => (rule,m,q)

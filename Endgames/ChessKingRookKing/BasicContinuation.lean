@@ -50,7 +50,7 @@ theorem BasicRound.large_landing_available {p next kind} (round : BasicRound p k
         cases pat : lPattern m.to r k with
         | true => rfl
         | false =>
-          simp [kingRule?,guard,origin,before,small,live,divides,pat] at classified
+          simp [kingRule?, kingRuleForStatus?,guard,origin,before,small,live,divides,pat] at classified
           contradiction
       have trans := Position.loneKing_step (fun _ _ occ side => post.onlyBlack occ (side.trans black))
         (fun wing => by cases wing <;> simp [black,keptRights,CastlingRights.has]) legal
