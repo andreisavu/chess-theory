@@ -108,3 +108,8 @@ lean_exe checkTrapFork where
 lean_exe checkSacrifice where
   root := `CheckSacrifice
   srcDir := "scripts"
+
+/-- Enumerate reference labels for differential testing of the Rust advisor. -/
+lean_exe profileDecision where
+  root := `ProfileDecision
+  srcDir := "scripts"

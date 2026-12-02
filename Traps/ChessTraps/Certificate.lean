@@ -86,4 +86,38 @@ theorem checkDefense_sound (side : Color) (goal : Position → Bool)
           simp only [ite_eq_right turn] at attack
           exact ih q next (attack m q (legal p m q turn (moves.symm ▸ mem)))
 
+/-- Replay one nominated defense per history while enumerating all legal attacks.
+Histories are stored most recent move first. -/
+def replayDefense (side : Color) (goal : Position → Bool)
+    (allows : List Move → Move → Bool) : Nat → Position → List Move → Bool
+  | 0, p, _ => !goal p
+  | n + 1, p, path => !goal p && (p.status != .playable ||
+    (if p.turn == side then p.legalMoves.all fun (m,q) =>
+       replayDefense side goal allows n q (m :: path)
+     else p.legalMoves.any fun (m,q) =>
+       allows path m && replayDefense side goal allows n q (m :: path)))
+
+/-- A successful replay refutes bounded forcing for the entire supplied objective. -/
+theorem replayDefense_sound (side : Color) (goal : Position → Bool)
+    (allows : List Move → Move → Bool) (n : Nat) (p : Position) (path : List Move)
+    (ok : replayDefense side goal allows n p path = true) :
+    ¬ ForcesWithin side (fun q => goal q = true) n p := by
+  induction n generalizing p path with
+  | zero =>
+    intro hit
+    simp [ForcesWithin] at hit
+    simp [replayDefense, hit] at ok
+  | succ n ih =>
+    rintro (hit | ⟨live, forced⟩)
+    · simp [replayDefense, hit] at ok
+    · by_cases turn : p.turn = side
+      · simp [replayDefense, live, turn, List.all_eq_true] at ok
+        simp [turn] at forced
+        obtain ⟨m,q,played,rest⟩ := forced
+        exact ih q _ (ok.2 m q (Position.mem_legalMoves_iff.mpr played)) rest
+      · simp [replayDefense, live, turn, List.any_eq_true] at ok
+        obtain ⟨m,q,mem,_,step⟩ := ok.2
+        simp [turn] at forced
+        exact ih q _ step (forced m q (Position.mem_legalMoves_iff.mp mem))
+
 end Chess.Traps

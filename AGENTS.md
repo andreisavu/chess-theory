@@ -1,5 +1,7 @@
 # Contributor guide
 
+Use Lean and Rust for repository implementation, tests, tools and servers. Keep fixtures and reports as data or Markdown.
+
 ## Module ownership
 
 Use the [README import table](README.md) to choose a library. Public declarations live under `Chess`, including `Chess.SAN`, `Chess.PGN`, and `Chess.KRK`.

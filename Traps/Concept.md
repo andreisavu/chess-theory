@@ -11,7 +11,7 @@ In the French example, taking a bishop on d6 looks profitable. The capturing bis
 | What can I force, and how soon? | `ForcesWithin` accepts any board predicate. `retrogradeLayer` computes membership at each ply budget. First entry gives exact forcing depth. [Strategy](../Chess/BoundedStrategy.lean) · [Layers](../Chess/Retrograde.lean) |
 | Does the advantage last? | `HoldsFor` expresses bounded maintenance. `MaterialTarget.secured` measures a swing from before the offer; `liveMaterial` checks a lead through every immediate reply on a playable board. [Material](ChessTraps/Material.lean) · [Consolidation](ChessTraps/OpeningMaterial.lean) |
 | Is there really a choice? | `checkFork` compares bait and escape against the same Boolean goal. `checkTactic` and `checkDefense` verify nominated strategies against all opposing moves. [Fork](ChessTraps/Fork.lean) · [Certificates](ChessTraps/Certificate.lean) |
-| Who would take it? | `MaterialTrap.misleads` compares two replies for a specified observer. The Sunfish profiles also record an unrestricted move choice. The blind drill measures a player’s actual choice. [Model](ChessTraps/Material.lean) · [Observer](discovery/sunfish_depth.py) · [Drill](discovery/calculation_drill.py) |
+| Who would take it? | `MaterialTrap.misleads` compares two replies for a specified observer. The Sunfish profiles also record an unrestricted move choice. The blind drill measures a player’s actual choice. [Model](ChessTraps/Material.lean) · [Observer](https://github.com/andreisavu/chess-theory/blob/309ba41/Traps/discovery/sunfish_depth.py) · [Drill](https://github.com/andreisavu/chess-theory/blob/309ba41/Traps/discovery/calculation_drill.py) |
 
 ## Proposed primitives
 

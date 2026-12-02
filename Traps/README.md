@@ -10,7 +10,7 @@ In the Elephant Trap, White's pawn grab allows Black to secure a three-point swi
 
 ## Opening trap atlas
 
-[Explore the boards](discovery/index.html) · [Verified findings](discovery/findings.json) · [Lean fork checker](ChessTraps/Fork.lean)
+[Explore the boards](https://github.com/andreisavu/chess-theory/blob/309ba41/Traps/discovery/index.html) · [Verified findings](discovery/findings.json) · [Lean fork checker](ChessTraps/Fork.lean)
 
 The atlas searches forward from legal opening histories to build a set of reachable positions. At each decision it tries every legal offer and every capturing reply. For mate in two, it nominates checking first moves and tests every defense. It also detects immediate mates. A second search chooses a sibling that avoids the same horizon, allowing quiet attacking moves when checking the escape.
 
@@ -18,30 +18,11 @@ The Lean checker replays the prefix, offer and both replies. It evaluates the un
 
 The 24 hand-selected opening lines yield 150 distinct positions when indexed by full FEN. The search nominated 78 forks in 21 positions. The gallery keeps one verified fork per position, preferring delayed mate, then captures on the offer square, then higher captured value. Positions with related move orders can share a motif. These counts describe this corpus and search filter. An escape can still lose later, or lose material immediately.
 
-To reproduce, build the Lean executable and run the Python front end with python-chess 1.999. Run from the repository root.
-
-```sh
-lake build checkTrapFork
-python3 -m venv /tmp/trap-atlas
-/tmp/trap-atlas/bin/pip install python-chess==1.999
-/tmp/trap-atlas/bin/python Traps/discovery/find.py --output Traps/discovery/findings.json
-/tmp/trap-atlas/bin/python Traps/discovery/gallery.py Traps/discovery/findings.json Traps/discovery/replays.js
-/tmp/trap-atlas/bin/python Traps/discovery/trace.py --mate 'Qe6#'
-```
-
-Open the gallery HTML directly. The outcome lookup also accepts an exact terminal FEN, including clocks. It returns histories from the indexed findings. Multiple histories can reach the same decision or finish. Each returned line is one legal replay. The universal guarantee after the bait comes from the layer check.
-
-To mine just one position, pass a space-separated SAN prefix with `--prefix`, or supply a FEN. A FEN starts a local fragment and makes no claim about its earlier history. For example, the following move-13 fragment yields `13.Bf4 exf4 14.Ba6+ Kc7 15.Qb7#`. Black can avoid that mate horizon with `13...Bxb3`.
-
-```sh
-/tmp/trap-atlas/bin/python Traps/discovery/find.py \
-  --fen '2kr3r/p2nqppp/4bn2/1B2p1B1/4P3/1QN5/PPP2PPP/2KR3R w - - 0 13' \
-  --output /tmp/fragment-forks.json
-```
+The original gallery and mining tools are archived at the linked revision. The current Rust worker accepts a decision FEN. See [advisor usage](../advisor/README.md). The outcome lookup also accepts an exact terminal FEN, including clocks. It returns histories from the indexed findings. Multiple histories can reach the same decision or finish. Each returned line is one legal replay. The universal guarantee after the bait comes from the layer check.
 
 ## Concealed material gains in the opening
 
-[Strong-player examples and recognition profiles](discovery/rapid-material.md) · [Discovery](discovery/material.py) · [Live material checkpoint](ChessTraps/OpeningMaterial.lean)
+[Strong-player examples and recognition profiles](discovery/rapid-material.md) · [Discovery](https://github.com/andreisavu/chess-theory/blob/309ba41/Traps/discovery/material.py) · [Live material checkpoint](ChessTraps/OpeningMaterial.lean)
 
 The material search compares the capture with a legal alternative on three measures.
 
@@ -55,15 +36,7 @@ The practical shortlist requires the 10,000-node escape to score at least −100
 
 The rapid report uses the first 1,000 games of the August 2026 Lichess 2500+ rapid extract. Its denominator counts distinct observed capture decisions. It does not estimate the probability of taking any individual bait.
 
-```sh
-lake build checkTrapFork
-python Traps/discovery/material.py --engine stockfish --output seeded-material.json
-python Traps/discovery/material.py --engine stockfish --pgn games.pgn --games 1000 --output rapid.json
-python Traps/discovery/sunfish_depth.py /path/to/sunfish.py rapid.json sunfish.json
-python Traps/discovery/material_report.py rapid.json sunfish.json rapid.md
-```
-
-Use the python-chess environment described above. A single fork can also be checked directly by adding a positive material gain after the depth in the checker invocation.
+A single fork can also be checked directly by adding a positive material gain after the depth in the checker invocation.
 
 ```sh
 lake exe checkTrapFork start 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3' Nf6 Nxe5 d4 3 2
@@ -71,15 +44,11 @@ lake exe checkTrapFork start 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3' Nf6 Nxe5 d4 3 2
 
 ### What changes when the defender calculates one more move?
 
-[Sunfish observer](discovery/sunfish_depth.py) · [Blind calculation drill](discovery/calculation_drill.py)
+[Sunfish observer](https://github.com/andreisavu/chess-theory/blob/309ba41/Traps/discovery/sunfish_depth.py) · [Blind calculation drill](https://github.com/andreisavu/chess-theory/blob/309ba41/Traps/discovery/calculation_drill.py)
 
 Each depth counts **plies after the candidate reply**. At depth zero the defender compares the two resulting boards immediately. Two plies give each side one further move. Four plies give each side two. The strict observer uses Sunfish’s opening piece-square evaluation at the leaves and minimax over legal chess moves. Alpha-beta pruning preserves that fixed-horizon result. A second observer runs native Sunfish to each completed nominal depth, which permits quiescence search beyond the horizon. Native results are score brackets from Sunfish’s convergence criterion. Overlap leaves the preference unresolved. Both pairwise comparisons assume the defender has already considered the bait and escape. A third run gives native Sunfish the decision board and records its free choice at depths 1–4 from that board. Each distinct choice is scored against the Lean material objective.
 
 To reproduce the profiles, use upstream Sunfish at revision `e396948acbd80cdcbad3dccfb07e878fba9df8f4`. The results include the engine file digest. To measure an actual person, use the blind drill. It presents the position without naming either reply, asks for a free move, then asks for the anticipated line after the capture. Lean scores any legal choice against the bounded objective. The log records the assigned horizon, elapsed decision time and volunteered line. The assigned horizon is an instruction to the player. Actual mental search depth is unobserved. For a comparison across horizons, assign unseen positions to players before revealing solutions.
 
-```sh
-python Traps/discovery/sunfish_depth.py /path/to/sunfish.py rapid.json sunfish.json
-python Traps/discovery/calculation_drill.py --practical --moves 2 --count 1 --log trials.jsonl
-```
 
-[Opening piece-sacrifice screen and replayable examples](discovery/piece-sacrifices.md)
+[Piece sacrifice study](discovery/piece-sacrifices.md)

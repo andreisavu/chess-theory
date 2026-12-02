@@ -31,3 +31,8 @@ jobs:
           sudo chmod u+s /usr/bin/bwrap
       - name: Replay proofs and check axioms
         run: lake check
+      - name: Check Rust worker against Lean decision profiles
+        run: |
+          lake build profileDecision
+          cargo test --manifest-path advisor/Cargo.toml --locked --release
+          cargo test --manifest-path advisor/Cargo.toml --locked --release -- --ignored

@@ -20,12 +20,9 @@ In the [English Opening](https://lichess.org/Rvl6vSIW/25), **13.Nxf7 Kxf7 14.Qxg
 
 ## Replay
 
-The [findings file](piece-sacrifices.json) includes the opening prefixes, all 23 exact forks, the tested strategies for both longer examples, and the five selected recognition profiles. The long-strategy checker uses the listed square moves as attacking candidates and enumerates every defense. A failed candidate set is inconclusive. Run the Python commands in the project’s python-chess environment with Stockfish on the path.
+The [findings file](piece-sacrifices.json) includes the opening prefixes, all 23 exact forks, the tested strategies for both longer examples, and the five selected recognition profiles. The long-strategy checker uses the listed square moves as attacking candidates and enumerates every defense. A failed candidate set is inconclusive. The original mining scripts are archived in git at 309ba41. Lean replays the saved findings.
 
 ```sh
 lake build checkTrapFork checkSacrifice
-python Traps/discovery/sacrifices.py games.pgn early.json --games 6000
-python Traps/discovery/sacrifices.py games.pgn played.json --games 20000 --played
-python Traps/discovery/sacrifices.py played.json verified.json --recheck-played
 lake exe checkSacrifice 'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 O-O dxc3 Nxc3 Bd7 Re1 Nge7 h4 a6 h5 Nd4 Be3 Nxf3+ Qxf3 d4' Ne4 dxe3 5 2 d6f7 e4d6 e5d6 f7h8
 ```

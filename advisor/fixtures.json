@@ -1,0 +1,144 @@
+[
+  {
+    "name": "French bishop capture",
+    "request": {
+      "fen": "r1b1r1k1/p2n1ppp/2pb4/q2p4/1p1PnB2/3B1Q2/PPP1NPPP/1K1NR2R w - - 4 14",
+      "candidate": "f4d6",
+      "goal": {
+        "material": {
+          "threshold": 2
+        }
+      },
+      "depth": 3,
+      "nodes": 500000,
+      "millis": 1000
+    },
+    "status": "allows_goal",
+    "first": "e4d2"
+  },
+  {
+    "name": "French shorter horizon",
+    "request": {
+      "fen": "r1b1r1k1/p2n1ppp/2pb4/q2p4/1p1PnB2/3B1Q2/PPP1NPPP/1K1NR2R w - - 4 14",
+      "candidate": "f4d6",
+      "goal": {
+        "material": {
+          "threshold": 2
+        }
+      },
+      "depth": 2,
+      "nodes": 500000,
+      "millis": 1000
+    },
+    "status": "avoids",
+    "first": null
+  },
+  {
+    "name": "French quiet escape",
+    "request": {
+      "fen": "r1b1r1k1/p2n1ppp/2pb4/q2p4/1p1PnB2/3B1Q2/PPP1NPPP/1K1NR2R w - - 4 14",
+      "candidate": "e2g3",
+      "goal": {
+        "material": {
+          "threshold": 2
+        }
+      },
+      "depth": 3,
+      "nodes": 500000,
+      "millis": 1000
+    },
+    "status": "avoids",
+    "first": null
+  },
+  {
+    "name": "Fools mate",
+    "request": {
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2",
+      "candidate": "g2g4",
+      "goal": "mate",
+      "depth": 1,
+      "nodes": 500000,
+      "millis": 1000
+    },
+    "status": "allows_goal",
+    "first": "d8h4"
+  },
+  {
+    "name": "checkmate",
+    "request": {
+      "fen": "k6R/8/1K6/8/8/8/8/8 b - - 0 1",
+      "candidate": "a8a7",
+      "goal": "mate",
+      "depth": 1,
+      "nodes": 500000,
+      "millis": 1000
+    },
+    "status": "terminal",
+    "first": null
+  },
+  {
+    "name": "stalemate",
+    "request": {
+      "fen": "k7/2Q5/2K5/8/8/8/8/8 b - - 0 1",
+      "candidate": "a8a7",
+      "goal": "mate",
+      "depth": 1,
+      "nodes": 500000,
+      "millis": 1000
+    },
+    "status": "terminal",
+    "first": null
+  },
+  {
+    "name": "castle",
+    "request": {
+      "fen": "4k3/8/8/8/8/8/8/4K2R w K - 0 1",
+      "candidate": "e1g1",
+      "goal": "mate",
+      "depth": 1,
+      "nodes": 500000,
+      "millis": 1000
+    },
+    "status": "avoids",
+    "first": null
+  },
+  {
+    "name": "castle rights lost",
+    "request": {
+      "fen": "4k3/8/8/8/8/8/8/4K2R w - - 0 1",
+      "candidate": "e1g1",
+      "goal": "mate",
+      "depth": 1,
+      "nodes": 500000,
+      "millis": 1000
+    },
+    "status": "error",
+    "first": null
+  },
+  {
+    "name": "ep available",
+    "request": {
+      "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2",
+      "candidate": "e5d6",
+      "goal": "mate",
+      "depth": 1,
+      "nodes": 500000,
+      "millis": 1000
+    },
+    "status": "avoids",
+    "first": null
+  },
+  {
+    "name": "ep expired",
+    "request": {
+      "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - - 0 2",
+      "candidate": "e5d6",
+      "goal": "mate",
+      "depth": 1,
+      "nodes": 500000,
+      "millis": 1000
+    },
+    "status": "error",
+    "first": null
+  }
+]

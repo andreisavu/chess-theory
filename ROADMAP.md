@@ -4,6 +4,8 @@
 
 Today the repository has exact bounded board semantics, a goal-generic fork checker, asymmetric tactical certificate checkers, finite endgame tables, PGN-based screens and depth observers. Some scripts require a supplied offer, capture or move pool. The milestones below are proposed engineering work. Each produces something runnable against the previous milestone’s results.
 
+**First implementation slice.** The [Rust worker and benchmark](advisor/README.md) implement board-only candidate screening and alternative search. Its [Lean oracle](scripts/ProfileDecision.lean) enumerates every reply for differential testing. Legacy Python and JavaScript research tools were retired; their findings remain available.
+
 ## The proposed harness contract
 
 One local, cancellable request serves batch mining and play. Keep chess rules, evidence checking and opponent modeling separate enough that any one can be replaced.
@@ -57,7 +59,7 @@ Offline, use two complementary queues. Mine reachable PGN roots including moves 
 
 **Ship** an offline scorer with a shortlist constrained by the best-defense cost of the offer. Measure consequence, durability, free reply choice, depth of recognition and the setter’s ability to find the punishment. Begin with a material observer, strict fixed-ply Sunfish evaluation, native Sunfish and LittlePly’s own baseline policy. Keep their curves separate. Use deeper search as a compensation and offer-quality screen. Reserve imitation-based predictors as optional observer comparisons. Discovery and certification must work without a human move dataset.
 
-**Pass** with position-family and transposition splits, a later game holdout, stage/clock/rating strata and recorded denominators. Log decision exposures, how often defenders selected any triggering reply, and how often setters converted after acceptance. For unknown or rare replies report counts or uncertainty intervals. Compare whole-board prediction with bait-versus-escape ranking. In blind trials randomize unseen positions and assigned calculation horizons across players; include ordinary decisions and record free choices, time and forecast before feedback. A budget of N full moves means 2N plies after the candidate, and a player’s actual internal depth remains unknown. Prefer the ranking that improves held-out useful discoveries per verification cost without raising setup regret. [Observer experiments](Traps/discovery/rapid-material.md) · [Human drill](Traps/discovery/calculation_drill.py)
+**Pass** with position-family and transposition splits, a later game holdout, stage/clock/rating strata and recorded denominators. Log decision exposures, how often defenders selected any triggering reply, and how often setters converted after acceptance. For unknown or rare replies report counts or uncertainty intervals. Compare whole-board prediction with bait-versus-escape ranking. In blind trials randomize unseen positions and assigned calculation horizons across players; include ordinary decisions and record free choices, time and forecast before feedback. A budget of N full moves means 2N plies after the candidate, and a player’s actual internal depth remains unknown. Prefer the ranking that improves held-out useful discoveries per verification cost without raising setup regret. [Observer experiments](Traps/discovery/rapid-material.md) · [Human drill](https://github.com/andreisavu/chess-theory/blob/309ba41/Traps/discovery/calculation_drill.py)
 
 ## M6 · Attach in shadow, then govern actual moves
 
