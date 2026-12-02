@@ -1,4 +1,6 @@
 //! Persistent, board-only decision profiler. All lengths are plies after the proposed move.
+mod replay_bench;
+
 use cozy_chess::{util, Board, Color, Move, Piece};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -349,6 +351,9 @@ fn partial_proof_survives_cutoff() {
 }
 
 fn main() -> io::Result<()> {
+    if std::env::args().nth(1).as_deref() == Some("--bench-replay") {
+        return replay_bench::run();
+    }
     if std::env::args().nth(1).as_deref() == Some("--bench") {
         for fixture in fixtures() {
             let mut times = Vec::new();

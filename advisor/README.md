@@ -54,3 +54,29 @@ For a known preceding offer, supply the pre-offer FEN and the optional UCI
 request field `offer`. Insert `offer OFFER` after OBJECTIVE in the checker
 arguments. Both programs play the offer before identifying the attacking side.
 Attack and defense extraction share the original node and time limits.
+
+
+### Budget for a verified candidate verdict
+
+Build the Lean oracle with `lake build profileDecision`, then run
+`cargo run --manifest-path advisor/Cargo.toml --locked --release -- --bench-replay`.
+The benchmark sends JSON over stdio to a warm Rust worker and launches the Lean
+checker for each candidate certificate. It lets late checks finish to measure
+their cost. The timer includes IPC, search, certificate extraction and candidate
+replay. Alternative certificates are produced when available but are not replayed
+in this measurement.
+
+Apple M1 Max, macOS 26.5.2, release build, five sequential trials per budget and
+fixture. Entries in the first three columns count verdicts verified on time out
+of five. Medians pool all 15 trials for each fixture. Terminal and illegal
+requests do not produce candidate certificates and are excluded.
+[Raw measurements](replay-baseline.csv)
+
+| Fixture | 10 ms | 50 ms | 250 ms | Worker round trip, median ms | Through Lean replay, median ms |
+|---|---:|---:|---:|---:|---:|
+| French bishop capture | 0 | 0 | 5 | 0.99 | 60.1 |
+| French shorter horizon | 0 | 0 | 5 | 0.14 | 195.7 |
+| French quiet escape | 0 | 0 | 0 | 1.04 | 1324.7 |
+| Fools mate | 0 | 5 | 5 | 0.07 | 34.7 |
+| castle | 0 | 5 | 5 | 0.07 | 36.0 |
+| ep available | 0 | 5 | 5 | 0.07 | 35.0 |
