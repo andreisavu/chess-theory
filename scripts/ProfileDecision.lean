@@ -19,19 +19,28 @@ def main (args : List String) : IO UInt32 := do
   let fen :: depth :: objective :: mode := args | return 2
   let .ok p := FEN.parse fen | return 2
   let some h := depth.toNat? | return 2
+  let (p, mode) ← match mode with
+    | "offer" :: offer :: rest =>
+      let some (_, choice) := p.legalMoves.find? (fun (m,_) => uci m == offer) | return 2
+      pure (choice, rest)
+    | _ => pure (p, mode)
   let side := p.turn.opponent
   let mate := fun (q : Position) => q.status == .checkmate side
   let goal ← if objective == "mate" then pure mate else do
     let some threshold := objective.toInt? | return 2
     pure (Traps.liveMaterial side threshold)
-  if let [escape] := mode then
+  let attack := mode.head? == some "attack"
+  let moves := if attack then mode.drop 1 else mode
+  if let [escape] := moves then
     let some (_, root) := p.legalMoves.find? (fun (m,_) => uci m == escape) | return 2
     let raw ← (← IO.getStdin).getLine
     let .ok json := Lean.Json.parse raw | return 2
     let .ok rows := Lean.fromJson? (α := List (List String)) json | return 2
     let allows := fun (path : List Move) (m : Move) =>
       rows.contains (((m :: path).reverse.map uci))
-    if Traps.replayDefense side (fun q => goal q || mate q) allows h root [] then
+    let verified := if attack then Traps.replayAttack side goal allows h root []
+      else Traps.replayDefense side (fun q => goal q || mate q) allows h root []
+    if verified then
       IO.println "verified"
       return 0
     return 1

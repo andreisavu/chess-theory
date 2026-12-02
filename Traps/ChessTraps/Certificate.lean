@@ -120,4 +120,39 @@ theorem replayDefense_sound (side : Color) (goal : Position → Bool)
         simp [turn] at forced
         exact ih q _ step (forced m q (Position.mem_legalMoves_iff.mp mem))
 
+/-- Replay nominated attacking moves and independently enumerate every defense. -/
+def replayAttack (side : Color) (goal : Position → Bool)
+    (allows : List Move → Move → Bool) : Nat → Position → List Move → Bool
+  | 0, p, _ => goal p
+  | n + 1, p, path => goal p || (p.status == .playable &&
+    (if p.turn == side then p.legalMoves.any fun (m,q) =>
+       allows path m && replayAttack side goal allows n q (m :: path)
+     else p.legalMoves.all fun (m,q) =>
+       replayAttack side goal allows n q (m :: path)))
+
+/-- Successful attack replay establishes the bounded objective. -/
+theorem replayAttack_sound (side : Color) (goal : Position → Bool)
+    (allows : List Move → Move → Bool) (n : Nat) (p : Position) (path : List Move)
+    (ok : replayAttack side goal allows n p path = true) :
+    ForcesWithin side (fun q => goal q = true) n p := by
+  induction n generalizing p path with
+  | zero => exact ok
+  | succ n ih =>
+    by_cases hit : goal p = true
+    · exact Or.inl hit
+    · simp only [replayAttack, hit, Bool.false_or, Bool.and_eq_true, beq_iff_eq] at ok
+      refine Or.inr ⟨ok.1, ?_⟩
+      by_cases turn : p.turn = side
+      · simpa only [ite_eq_left turn] using (show ∃ m q, p.play m = .ok q ∧
+            ForcesWithin side (fun q => goal q = true) n q from by
+          have choice := ok.2
+          simp [turn, List.any_eq_true] at choice
+          obtain ⟨m,q,mem,_,step⟩ := choice
+          exact ⟨m,q,Position.mem_legalMoves_iff.mp mem,ih q _ step⟩)
+      · simp only [ite_eq_right turn]
+        intro m q played
+        have branches := ok.2
+        simp [turn, List.all_eq_true] at branches
+        exact ih q _ (branches m q (Position.mem_legalMoves_iff.mpr played))
+
 end Chess.Traps

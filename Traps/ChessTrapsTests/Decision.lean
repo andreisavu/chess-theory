@@ -17,3 +17,7 @@ private def french (source target : Square) (depth : Nat) : Bool := Id.run do
 /-- info: 'Chess.Traps.mem_decisionProfile_true' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Chess.Traps.mem_decisionProfile_true
+
+/-- info: 'Chess.Traps.replayAttack_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Chess.Traps.replayAttack_sound

@@ -16,6 +16,7 @@ enum Goal {
 #[serde(deny_unknown_fields)]
 struct Request {
     fen: String,
+    offer: Option<String>,
     candidate: String,
     goal: Goal,
     depth: u8,
@@ -122,41 +123,44 @@ impl Search {
         Ok((!attack, None))
     }
 
-    // A policy row is the UCI path from the escape, ending in the chosen reply.
-    fn defend(
+    // Keep one choice for the policy owner and cover every opposing move.
+    fn policy(
         &mut self,
         b: &Board,
         goal: Goal,
         depth: u8,
+        attacking: bool,
         path: &mut Vec<String>,
         rows: &mut Vec<Vec<String>>,
     ) -> Result<bool, ()> {
         self.visit()?;
         if self.reached(b, goal)?
-            || (matches!(goal, Goal::Material { .. }) && self.reached(b, Goal::Mate)?)
+            || (!attacking
+                && matches!(goal, Goal::Material { .. })
+                && self.reached(b, Goal::Mate)?)
         {
-            return Ok(false);
+            return Ok(attacking);
         }
         if depth == 0 || !live(b) {
-            return Ok(true);
+            return Ok(!attacking);
         }
-        let attacker_turn = b.side_to_move() == self.attacker;
+        let chooses = (b.side_to_move() == self.attacker) == attacking;
         let start = rows.len();
         for m in moves(b) {
             path.push(util::display_uci_move(b, m).to_string());
-            let safe = self.defend(&child(b, m), goal, depth - 1, path, rows)?;
-            if safe && !attacker_turn {
+            let succeeds = self.policy(&child(b, m), goal, depth - 1, attacking, path, rows)?;
+            if succeeds && chooses {
                 rows.push(path.clone());
             }
             path.pop();
-            if safe != attacker_turn {
-                if !safe {
+            if succeeds == chooses {
+                if !succeeds {
                     rows.truncate(start);
                 }
-                return Ok(safe);
+                return Ok(succeeds);
             }
         }
-        Ok(attacker_turn)
+        Ok(!chooses)
     }
 
     fn assess(&mut self, b: &Board, m: Move, req: &Request) -> Result<Value, ()> {
@@ -185,7 +189,14 @@ fn run(req: Request) -> Result<Value, String> {
     let deadline = start
         .checked_add(Duration::from_millis(req.millis))
         .ok_or("invalid deadline")?;
-    let b = Board::from_fen(&req.fen, false).map_err(|e| e.to_string())?;
+    let mut b = Board::from_fen(&req.fen, false).map_err(|e| e.to_string())?;
+    if let Some(uci) = &req.offer {
+        let offer = util::parse_uci_move(&b, uci).map_err(|e| e.to_string())?;
+        if !b.is_legal(offer) {
+            return Err("illegal offer".into());
+        }
+        b.play_unchecked(offer);
+    }
     if !live(&b) {
         return Ok(json!({"status":"terminal"}));
     }
@@ -228,8 +239,31 @@ fn run(req: Request) -> Result<Value, String> {
     } else if candidate["status"] == "unknown" {
         search_status = "unknown"
     }
+    let mut attack = Value::Null;
     let mut defense = Value::Null;
     if req.witness {
+        let objective = match candidate["status"].as_str() {
+            Some("allows_goal") => Some(req.goal),
+            Some("allows_mate") => Some(Goal::Mate),
+            _ => None,
+        };
+        if let Some(goal) = objective {
+            let mut rows = Vec::new();
+            attack = match s.policy(
+                &child(&b, m),
+                goal,
+                req.depth,
+                true,
+                &mut Vec::new(),
+                &mut rows,
+            ) {
+                Ok(true) => json!({"status":"complete","rows":rows,"objective":match goal {
+                    Goal::Mate => json!("mate"), Goal::Material{threshold} => json!({"material":{"threshold":threshold}})
+                }}),
+                Ok(false) => return Err("attack replay disagrees with search".into()),
+                Err(()) => json!({"status":"unknown"}),
+            };
+        }
         let escape = if candidate["status"] == "avoids" {
             Some(m)
         } else {
@@ -239,10 +273,11 @@ fn run(req: Request) -> Result<Value, String> {
         };
         if let Some(escape) = escape {
             let mut rows = Vec::new();
-            let result = s.defend(
+            let result = s.policy(
                 &child(&b, escape),
                 req.goal,
                 req.depth,
+                false,
                 &mut Vec::new(),
                 &mut rows,
             );
@@ -256,7 +291,7 @@ fn run(req: Request) -> Result<Value, String> {
         }
     }
     Ok(
-        json!({"defense":defense,"candidate":candidate,"alternative":alternative,"alternative_status":search_status,
+        json!({"attack":attack,"defense":defense,"candidate":candidate,"alternative":alternative,"alternative_status":search_status,
         "scope":"board","nodes":s.nodes,"candidate_nodes":candidate_nodes,"candidate_us":candidate_us,"total_us":start.elapsed().as_micros()}),
     )
 }
@@ -415,4 +450,49 @@ fn replay_french_defense() {
     let partial = run(req).unwrap();
     assert_eq!(partial["alternative_status"], "found");
     assert_eq!(partial["defense"]["status"], "unknown");
+}
+
+#[test]
+#[ignore = "requires lake build profileDecision"]
+fn replay_french_attack() {
+    use std::process::{Command, Stdio};
+    let mut req = fixtures().remove(0).request;
+    req.witness = true;
+    req.millis = 5000;
+    let result = run(req.clone()).unwrap();
+    let proof = &result["attack"];
+    assert_eq!(proof["status"], "complete");
+    let rows = proof["rows"].as_array().unwrap();
+    let verify = |req: &Request, rows: &[Value]| {
+        let mut verifier = Command::new(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../.lake/build/bin/profileDecision"
+        ));
+        verifier.args([&req.fen, "3", "2"]);
+        if let Some(offer) = &req.offer {
+            verifier.args(["offer", offer]);
+        }
+        let mut child = verifier
+            .args(["attack", &req.candidate])
+            .stdin(Stdio::piped())
+            .spawn()
+            .unwrap();
+        serde_json::to_writer(child.stdin.take().unwrap(), rows).unwrap();
+        child.wait().unwrap().code()
+    };
+    assert_eq!(verify(&req, rows), Some(0));
+    let mut incomplete = rows.clone();
+    incomplete.remove(
+        rows.iter()
+            .position(|row| row.as_array().unwrap().len() == 3)
+            .unwrap(),
+    );
+    assert_eq!(verify(&req, &incomplete), Some(1));
+    req.fen = "r1b2rk1/p2n1ppp/2pb4/q2p4/1p1PnB2/3B1Q2/PPP1NPPP/1K1NR2R b - - 3 13".into();
+    req.offer = Some("f8e8".into());
+    let pre = run(req.clone()).unwrap();
+    for key in ["candidate", "alternative", "attack", "defense"] {
+        assert_eq!(pre[key], result[key]);
+    }
+    assert_eq!(verify(&req, rows), Some(0));
 }

@@ -45,3 +45,12 @@ Use `mate` or a signed material threshold as OBJECTIVE. Lean checks every legal
 attacking continuation and accepts only legal nominated replies. Exit codes are
 0 for verified, 1 for failed replay and 2 for malformed input. The result is
 board-only and applies through the requested ply horizon.
+
+For a dangerous candidate, the same witness request also returns an `attack`
+with the proved objective and one row per required attacking choice. Paths start
+after the candidate. Replay the rows with
+`profileDecision FEN DEPTH OBJECTIVE attack CANDIDATE`.
+For a known preceding offer, supply the pre-offer FEN and the optional UCI
+request field `offer`. Insert `offer OFFER` after OBJECTIVE in the checker
+arguments. Both programs play the offer before identifying the attacking side.
+Attack and defense extraction share the original node and time limits.
