@@ -1,0 +1,84 @@
+# Finding, building and avoiding chess traps
+
+A trap is a **choice with a plausible reply that concedes a forceable payoff**. A setter makes a legal offer. The defender can take the bait, or choose another reply that avoids that payoff over the same horizon. Concealment describes how hard the defender finds that distinction. This definition gives us a testable tactical claim. Calling the offer worth playing requires a second judgment about what happens if the opponent sees through it.
+
+LittlePly can use the same analysis in both directions. As setter, ask which sound move gives the opponent a difficult decision. As defender, ask what the opponent can force after the move LittlePly is about to play, and whether another move preserves its prospects. Start with a position, a clock and legal chess. Played games supply examples and tests. The consequences of unplayed alternatives come from search. [Implementation roadmap](ROADMAP.md)
+
+## One board, two readings
+
+After **13...Re8** in the French Exchange, White can take a bishop for free as far as the immediate material count is concerned. White’s bishop on f4 also guards d2. Moving it changes what the black knight on e4 can do.
+
+```text
+13...Re8     White to choose
+  14.Bxd6    ...Nd2+ forces a king move; ...Nxf3 takes the queen
+  14.Ng3     Black cannot force the same material checkpoint in three plies
+```
+
+This gives the finder a regression test in both roles. From before the rook move, generate the quiet offer. From the decision board alone, flag the bishop capture, show the fork, and find an escape without being given the two candidate replies. The setter’s certificate guarantees a lead of at least two material points through the immediate recapture. In the game Black emerged three points ahead. Native Sunfish selected the bait unprompted at each of four tested depths. That is evidence about a particular observer. A strong player chose the same move in blitz; the game record cannot reveal their calculation. [Position, measurements and replay](Traps/discovery/piece-sacrifices.md)
+
+## The primitive is a decision
+
+Let **C** be the board where the defender chooses, **S** the setter, **G** a payoff and **h** a budget in plies after a reply. Freeze any reference position used to value G. For each legal reply **r**, query whether S can force G from the resulting board within h. A reply profile records *proved*, *refuted* or *unknown*, a strategy or defensive witness when available, and the scope of the result. Unexamined replies stay visible in the profile. One proved and one refuted reply establish a fork in the decision. A unique escape requires classifying every other legal reply. When every reply loses the objective, report a forced threat. It still matters to a defender deciding whether an earlier move led into trouble.
+
+| Operation | Input | Useful output |
+|---|---|---|
+| Detect | Decision board and a candidate move, with or without the preceding offer | Opponent’s concrete punishment, its depth or bound, and which alternatives have been checked |
+| Avoid | Same board, normal move candidates and safety obligations | A legal alternative, its bounded defense and its game prospects under best resistance |
+| Find | Board with the setter to move | Legal offers leading to decisions with a meaningful reply contrast |
+| Build | Root, target payoff and setup budget | A legal setup strategy or conditional setup line, the decisions it creates and what survives each decline |
+
+A detector at an arbitrary FEN may know neither the previous move nor the setter’s pre-offer material. It can still evaluate an absolute target or bind a new baseline to C. Record which reference was used. A replayed prefix can recover the historical baseline and establish reachability. A fragment analysis begins at its supplied root.
+
+In Lean, `ForcesWithin` gives the quantifiers. At a setter node one legal move suffices. At a playable defender node every legal reply must be covered. Terminals are evaluated explicitly. `retrogradeLayer_correct` connects computation to this statement; first entry gives the least sufficient budget. A nominated strategy plus full defensive coverage gives an upper bound. A principal variation shows one replay. A failed selective search leaves the claim open. [Bounded strategy](Chess/BoundedStrategy.lean) · [Retrograde layers](Chess/Retrograde.lean) · [Certificate checkers](Traps/ChessTraps/Certificate.lean)
+
+## Choose the payoff before measuring the trap
+
+| Payoff | A concrete claim | What makes it valuable |
+|---|---|---|
+| Material | Relative to the pre-offer balance, force a two-point swing and a positive lead through every immediate recapture. | Check compensation, tempo and king safety. Use a longer holding period when the liquidation continues. |
+| Geometry | Establish a supported knight on d6 and retain occupation through the opponent’s next two turns. Specify whose turn begins the hold; define support and legal removals on the board. | Identify the entry square, blocked defender or favorable exchange it enables. Test the consequence if the opponent permits occupation but attacks elsewhere. |
+| Restriction or conversion | Force the opposing king out of a named region, then reach a represented winning endgame. | Prove the conversion from every admitted exit, including captures, promotions and stalemate possibilities. |
+| Game outcome | Deliver mate, preserve a proven win, or secure a draw from a worse position. | Apply the actual game rules, including any relevant claim, repetition or move-count history. |
+
+Use `HoldsFor` when the resource must persist. Use a disjunction when defenders can choose what to concede, for example *lose the exchange or allow a durable entry on the seventh rank*. Verify one strategy that covers those replies. Two separately achievable objectives need a compatibility proof before promising both. A static geometric fact can be certified even while its game value remains an estimate. Register objective definitions and thresholds before evaluating held-out games so a convenient description of a winning line cannot become its own success criterion. [Material model](Traps/ChessTraps/Material.lean) · [Live material checkpoint](Traps/ChessTraps/OpeningMaterial.lean) · [Tactical geometry](ChessTactics.lean)
+
+## Which traps deserve more search?
+
+**First measure the price of the offer.** Compare the setter’s best available move with the offer under the opponent’s best resistance, including counterchecks, draws, countertraps and moves outside the named escape. Also ask whether the payoff was already forceable before the offer, with the extra setup plies included. A move that gives up a sure gain and hopes to win it back deserves little credit. Preserve exact win/draw/loss information where available. Else compare evaluations from the same perspective and budget, mark them as estimates and record uncertainty. A sacrifice that only punishes the queen grab may lose to a pawn check. Our Kádas example has exactly that defect. Conversely, in a losing position an offer that preserves a drawing resource can be valuable even with little material upside. [Queen-sacrifice example](Traps/discovery/piece-sacrifices.md)
+
+**Then measure how the mistake happens.** Record why a competent opponent would consider the bait, what resource their move changes, and the first move that exploits the change. Count free choices from the whole board as well as preferences between two supplied moves. Track reversals across horizons and distinguish strict plies from an engine’s nominal depth with capture extensions. A single quiet defense that everybody finds offers little practical pressure. Several escapes that people consistently overlook can make an excellent trap. Calibrate against unseen positions, skill and clock; count opportunities to take the bait as well as actual captures. [Depth observer](Traps/discovery/sunfish_depth.py) · [Blind drill](Traps/discovery/calculation_drill.py)
+
+**Rank inside the acceptable risk envelope.** For comparable offers retain a short profile: cost against best resistance, consequence of accepting, durability, observed selection of losing replies, and difficulty of executing the punishment. Where calibrated reply probabilities exist, compare expected game utility across *all* replies with that of the baseline move. Carry an interval for unknown reply mass. Without calibration, keep the dimensions separate. Exciting research examples can include refuted bluffs; online move selection must also protect the game. Reward new mechanisms, quiet moves and useful structural concessions in the research queue. A longer line or rarer position alone earns no playing preference.
+
+## Build backwards, establish reachability forwards
+
+Start from a consequence worth achieving. Ask which board change would allow it one move earlier. For the French example the consequence is a queen-winning fork. Its preconditions include an exposed king and queen, a knight able to enter d2, and removal of the bishop’s effective guard. Search legal moves that entice the guard away while preserving the fork. Then examine the opponent’s best refusals. This produces a *builder* that can discover a setup absent from its game corpus. A checker can also detect the fork directly without recognizing the motif.
+
+Offline, index reachable positions from PGNs, legal variations and supplied fragments. Seed terminal or structural objectives and propagate labels backward along indexed legal edges. Use sparse graphs to **nominate** predecessors. An omitted legal defense can invalidate an entire label; expand it or verify on the concrete board. In a finite domain with a proven representation contract, backward layers can themselves establish exact distances. Keep move-labelled parents to reconstruct transpositions and different opening histories. An outcome rarely identifies a unique route back to move one. [Finite objective boundaries](Chess/RetrogradeBoundary.lean) · [Table queries](Chess/RetrogradeTable.lean) · [Opening outcome lookup](Traps/discovery/trace.py)
+
+Online, search forward from the current root with a clock and back up the same objective locally. Reuse local proofs and offline hints whose assumptions still match. Reserve time to check the current move for opposing tactics before spending spare time on attractive setups. A missing historical prefix limits the reachability claim, not the ability to search legal continuations.
+
+| Stage | Useful nominations | Best challenge to the hypothesis |
+|---|---|---|
+| Opening | Unprotected development moves, apparent pins, tempting recaptures, a guard abandoning a square; vary natural move orders. | Can the defender finish development, countercheck or decline profitably? Does the tactic survive a transposition with different castling or en passant rights? |
+| Middlegame | Overloaded defenders, quiet interference, clearances, sacrifices, durable outposts and restricted entries. | Try intermediate checks, quiet defenses, counterplay on the other wing and exchange sacrifices that dissolve the structure. |
+| Endgame | Opposition, triangulation, zugzwang, promotion choices, stalemate resources and entry into solved material classes. | Check side to move, reserve tempi, underpromotion, rule counters and exits from the modeled material. Where a table covers the position, use the metric and rules that it actually certifies. |
+
+## When traps combine
+
+Suppose a first setup lets the defender choose between losing material and yielding an entry square. If the setter can force that decision within **h** plies and, from *every* resulting entry-square position, convert within **k** plies to the same critical advantage, the joint strategy gives a bound of **h + k** on that branch. To guarantee the advantage at the root, cover the material branch and all earlier refusals too. Keep the same payoff baseline and count any consolidation plies consumed before the second strategy starts.
+
+For a concrete builder test, let accepting the first offer lose the exchange and declining allow a rook onto the seventh. One version has a defender countercheck after the rook enters. Its setup remains conditional. In a matched version every defense after entry permits a forced transition into a known winning ending. Only the second earns a conversion certificate for that branch. Save the exact refusal that breaks the first plan; it is also the avoidance lesson. Two successive plausible errors can make a good practical line, but multiplying their individual frequencies assumes independence that repeated decisions by the same player rarely justify.
+
+## What exists and what to build
+
+The existing library already accepts arbitrary Boolean goals in `checkFork`. `MaterialTrap` packages an offer, bait, escape and lower/upper forcing claims for material. The repo has replayable cases, a strict-depth observer, a sacrifice screen and finite endgame models. Board-level `ForcesWithin` uses `Position.status`; history-sensitive game adjudication lives in `GameState`. The proposed additions are an objective-independent witness and reply profile, a budgeted search that returns checkable evidence, and an adapter that can act on it before the harness commits a move. [Fork checker](Traps/ChessTraps/Fork.lean) · [Game state](Chess/GameState.lean) · [Current experiments](Traps/README.md) · [Milestones](ROADMAP.md)
+
+## Research that changes the design
+
+- **Trappy Minimax.** Gordon and Reda’s 2006 paper used iterative deepening to identify traps and tested the approach in Othello. Gordon, Vollmer and Frayn’s unpublished 2014 chess manuscript used preference changes during iterative deepening to reward trap-setting moves in Beowulf. The reported ICC experiment found a benefit against human opponents that did not carry over to computer opposition. Use trappy minimax as a direct discovery and playing baseline; separately measure how often rewarding a reversal selects a refuted bluff. [Published method](https://doi.org/10.1109/CIG.2006.311702) · [Chess manuscript](https://athena.ecs.csus.edu/~gordonvs/papers/TMM.pdf) · [Publication record](https://athena.ecs.csus.edu/~gordonvs/publ.html)
+- **Donkers, Uiterwijk and van den Herik, *Admissibility in Opponent-Model Search*.** Their experiments examine when modeling a fallible opponent helps and how errors in the model or evaluation matter. Keep the best-defense evaluation alongside any opponent-weighted preference. Jansen’s KQKR study makes the complementary case for practical drawing chances when defending a theoretically difficult ending. [Opponent-model search](https://cris.maastrichtuniversity.nl/en/publications/admissibility-in-opponent-model-search-2/) · [Jansen on KQKR](https://doi.org/10.3233/ICG-1992-15302)
+- **Ramanujan, Sabharwal and Selman on adversarial search spaces.** Their shallow-loss experiments explain how sampled trajectories can overlook a decisive opposing reply. Give the defender a dedicated refutation search. Their terminal traps cover a narrower objective than a durable material or geometric gain. [ICAPS paper](https://ai2-website.s3.amazonaws.com/team/ashishs/AdversarialSpaces.pdf)
+- **Allis, van der Meulen and van den Herik, *Proof-number search*.** A binary AND/OR obligation can guide work toward the frontier most relevant to resolving it. Compare this with an ordered depth-first verifier once measurements identify proof search as the bottleneck. Transpositions and repetition deserve explicit treatment. [Original paper](https://doi.org/10.1016/0004-3702(94)90004-3) · [Proof-number search and transpositions](https://cris.maastrichtuniversity.nl/en/publications/proof-number-search-and-transpositions/)
+- **Thompson on retrograde endgames; Hurd on verified endgame databases.** Thompson describes backward solution in bounded material classes. Hurd constructed four-piece pawnless databases by formal proof in HOL4 using a BDD engine. Both make the domain boundary operational. Use covered endgames as conversion targets and test oracles. Extending exactness to a fragment requires discharging its boundary obligations. [Thompson](https://doi.org/10.3233/ICG-1986-9302) · [Hurd](https://gilith.com/papers/chess.pdf)
+- **Evidence about human recognition.** Anderson, Kleinberg and Mullainathan used tablebase judgments to study human errors and found position difficulty highly informative in their endgame sample. Maia demonstrates skill-conditioned move prediction. Either can inform evaluation of an observer; neither establishes what an individual calculated. Lichess’s puzzle pipeline offers an engineering precedent for broad screening and more expensive reanalysis. Our mining unit also includes the preceding setup and credible refusals. [Human error in endgames](https://arxiv.org/abs/1606.04956) · [Maia](https://arxiv.org/abs/2006.01855) · [Lichess puzzle generation](https://database.lichess.org/#puzzles)

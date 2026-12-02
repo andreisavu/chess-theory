@@ -4,6 +4,8 @@ Chess Theory uses Lean to turn chess analysis into precise claims about legal pl
 
 The likely short- to medium-term focus is **characterizing traps in the opening, middlegame, and endgame**. For each trap, we want to know how the position arises, which reply triggers the tactic, what the attacker can force, and how long the forced effects take to play out, and when those effects become apparent. A trap can punish a mistake with mate, a lasting material swing, or conversion to a proven winning endgame. A gambit can supply the bait, and shallow analysis can help explain why taking it looks attractive.
 
+The [trap framework](TRAPS.md) defines what the agent can build, detect and avoid. The [implementation roadmap](ROADMAP.md) sets out the search, verification and LittlePly integration milestones.
+
 See the [trap research guide](Traps/README.md) for how we measure forcing depth and concealment. Current trap studies include [an opening pawn grab in the Elephant Trap](Traps/ChessTrapsTests/Elephant.lean) and [an endgame pawn offer that leads to king and rook versus king](Traps/ChessTrapsTests/Model.lean).
 
 Install [elan](https://lean-lang.org/install/) and run `lake build`. The repository pins its [Lean version](lean-toolchain) and uses the standard library.
