@@ -352,7 +352,10 @@ fn partial_proof_survives_cutoff() {
 
 fn main() -> io::Result<()> {
     if std::env::args().nth(1).as_deref() == Some("--bench-replay") {
-        return replay_bench::run();
+        return replay_bench::run(false);
+    }
+    if std::env::args().nth(1).as_deref() == Some("--bench-paired") {
+        return replay_bench::run(true);
     }
     if std::env::args().nth(1).as_deref() == Some("--bench") {
         for fixture in fixtures() {

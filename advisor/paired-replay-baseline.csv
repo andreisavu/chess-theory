@@ -1,0 +1,181 @@
+checker,budget_ms,fixture,trial,outcome,worker_us,total_us
+fresh,10,French bishop capture,1,late,1888,62021
+warm,10,French bishop capture,1,late,1888,34326
+warm,10,French bishop capture,2,late,995,33190
+fresh,10,French bishop capture,2,late,995,61644
+fresh,10,French bishop capture,3,late,1017,62457
+warm,10,French bishop capture,3,late,1017,33688
+warm,10,French bishop capture,4,late,1034,33369
+fresh,10,French bishop capture,4,late,1034,62033
+fresh,10,French bishop capture,5,late,1011,61435
+warm,10,French bishop capture,5,late,1011,32392
+fresh,50,French bishop capture,1,late,1048,61748
+warm,50,French bishop capture,1,verified,1048,33468
+warm,50,French bishop capture,2,verified,1000,33546
+fresh,50,French bishop capture,2,late,1000,61498
+fresh,50,French bishop capture,3,late,1036,61081
+warm,50,French bishop capture,3,verified,1036,31960
+warm,50,French bishop capture,4,verified,964,33204
+fresh,50,French bishop capture,4,late,964,61734
+fresh,50,French bishop capture,5,late,1000,61677
+warm,50,French bishop capture,5,verified,1000,33391
+fresh,250,French bishop capture,1,verified,1009,62590
+warm,250,French bishop capture,1,verified,1009,32121
+warm,250,French bishop capture,2,verified,960,32733
+fresh,250,French bishop capture,2,verified,960,62384
+fresh,250,French bishop capture,3,verified,979,61910
+warm,250,French bishop capture,3,verified,979,32135
+warm,250,French bishop capture,4,verified,977,32520
+fresh,250,French bishop capture,4,verified,977,61445
+fresh,250,French bishop capture,5,verified,1025,62127
+warm,250,French bishop capture,5,verified,1025,33425
+fresh,10,French shorter horizon,1,late,134,206638
+warm,10,French shorter horizon,1,late,134,176685
+warm,10,French shorter horizon,2,late,127,179334
+fresh,10,French shorter horizon,2,late,127,205472
+fresh,10,French shorter horizon,3,late,141,204930
+warm,10,French shorter horizon,3,late,141,179286
+warm,10,French shorter horizon,4,late,143,176977
+fresh,10,French shorter horizon,4,late,143,203635
+fresh,10,French shorter horizon,5,late,126,203076
+warm,10,French shorter horizon,5,late,126,177696
+fresh,50,French shorter horizon,1,late,125,205325
+warm,50,French shorter horizon,1,late,125,177014
+warm,50,French shorter horizon,2,late,139,175455
+fresh,50,French shorter horizon,2,late,139,206129
+fresh,50,French shorter horizon,3,late,127,203167
+warm,50,French shorter horizon,3,late,127,178030
+warm,50,French shorter horizon,4,late,129,174835
+fresh,50,French shorter horizon,4,late,129,204616
+fresh,50,French shorter horizon,5,late,142,204881
+warm,50,French shorter horizon,5,late,142,178436
+fresh,250,French shorter horizon,1,verified,124,206830
+warm,250,French shorter horizon,1,verified,124,179590
+warm,250,French shorter horizon,2,verified,128,177755
+fresh,250,French shorter horizon,2,verified,128,208230
+fresh,250,French shorter horizon,3,verified,127,204732
+warm,250,French shorter horizon,3,verified,127,175637
+warm,250,French shorter horizon,4,verified,119,179393
+fresh,250,French shorter horizon,4,verified,119,203654
+fresh,250,French shorter horizon,5,verified,136,205170
+warm,250,French shorter horizon,5,verified,136,175384
+fresh,10,French quiet escape,1,late,1038,1348082
+warm,10,French quiet escape,1,late,1038,1314267
+warm,10,French quiet escape,2,late,1000,1317093
+fresh,10,French quiet escape,2,late,1000,1343037
+fresh,10,French quiet escape,3,late,963,1347985
+warm,10,French quiet escape,3,late,963,1319777
+warm,10,French quiet escape,4,late,991,1310802
+fresh,10,French quiet escape,4,late,991,1331808
+fresh,10,French quiet escape,5,late,975,1354988
+warm,10,French quiet escape,5,late,975,1326250
+fresh,50,French quiet escape,1,late,1017,1347949
+warm,50,French quiet escape,1,late,1017,1314683
+warm,50,French quiet escape,2,late,1018,1315414
+fresh,50,French quiet escape,2,late,1018,1338761
+fresh,50,French quiet escape,3,late,1010,1343371
+warm,50,French quiet escape,3,late,1010,1315077
+warm,50,French quiet escape,4,late,1062,1303927
+fresh,50,French quiet escape,4,late,1062,1328980
+fresh,50,French quiet escape,5,late,1004,1334608
+warm,50,French quiet escape,5,late,1004,1304641
+fresh,250,French quiet escape,1,late,1014,1353680
+warm,250,French quiet escape,1,late,1014,1317312
+warm,250,French quiet escape,2,late,1025,1322489
+fresh,250,French quiet escape,2,late,1025,1324407
+fresh,250,French quiet escape,3,late,980,1337554
+warm,250,French quiet escape,3,late,980,1307195
+warm,250,French quiet escape,4,late,983,1302957
+fresh,250,French quiet escape,4,late,983,1326928
+fresh,250,French quiet escape,5,late,1031,1326389
+warm,250,French quiet escape,5,late,1031,1303966
+fresh,10,Fools mate,1,late,120,38685
+warm,10,Fools mate,1,verified,120,7396
+warm,10,Fools mate,2,verified,76,7296
+fresh,10,Fools mate,2,late,76,35145
+fresh,10,Fools mate,3,late,73,34339
+warm,10,Fools mate,3,verified,73,7352
+warm,10,Fools mate,4,verified,91,7384
+fresh,10,Fools mate,4,late,91,34863
+fresh,10,Fools mate,5,late,77,35195
+warm,10,Fools mate,5,verified,77,7152
+fresh,50,Fools mate,1,verified,91,34824
+warm,50,Fools mate,1,verified,91,7200
+warm,50,Fools mate,2,verified,77,7372
+fresh,50,Fools mate,2,verified,77,35598
+fresh,50,Fools mate,3,verified,91,35887
+warm,50,Fools mate,3,verified,91,7555
+warm,50,Fools mate,4,verified,83,7377
+fresh,50,Fools mate,4,verified,83,35811
+fresh,50,Fools mate,5,verified,75,36145
+warm,50,Fools mate,5,verified,75,7394
+fresh,250,Fools mate,1,verified,91,36035
+warm,250,Fools mate,1,verified,91,7559
+warm,250,Fools mate,2,verified,71,7486
+fresh,250,Fools mate,2,verified,71,36149
+fresh,250,Fools mate,3,verified,93,36183
+warm,250,Fools mate,3,verified,93,7548
+warm,250,Fools mate,4,verified,70,7373
+fresh,250,Fools mate,4,verified,70,36333
+fresh,250,Fools mate,5,verified,89,36650
+warm,250,Fools mate,5,verified,89,7559
+fresh,10,castle,1,late,158,36728
+warm,10,castle,1,verified,158,8160
+warm,10,castle,2,verified,60,8064
+fresh,10,castle,2,late,60,36570
+fresh,10,castle,3,late,71,37087
+warm,10,castle,3,verified,71,8004
+warm,10,castle,4,verified,63,8046
+fresh,10,castle,4,late,63,36664
+fresh,10,castle,5,late,72,36258
+warm,10,castle,5,verified,72,8155
+fresh,50,castle,1,verified,56,36309
+warm,50,castle,1,verified,56,8078
+warm,50,castle,2,verified,57,7999
+fresh,50,castle,2,verified,57,36813
+fresh,50,castle,3,verified,64,36318
+warm,50,castle,3,verified,64,8043
+warm,50,castle,4,verified,76,8046
+fresh,50,castle,4,verified,76,37028
+fresh,50,castle,5,verified,56,36352
+warm,50,castle,5,verified,56,8043
+fresh,250,castle,1,verified,66,36381
+warm,250,castle,1,verified,66,8079
+warm,250,castle,2,verified,73,8066
+fresh,250,castle,2,verified,73,36432
+fresh,250,castle,3,verified,81,36638
+warm,250,castle,3,verified,81,8129
+warm,250,castle,4,verified,70,8183
+fresh,250,castle,4,verified,70,36672
+fresh,250,castle,5,verified,59,36501
+warm,250,castle,5,verified,59,8060
+fresh,10,ep available,1,late,53,35978
+warm,10,ep available,1,verified,53,7483
+warm,10,ep available,2,verified,67,7480
+fresh,10,ep available,2,late,67,35888
+fresh,10,ep available,3,late,57,35582
+warm,10,ep available,3,verified,57,7580
+warm,10,ep available,4,verified,74,7587
+fresh,10,ep available,4,late,74,36336
+fresh,10,ep available,5,late,70,36120
+warm,10,ep available,5,verified,70,7525
+fresh,50,ep available,1,verified,66,36308
+warm,50,ep available,1,verified,66,7530
+warm,50,ep available,2,verified,78,7525
+fresh,50,ep available,2,verified,78,35744
+fresh,50,ep available,3,verified,72,35592
+warm,50,ep available,3,verified,72,7511
+warm,50,ep available,4,verified,62,7503
+fresh,50,ep available,4,verified,62,35521
+fresh,50,ep available,5,verified,57,35617
+warm,50,ep available,5,verified,57,7534
+fresh,250,ep available,1,verified,67,35645
+warm,250,ep available,1,verified,67,7503
+warm,250,ep available,2,verified,67,7506
+fresh,250,ep available,2,verified,67,35177
+fresh,250,ep available,3,verified,64,34684
+warm,250,ep available,3,verified,64,7513
+warm,250,ep available,4,verified,61,7447
+fresh,250,ep available,4,verified,61,35398
+fresh,250,ep available,5,verified,67,36255
+warm,250,ep available,5,verified,67,7494

@@ -80,3 +80,34 @@ requests do not produce candidate certificates and are excluded.
 | Fools mate | 0 | 5 | 5 | 0.07 | 34.7 |
 | castle | 0 | 5 | 5 | 0.07 | 36.0 |
 | ep available | 0 | 5 | 5 | 0.07 | 35.0 |
+
+
+### Persistent Lean replay
+
+Run `profileDecision --serve` with one JSON object per line. Each object has
+`args` (the same string array as a single-certificate invocation) and `rows`
+(the certificate). The server flushes one integer per request: 0 verifies the
+claim, 1 rejects the strategy, and 2 signals invalid input. EOF closes the
+process. Each request supplies its own position, objective, horizon and policy.
+
+Run `trap-advisor --bench-paired` to time both checker modes on the same worker
+response. The warm checker acknowledges a startup handshake before timing.
+Each trial adds its worker round trip and shared setup time to the elapsed
+time of just the selected replay. Replay order alternates within each sweep.
+The benchmark allows late checks to finish. Five trials per budget per fixture,
+Apple M1 Max, macOS 26.5.2. [Paired measurements](paired-replay-baseline.csv)
+
+| Fixture | Fresh median (ms) | Warm median (ms) |
+|---|---:|---:|
+| French bishop capture | 61.7 | 33.2 |
+| French shorter horizon | 204.9 | 177.7 |
+| French quiet escape | 1338.8 | 1314.7 |
+| Fools mate | 35.9 | 7.4 |
+| castle | 36.6 | 8.1 |
+| ep available | 35.6 | 7.5 |
+
+| Budget | Fresh on time | Warm on time |
+|---|---:|---:|
+| 10 ms | 0/30 | 15/30 |
+| 50 ms | 15/30 | 20/30 |
+| 250 ms | 25/30 | 25/30 |
