@@ -1,0 +1,499 @@
+[
+  {
+    "name": "Légal",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6",
+    "fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+    "histories": [
+      [
+        "Légal",
+        "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6"
+      ]
+    ],
+    "candidates": 1,
+    "offer": "Nxe5",
+    "bait": "Bxd1",
+    "escape": "dxe5",
+    "depth": 3,
+    "value": 9,
+    "takes_offer": false,
+    "attack": "Bxf7+",
+    "replies": [
+      [
+        "Ke7",
+        "Nd5#"
+      ]
+    ]
+  },
+  {
+    "name": "Blackburne Shilling",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5",
+    "fen": "r1b1kbnr/pppp1ppp/8/4N1q1/2BnP3/8/PPPP1PPP/RNBQK2R w KQkq - 1 5",
+    "histories": [
+      [
+        "Blackburne Shilling",
+        "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5"
+      ]
+    ],
+    "candidates": 2,
+    "offer": "Qf3",
+    "bait": "Qxg2",
+    "escape": "Qxe5",
+    "depth": 3,
+    "value": 1,
+    "takes_offer": false,
+    "attack": "Qxf7+",
+    "replies": [
+      [
+        "Kd8",
+        "Qxf8#"
+      ]
+    ]
+  },
+  {
+    "name": "Italian Game",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3",
+    "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R b KQkq - 0 4",
+    "histories": [
+      [
+        "Italian Game",
+        "e4 e5 Nf3 Nc6 Bc4 Bc5 c3"
+      ]
+    ],
+    "candidates": 2,
+    "offer": "Qf6",
+    "bait": "Nxe5",
+    "escape": "Bxf7+",
+    "depth": 1,
+    "value": 1,
+    "takes_offer": false,
+    "attack": "Qxf2#",
+    "replies": []
+  },
+  {
+    "name": "Two Knights",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5",
+    "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+    "histories": [
+      [
+        "Two Knights",
+        "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5"
+      ],
+      [
+        "Fried Liver",
+        "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5"
+      ]
+    ],
+    "candidates": 4,
+    "offer": "Qh5",
+    "bait": "dxc4",
+    "escape": "Nxh5",
+    "depth": 1,
+    "value": 3,
+    "takes_offer": false,
+    "attack": "Qxf7#",
+    "replies": []
+  },
+  {
+    "name": "Stafford",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 Nf6 Nxe5 Nc6",
+    "fen": "r1bqkb1r/pppp1ppp/2n2n2/4N3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 1 4",
+    "histories": [
+      [
+        "Stafford",
+        "e4 e5 Nf3 Nf6 Nxe5 Nc6"
+      ]
+    ],
+    "candidates": 2,
+    "offer": "Qf3",
+    "bait": "Nxe4",
+    "escape": "Nxe5",
+    "depth": 1,
+    "value": 1,
+    "takes_offer": false,
+    "attack": "Qxf7#",
+    "replies": []
+  },
+  {
+    "name": "Stafford",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Bg5",
+    "fen": "r1bqk2r/ppp2ppp/2p2n2/2b3B1/4P3/3P4/PPP2PPP/RN1QKB1R b KQkq - 2 6",
+    "histories": [
+      [
+        "Stafford",
+        "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Bg5"
+      ]
+    ],
+    "candidates": 2,
+    "offer": "Nxe4",
+    "bait": "Bxd8",
+    "escape": "dxe4",
+    "depth": 3,
+    "value": 9,
+    "takes_offer": false,
+    "attack": "Bxf2+",
+    "replies": [
+      [
+        "Ke2",
+        "Bg4#"
+      ]
+    ]
+  },
+  {
+    "name": "Réti",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5",
+    "fen": "rn1qkbnr/ppp2ppp/3p4/4P3/4P1b1/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 4",
+    "histories": [
+      [
+        "Réti",
+        "e4 e5 Nf3 d6 d4 Bg4 dxe5"
+      ],
+      [
+        "Opera Game",
+        "e4 e5 Nf3 d6 d4 Bg4 dxe5"
+      ]
+    ],
+    "candidates": 1,
+    "offer": "dxe5",
+    "bait": "Nxe5",
+    "escape": "Qxd8+",
+    "depth": 1,
+    "value": 1,
+    "takes_offer": true,
+    "attack": "Qxd1#",
+    "replies": []
+  },
+  {
+    "name": "Réti",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5 dxe5",
+    "fen": "rn1qkbnr/ppp2ppp/8/4p3/4P1b1/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 5",
+    "histories": [
+      [
+        "Réti",
+        "e4 e5 Nf3 d6 d4 Bg4 dxe5 dxe5"
+      ]
+    ],
+    "candidates": 1,
+    "offer": "Bg5",
+    "bait": "Bxf3",
+    "escape": "Qxg5",
+    "depth": 1,
+    "value": 3,
+    "takes_offer": false,
+    "attack": "Qxd8#",
+    "replies": []
+  },
+  {
+    "name": "Bird",
+    "origin": "start",
+    "prefix": "f4 e5 fxe5 d6 exd6",
+    "fen": "rnbqkbnr/ppp2ppp/3P4/8/8/8/PPPPP1PP/RNBQKBNR b KQkq - 0 3",
+    "histories": [
+      [
+        "Bird",
+        "f4 e5 fxe5 d6 exd6"
+      ],
+      [
+        "From's Gambit",
+        "f4 e5 fxe5 d6 exd6"
+      ]
+    ],
+    "candidates": 1,
+    "offer": "Bh3",
+    "bait": "gxh3",
+    "escape": "Nxh3",
+    "depth": 1,
+    "value": 3,
+    "takes_offer": true,
+    "attack": "Qh4#",
+    "replies": []
+  },
+  {
+    "name": "Bird",
+    "origin": "start",
+    "prefix": "f4 e5 fxe5 d6 exd6 Bxd6 Nc3",
+    "fen": "rnbqk1nr/ppp2ppp/3b4/8/8/2N5/PPPPP1PP/R1BQKBNR b KQkq - 1 4",
+    "histories": [
+      [
+        "Bird",
+        "f4 e5 fxe5 d6 exd6 Bxd6 Nc3"
+      ]
+    ],
+    "candidates": 1,
+    "offer": "Bh3",
+    "bait": "gxh3",
+    "escape": "Nxh3",
+    "depth": 1,
+    "value": 3,
+    "takes_offer": true,
+    "attack": "Qh4#",
+    "replies": []
+  },
+  {
+    "name": "Opera Game",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3",
+    "fen": "rn1qkbnr/ppp2ppp/3p4/4P3/4P3/5b2/PPP2PPP/RNBQKB1R w KQkq - 0 5",
+    "histories": [
+      [
+        "Opera Game",
+        "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3"
+      ]
+    ],
+    "candidates": 1,
+    "offer": "Bg5",
+    "bait": "dxe5",
+    "escape": "Qxg5",
+    "depth": 1,
+    "value": 1,
+    "takes_offer": false,
+    "attack": "Qxd8#",
+    "replies": []
+  },
+  {
+    "name": "Opera Game",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6",
+    "fen": "rn1qkb1r/ppp2ppp/5n2/4p3/2B1P3/5Q2/PPP2PPP/RNB1K2R w KQkq - 2 7",
+    "histories": [
+      [
+        "Opera Game",
+        "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6"
+      ]
+    ],
+    "candidates": 29,
+    "offer": "Qb3",
+    "bait": "Nxe4",
+    "escape": "Be7",
+    "depth": 3,
+    "value": 1,
+    "takes_offer": false,
+    "attack": "Bxf7+",
+    "replies": [
+      [
+        "Ke7",
+        "Qe6#"
+      ],
+      [
+        "Kd7",
+        "Qe6#"
+      ]
+    ]
+  },
+  {
+    "name": "Opera Game",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5",
+    "fen": "rn2kb1r/p3qppp/2p2n2/1p2p1B1/2B1P3/1QN5/PPP2PPP/R3K2R w KQkq - 0 10",
+    "histories": [
+      [
+        "Opera Game",
+        "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5"
+      ]
+    ],
+    "candidates": 2,
+    "offer": "O-O-O",
+    "bait": "Nxe4",
+    "escape": "bxc4",
+    "depth": 3,
+    "value": 1,
+    "takes_offer": false,
+    "attack": "Bxf7+",
+    "replies": [
+      [
+        "Qxf7",
+        "Rd8#"
+      ]
+    ]
+  },
+  {
+    "name": "Opera Game",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5",
+    "fen": "rn2kb1r/p3qppp/5n2/1p2p1B1/2B1P3/1Q6/PPP2PPP/R3K2R w KQkq - 0 11",
+    "histories": [
+      [
+        "Opera Game",
+        "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5"
+      ]
+    ],
+    "candidates": 3,
+    "offer": "O-O-O",
+    "bait": "Nxe4",
+    "escape": "bxc4",
+    "depth": 3,
+    "value": 1,
+    "takes_offer": false,
+    "attack": "Bxf7+",
+    "replies": [
+      [
+        "Qxf7",
+        "Rd8#"
+      ]
+    ]
+  },
+  {
+    "name": "Opera Game",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7",
+    "fen": "r3kb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/R3K2R w KQkq - 1 12",
+    "histories": [
+      [
+        "Opera Game",
+        "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7"
+      ]
+    ],
+    "candidates": 1,
+    "offer": "Qd5",
+    "bait": "Nxe4",
+    "escape": "Nxd5",
+    "depth": 3,
+    "value": 1,
+    "takes_offer": false,
+    "attack": "Qxa8+",
+    "replies": [
+      [
+        "Qd8",
+        "Qxd8#"
+      ]
+    ]
+  },
+  {
+    "name": "Opera Game",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8",
+    "fen": "3rkb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R w k - 3 13",
+    "histories": [
+      [
+        "Opera Game",
+        "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8"
+      ]
+    ],
+    "candidates": 1,
+    "offer": "Rxd7",
+    "bait": "Nxe4",
+    "escape": "Rxd7",
+    "depth": 1,
+    "value": 1,
+    "takes_offer": false,
+    "attack": "Rxe7#",
+    "replies": []
+  },
+  {
+    "name": "Evans Gambit",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4",
+    "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/1PB1P3/5N2/P1PP1PPP/RNBQK2R b KQkq - 0 4",
+    "histories": [
+      [
+        "Evans Gambit",
+        "e4 e5 Nf3 Nc6 Bc4 Bc5 b4"
+      ]
+    ],
+    "candidates": 2,
+    "offer": "Qf6",
+    "bait": "Nxe5",
+    "escape": "Bxf7+",
+    "depth": 1,
+    "value": 1,
+    "takes_offer": false,
+    "attack": "Qxf2#",
+    "replies": []
+  },
+  {
+    "name": "Danish Gambit",
+    "origin": "start",
+    "prefix": "e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2",
+    "fen": "rnbqkbnr/pppp1ppp/8/8/2B1P3/8/Pp3PPP/RNBQK1NR w KQkq - 0 5",
+    "histories": [
+      [
+        "Danish Gambit",
+        "e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2"
+      ]
+    ],
+    "candidates": 18,
+    "offer": "Qd5",
+    "bait": "bxa1=B",
+    "escape": "bxc1=Q+",
+    "depth": 1,
+    "value": 5,
+    "takes_offer": false,
+    "attack": "Qxf7#",
+    "replies": []
+  },
+  {
+    "name": "From's Gambit",
+    "origin": "start",
+    "prefix": "f4 e5 fxe5 d6 exd6 Bxd6 Nf3",
+    "fen": "rnbqk1nr/ppp2ppp/3b4/8/8/5N2/PPPPP1PP/RNBQKB1R b KQkq - 1 4",
+    "histories": [
+      [
+        "From's Gambit",
+        "f4 e5 fxe5 d6 exd6 Bxd6 Nf3"
+      ]
+    ],
+    "candidates": 1,
+    "offer": "Bxh2",
+    "bait": "Nxh2",
+    "escape": "Rxh2",
+    "depth": 3,
+    "value": 3,
+    "takes_offer": true,
+    "attack": "Qh4+",
+    "replies": [
+      [
+        "g3",
+        "Qxg3#"
+      ]
+    ]
+  },
+  {
+    "name": "From's Gambit",
+    "origin": "start",
+    "prefix": "f4 e5 fxe5 d6 exd6 Bxd6 Nf3 g5 g3 g4 Nh4",
+    "fen": "rnbqk1nr/ppp2p1p/3b4/8/6pN/6P1/PPPPP2P/RNBQKB1R b KQkq - 1 6",
+    "histories": [
+      [
+        "From's Gambit",
+        "f4 e5 fxe5 d6 exd6 Bxd6 Nf3 g5 g3 g4 Nh4"
+      ]
+    ],
+    "candidates": 1,
+    "offer": "Bf4",
+    "bait": "gxf4",
+    "escape": "Ng6",
+    "depth": 1,
+    "value": 3,
+    "takes_offer": true,
+    "attack": "Qxh4#",
+    "replies": []
+  },
+  {
+    "name": "Two Knights counterattack",
+    "origin": "start",
+    "prefix": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5",
+    "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 6 5",
+    "histories": [
+      [
+        "Two Knights counterattack",
+        "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5"
+      ]
+    ],
+    "candidates": 2,
+    "offer": "Qf3",
+    "bait": "Nxe4",
+    "escape": "Bxf2+",
+    "depth": 1,
+    "value": 1,
+    "takes_offer": false,
+    "attack": "Qxf7#",
+    "replies": []
+  }
+]

@@ -1,2 +1,3 @@
 import ChessTrapsTests.Model
 import ChessTrapsTests.Elephant
+import ChessTrapsTests.Fork

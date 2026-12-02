@@ -98,3 +98,8 @@ lean_exe compareKRK where
 lean_exe promotionTable where
   root := `PromotionTable
   srcDir := "scripts"
+
+/-- Independently replay and verify opening and fragment mate forks. -/
+lean_exe checkTrapFork where
+  root := `CheckTrapFork
+  srcDir := "scripts"
